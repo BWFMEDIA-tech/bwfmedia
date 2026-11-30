@@ -1,5 +1,9 @@
 # Roadmap
 
+## Mic Drop event editing
+- [x] Add admin event editing with prefilled Central Time fields and cancellation; preserve booking snapshots and payments.
+- [x] Thirty schedule/booking tests pass; signed-in administrator saved the existing event unchanged, verified persisted readback and Cancel, and checked desktop/390px layouts. Preview build OK.
+
 ## Monitoring: studio payment and guest cart confirmation
 - [x] Confirm current public studio submissions omit ownership and the shared checkout return requires sign-in before checking guest purchases.
 - [ ] Approve a secure studio booking recovery and guest receipt plan; ownership changes require review before implementation.

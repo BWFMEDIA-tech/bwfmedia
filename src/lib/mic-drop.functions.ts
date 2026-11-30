@@ -269,7 +269,7 @@ export const getAdminMicDrop = createServerFn({ method: "GET" })
     const [events, bookings] = await Promise.all([
       context.supabase
         .from("events")
-        .select("id,title,starts_at,status,mic_drop_booking_enabled")
+        .select("id,title,starts_at,status,location,mic_drop_booking_enabled")
         .eq("mic_drop_booking_enabled", true)
         .order("starts_at", { ascending: false })
         .limit(30),
@@ -290,6 +290,7 @@ export const saveMicDropSchedule = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     z
       .object({
+        eventId: z.string().uuid().optional(),
         title: z.string().trim().min(1).max(200),
         centralDateTime: z.string(),
         location: z.string().trim().max(300),
@@ -304,6 +305,18 @@ export const saveMicDropSchedule = createServerFn({ method: "POST" })
     if (admin.error || !admin.data) throw new Error("Administrator access required");
     const starts = centralDateTimeToISO(data.centralDateTime);
     if (Date.parse(starts) <= Date.now()) throw new Error("Choose a future event date");
+    if (data.eventId) {
+      const result = await context.supabase
+        .from("events")
+        .update({ title: data.title, starts_at: starts, location: data.location })
+        .eq("id", data.eventId)
+        .eq("mic_drop_booking_enabled", true)
+        .eq("status", "scheduled")
+        .select("id")
+        .single();
+      if (result.error) throw new Error("Only a scheduled Mic Drop event can be edited");
+      return result.data;
+    }
     const result = await context.supabase
       .from("events")
       .insert({

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { CalendarDays, CheckCircle2 } from "lucide-react";
+import { CalendarDays, CheckCircle2, Pencil, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth-context";
@@ -45,16 +45,24 @@ function AdminMicDrop() {
   const [title, setTitle] = useState("Mic Drop");
   const [dateTime, setDateTime] = useState("");
   const [location, setLocation] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle("Mic Drop");
+    setDateTime("");
+    setLocation("");
+  };
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["admin-mic-drop"] });
     void qc.invalidateQueries({ queryKey: ["my-mic-drop"] });
+    void qc.invalidateQueries({ queryKey: ["public-mic-drop-schedule"] });
   };
   const schedule = useMutation({
-    mutationFn: () => save({ data: { title, centralDateTime: dateTime, location } }),
+    mutationFn: () => save({ data: { title, centralDateTime: dateTime, location, ...(editingId ? { eventId: editingId } : {}) } }),
     onSuccess: () => {
-      toast.success("Mic Drop schedule saved");
+      toast.success(editingId ? "Mic Drop event updated" : "Mic Drop schedule saved");
       refresh();
-      setDateTime("");
+      resetForm();
     },
     onError: (e) => toast.error(e.message),
   });
@@ -89,7 +97,7 @@ function AdminMicDrop() {
       <section>
         <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
           <CalendarDays className="text-primary" />
-          Preset event schedule
+          {editingId ? "Edit event schedule" : "Preset event schedule"}
         </h2>
         <form
           className="grid gap-4 sm:grid-cols-2"
@@ -125,19 +133,33 @@ function AdminMicDrop() {
               className="mt-2"
             />
           </label>
-          <Button type="submit" className="self-end" disabled={schedule.isPending}>
-            {schedule.isPending ? "Saving…" : "Save event schedule"}
-          </Button>
+          <div className="flex flex-wrap gap-2 self-end">
+            <Button type="submit" disabled={schedule.isPending}>
+              {schedule.isPending ? "Saving…" : editingId ? "Save changes" : "Save event schedule"}
+            </Button>
+            {editingId && <Button type="button" variant="outline" onClick={resetForm} disabled={schedule.isPending}><X className="h-4 w-4" />Cancel</Button>}
+          </div>
         </form>
+        {editingId && <p className="mt-3 text-sm text-muted-foreground">Existing bookings retain their original confirmed date and time. Contact booked artists if the event is rescheduled.</p>}
       </section>
       <section>
         <h2 className="mb-4 text-lg font-semibold">Scheduled events</h2>
         {query.data?.events.map((e) => (
-          <div key={e.id} className="border-b border-border py-3">
+          <div key={e.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3">
+            <div>
             <h3 className="font-semibold">{e.title}</h3>
             <p className="text-sm text-muted-foreground">
               {formatMicDropDate(e.starts_at)} · {e.status}
             </p>
+            {e.location && <p className="text-sm text-muted-foreground">{e.location}</p>}
+            </div>
+            {e.status === "scheduled" && <Button variant="outline" size="sm" disabled={schedule.isPending} aria-label={`Edit ${e.title}`} onClick={() => {
+              setEditingId(e.id);
+              setTitle(e.title);
+              setLocation(e.location ?? "");
+              setDateTime(new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(e.starts_at)).replace(" ", "T"));
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}><Pencil className="h-4 w-4" />Edit</Button>}
           </div>
         ))}
         {query.data?.events.length === 0 && (
