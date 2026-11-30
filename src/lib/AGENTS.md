@@ -26,3 +26,4 @@
 - Public live-directory role reads and outputs allow only artist/host badges, without filtering broadcaster eligibility, because internal administrative roles must remain private.
 - Run test:security before script-based production builds and in repository automation; require its successful check for external releases, because critical access regressions must not deploy.
 - Extend existing events and block_bookings for Mic Drop, using profile track IDs, immutable admin schedule snapshots and session/mode/owner/amount-verified Stripe confirmation, because booking must not duplicate accounts, uploads or payment records.
+- Recover unowned studio bookings only through a matching Auth-verified email, with shared checkout/receipt authorization and conditional unpaid writes; verify guest cart receipts read-only by Stripe session and catalog identity, because booking contact emails cannot prove billing ownership or activate account entitlements.

@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { sendAndLog } from '@/lib/email-send-log'
+import { studioRequestOwner } from '@/lib/booking-access'
 const SITE_URL = 'https://tunevio.com'
 
 const Schema = z.object({
@@ -37,6 +38,14 @@ export const Route = createFileRoute('/api/public/studio-booking')({
         }
         const data = parsed.data
         const supabase = createClient(supabaseUrl, serviceKey)
+        const authHeader = request.headers.get('authorization') ?? ''
+        let userId: string | null = null
+        if (authHeader) {
+          if (!authHeader.startsWith('Bearer ')) return Response.json({ error: 'Please sign in again' }, { status: 401 })
+          const { data: identity, error: authError } = await supabase.auth.getUser(authHeader.slice(7))
+          if (authError || !identity.user) return Response.json({ error: 'Please sign in again' }, { status: 401 })
+          userId = studioRequestOwner({ id: identity.user.id, email: identity.user.email ?? null, emailConfirmed: !!identity.user.email_confirmed_at }, data.email)
+        }
 
         // Rate limit public submissions: 3/hour per IP and 2/day per email.
         const ip = request.headers.get('cf-connecting-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
@@ -54,6 +63,7 @@ export const Route = createFileRoute('/api/public/studio-booking')({
         const { data: inserted, error: insertError } = await supabase
           .from('studio_bookings')
           .insert({
+            user_id: userId,
             full_name: data.full_name,
             email: data.email,
             phone: data.phone ?? null,

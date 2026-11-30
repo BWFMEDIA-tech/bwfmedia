@@ -13,6 +13,7 @@ import heroVideo from "@/assets/studio-hero.mp4.asset.json";
 import { FuturisticCalendar } from "@/components/FuturisticCalendar";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/studio")({
   head: () => ({
@@ -378,9 +379,13 @@ function StudioBookingCalendar() {
     setSubmitting(true);
     let bookingId: string | null = null;
     try {
+      const { data: session } = await supabase.auth.getSession();
       const res = await fetch("/api/public/studio-booking", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(session.session ? { Authorization: `Bearer ${session.session.access_token}` } : {}),
+        },
         body: JSON.stringify({
           full_name: name,
           email,

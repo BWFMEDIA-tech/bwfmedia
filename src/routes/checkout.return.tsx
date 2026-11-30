@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/lib/auth-context";
@@ -10,6 +11,7 @@ import {
 } from "@/lib/tunevio-subscriptions.functions";
 import { Button } from "@/components/ui/button";
 import { confirmPwywCheckout } from "@/lib/pwyw.functions";
+import { confirmCartPayment } from "@/lib/cart-payment.functions";
 
 export const Route = createFileRoute("/checkout/return")({
   validateSearch: (search: Record<string, unknown>): { session_id?: string } => ({
@@ -34,6 +36,8 @@ type ReturnState =
   | { status: "missing" }
   | { status: "signin" }
   | { status: "generic" }
+  | { status: "cart_processing" }
+  | { status: "cart_failed" }
   | { status: "error"; message: string }
   | { status: "pwyw_paid"; productTitle: string }
   | { status: "pwyw_processing" }
@@ -43,12 +47,11 @@ function CheckoutReturn() {
   const { session_id: sessionId } = Route.useSearch();
   const { clear } = useCart();
   const { user, loading: authLoading } = useAuth();
+  const confirmCart = useServerFn(confirmCartPayment);
+  const confirmMusic = useServerFn(confirmPwywCheckout);
+  const confirmPlan = useServerFn(confirmTunevioCheckout);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<ReturnState>({ status: sessionId ? "verifying" : "missing" });
-
-  useEffect(() => {
-    if (sessionId) clear();
-  }, [sessionId, clear]);
 
   useEffect(() => {
     if (!sessionId) {
@@ -56,16 +59,28 @@ function CheckoutReturn() {
       return;
     }
     if (authLoading) return;
-    if (!user) {
-      setState({ status: "signin" });
-      return;
-    }
-
     let active = true;
     setState({ status: "verifying" });
     const checkoutInput = { sessionId, environment: sessionId.startsWith("cs_test_") ? "sandbox" as const : "live" as const };
     void (async () => {
-      const music = await confirmPwywCheckout({ data: checkoutInput });
+      const cart = await confirmCart({ data: checkoutInput });
+      if (!active) return;
+      if (cart.kind === "cart") {
+        if (cart.status === "paid") {
+          clear();
+          setState({ status: "generic" });
+        } else setState({ status: cart.status === "processing" ? "cart_processing" : "cart_failed" });
+        return;
+      }
+      if (cart.kind === "error") {
+        setState({ status: "error", message: "We could not verify this payment reference. Please check your original checkout link." });
+        return;
+      }
+      if (!user) {
+        setState({ status: "signin" });
+        return;
+      }
+      const music = await confirmMusic({ data: checkoutInput });
       if (!active) return;
       if (music.kind === "error") {
         setState({ status: "error", message: music.error });
@@ -75,7 +90,7 @@ function CheckoutReturn() {
         setState(music.status === "paid" ? { status: "pwyw_paid", productTitle: music.productTitle } : { status: "pwyw_processing" });
         return;
       }
-      const result = await confirmTunevioCheckout({ data: checkoutInput });
+      const result = await confirmPlan({ data: checkoutInput });
       if (!active) return;
       if (result.kind === "other_checkout") {
         setState({ status: "generic" });
@@ -98,7 +113,7 @@ function CheckoutReturn() {
     });
 
     return () => { active = false; };
-  }, [sessionId, user, authLoading, attempt]);
+  }, [sessionId, user, authLoading, attempt, clear, confirmCart, confirmMusic, confirmPlan]);
 
   const plan = state.status === "plan"
     ? TUNEVIO_PLANS[state.planType as TunevioPlanId]
@@ -112,7 +127,7 @@ function CheckoutReturn() {
             <Loader2 className="mx-auto mb-6 h-14 w-14 animate-spin text-primary" />
             <h1 className="text-3xl font-bold">Confirming your checkout</h1>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">
-              We’re verifying your payment and activating your Tunevio plan.
+              We’re securely checking the payment status of your checkout.
             </p>
           </>
         ) : state.status === "plan" ? (
@@ -176,6 +191,14 @@ function CheckoutReturn() {
               </Button>
             </div>
           </>
+        ) : state.status === "cart_processing" || state.status === "cart_failed" ? (
+          <>
+            <h1 className="text-3xl font-bold">{state.status === "cart_processing" ? "Payment is processing" : "Checkout expired"}</h1>
+            <p className="my-7 text-sm leading-6 text-muted-foreground">
+              {state.status === "cart_processing" ? "Your payment has not been confirmed yet. Check again before making another payment." : "This checkout did not complete. Your cart has been kept."}
+            </p>
+            <Button onClick={() => setAttempt(value => value + 1)} variant="outline"><RefreshCw /> Check again</Button>
+          </>
         ) : state.status === "generic" ? (
           <>
             <CheckCircle2 className="mx-auto mb-6 h-16 w-16 text-primary" />
@@ -189,12 +212,12 @@ function CheckoutReturn() {
           </>
         ) : state.status === "signin" ? (
           <>
-            <h1 className="text-3xl font-bold">Sign in to confirm your plan</h1>
+            <h1 className="text-3xl font-bold">Sign in to confirm your purchase</h1>
             <p className="my-7 text-sm leading-6 text-muted-foreground">
               Use the same Tunevio account you used during checkout.
             </p>
             <Button asChild className="min-h-12 rounded-full px-8">
-              <Link to="/login">Sign in</Link>
+              <Link to="/login" search={{ next: `/checkout/return?session_id=${encodeURIComponent(sessionId ?? "")}` }}>Sign in</Link>
             </Button>
           </>
         ) : state.status === "missing" ? (
@@ -212,7 +235,7 @@ function CheckoutReturn() {
             <h1 className="text-3xl font-bold">We couldn’t confirm this checkout</h1>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">{state.message}</p>
             <p className="mb-7 mt-2 text-sm leading-6 text-muted-foreground">
-              Your payment may still be processing. Try again, or check Settings → Billing.
+              Try again using your original checkout link. If you already paid, do not pay again while confirmation is pending.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
               <Button onClick={() => setAttempt((value) => value + 1)} className="min-h-12 rounded-full px-6">
