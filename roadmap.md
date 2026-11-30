@@ -1,5 +1,10 @@
 # Roadmap
 
+## Monitoring: studio payment and guest cart confirmation
+- [x] Confirm current public studio submissions omit ownership and the shared checkout return requires sign-in before checking guest purchases.
+- [ ] Approve a secure studio booking recovery and guest receipt plan; ownership changes require review before implementation.
+- [ ] Implement and verify both flows, then resolve only the two supplied monitoring findings.
+
 ## Selected broadcast and stage error leaks
 - [x] Replace internal error details only in broadcast start and stage status responses; preserve existing ownership and lifecycle checks.
 - [x] Seven focused regressions and 108 security tests pass; signed-in calls against owned ended sessions preserve their status and expose no internal details. Stage failure shows the safe message; broadcast update is filtered by existing permissions. Preview build OK; update only the two selected scan findings.
