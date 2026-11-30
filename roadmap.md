@@ -1,5 +1,13 @@
 # Roadmap
 
+## Artist Dashboard Mic Drop Booking
+- [x] Match the supplied black/silver/blue reference inside the existing Artist Dashboard, with packages on the left and locked schedule/song selection on the right.
+- [x] Reuse existing events, profile songs, block bookings and Stripe checkout for $150/$300 packages; administrators alone set Central Time schedules.
+- [x] Add private booking/payment/submission details, payment resume/check and verified confirmation; 52 focused tests and 108 existing security tests pass. Signed-in administrator scheduled a temporary event; artist selected an existing song and opened real Stripe sandbox checkout; temporary unpaid booking/event removed, no charge submitted, preview build OK.
+- [ ] Enable live $150/$300 package prices; current live Stripe key lacks Products/Prices write permission.
+- [ ] Set the real first event date/time; user specified Central Time but has not supplied a date or time.
+- [ ] Verify a completed paid checkout and confirmation readback; no payment submitted during testing.
+
 ## Stale Stripe customer recovery
 - [ ] Recover missing/deleted customers in checkout and both billing portals with ownership and mode checks.
 - [ ] Replace only the two confirmed canceled sandbox references with a verified current customer; retain original references in the audit history.

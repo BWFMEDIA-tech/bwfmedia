@@ -1287,6 +1287,11 @@ export type Database = {
           full_name: string
           id: string
           location: string
+          mic_drop_artwork: string | null
+          mic_drop_environment: string | null
+          mic_drop_event_id: string | null
+          mic_drop_song_title: string | null
+          mic_drop_track_id: string | null
           notes: string | null
           package_id: string | null
           paid_at: string | null
@@ -1307,6 +1312,11 @@ export type Database = {
           full_name: string
           id?: string
           location: string
+          mic_drop_artwork?: string | null
+          mic_drop_environment?: string | null
+          mic_drop_event_id?: string | null
+          mic_drop_song_title?: string | null
+          mic_drop_track_id?: string | null
           notes?: string | null
           package_id?: string | null
           paid_at?: string | null
@@ -1327,6 +1337,11 @@ export type Database = {
           full_name?: string
           id?: string
           location?: string
+          mic_drop_artwork?: string | null
+          mic_drop_environment?: string | null
+          mic_drop_event_id?: string | null
+          mic_drop_song_title?: string | null
+          mic_drop_track_id?: string | null
           notes?: string | null
           package_id?: string | null
           paid_at?: string | null
@@ -1339,7 +1354,29 @@ export type Database = {
           stripe_session_id?: string | null
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "block_bookings_mic_drop_event_id_fkey"
+            columns: ["mic_drop_event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "block_bookings_mic_drop_track_id_fkey"
+            columns: ["mic_drop_track_id"]
+            isOneToOne: false
+            referencedRelation: "play_track_boost_totals"
+            referencedColumns: ["track_id"]
+          },
+          {
+            foreignKeyName: "block_bookings_mic_drop_track_id_fkey"
+            columns: ["mic_drop_track_id"]
+            isOneToOne: false
+            referencedRelation: "play_tracks"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       blog_automation_runs: {
         Row: {
@@ -2472,6 +2509,8 @@ export type Database = {
           label_id: string | null
           link_url: string | null
           location: string | null
+          mic_drop_booking_enabled: boolean
+          mic_drop_timezone: string
           starts_at: string
           status: string
           title: string
@@ -2488,6 +2527,8 @@ export type Database = {
           label_id?: string | null
           link_url?: string | null
           location?: string | null
+          mic_drop_booking_enabled?: boolean
+          mic_drop_timezone?: string
           starts_at: string
           status?: string
           title: string
@@ -2504,6 +2545,8 @@ export type Database = {
           label_id?: string | null
           link_url?: string | null
           location?: string | null
+          mic_drop_booking_enabled?: boolean
+          mic_drop_timezone?: string
           starts_at?: string
           status?: string
           title?: string
@@ -7829,6 +7872,8 @@ export type Database = {
           label_id: string | null
           link_url: string | null
           location: string | null
+          mic_drop_booking_enabled: boolean
+          mic_drop_timezone: string
           starts_at: string
           status: string
           title: string

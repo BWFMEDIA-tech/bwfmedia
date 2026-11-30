@@ -44,6 +44,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as MicDropRouteImport } from './routes/mic-drop'
+import { Route as MicDropBookingRouteImport } from './routes/mic-drop-booking'
 import { Route as MusicSalesRouteImport } from './routes/music-sales'
 import { Route as MusicStoreRouteImport } from './routes/music-store'
 import { Route as NetworkRouteImport } from './routes/network'
@@ -90,6 +91,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminMerchRouteImport } from './routes/admin.merch'
 import { Route as AdminMerchandiseRouteImport } from './routes/admin.merchandise'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
+import { Route as AdminMicDropBookingsRouteImport } from './routes/admin.mic-drop-bookings'
 import { Route as AdminNavigationRouteImport } from './routes/admin.navigation'
 import { Route as AdminNfcOrdersRouteImport } from './routes/admin.nfc-orders'
 import { Route as AdminOpsRouteImport } from './routes/admin.ops'
@@ -353,6 +355,11 @@ const MicDropRoute = MicDropRouteImport.update({
   path: '/mic-drop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MicDropBookingRoute = MicDropBookingRouteImport.update({
+  id: '/mic-drop-booking',
+  path: '/mic-drop-booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MusicSalesRoute = MusicSalesRouteImport.update({
   id: '/music-sales',
   path: '/music-sales',
@@ -583,6 +590,11 @@ const AdminMerchandiseRoute = AdminMerchandiseRouteImport.update({
 const AdminMessagesRoute = AdminMessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMicDropBookingsRoute = AdminMicDropBookingsRouteImport.update({
+  id: '/mic-drop-bookings',
+  path: '/mic-drop-bookings',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminNavigationRoute = AdminNavigationRouteImport.update({
@@ -1070,6 +1082,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/messages': typeof MessagesRoute
   '/mic-drop': typeof MicDropRoute
+  '/mic-drop-booking': typeof MicDropBookingRoute
   '/music-sales': typeof MusicSalesRoute
   '/music-store': typeof MusicStoreRoute
   '/network': typeof NetworkRoute
@@ -1115,6 +1128,7 @@ export interface FileRoutesByFullPath {
   '/admin/merch': typeof AdminMerchRoute
   '/admin/merchandise': typeof AdminMerchandiseRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/mic-drop-bookings': typeof AdminMicDropBookingsRoute
   '/admin/navigation': typeof AdminNavigationRoute
   '/admin/nfc-orders': typeof AdminNfcOrdersRoute
   '/admin/ops': typeof AdminOpsRoute
@@ -1238,6 +1252,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/messages': typeof MessagesRoute
   '/mic-drop': typeof MicDropRoute
+  '/mic-drop-booking': typeof MicDropBookingRoute
   '/music-sales': typeof MusicSalesRoute
   '/music-store': typeof MusicStoreRoute
   '/network': typeof NetworkRoute
@@ -1282,6 +1297,7 @@ export interface FileRoutesByTo {
   '/admin/merch': typeof AdminMerchRoute
   '/admin/merchandise': typeof AdminMerchandiseRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/mic-drop-bookings': typeof AdminMicDropBookingsRoute
   '/admin/navigation': typeof AdminNavigationRoute
   '/admin/nfc-orders': typeof AdminNfcOrdersRoute
   '/admin/ops': typeof AdminOpsRoute
@@ -1408,6 +1424,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/messages': typeof MessagesRoute
   '/mic-drop': typeof MicDropRoute
+  '/mic-drop-booking': typeof MicDropBookingRoute
   '/music-sales': typeof MusicSalesRoute
   '/music-store': typeof MusicStoreRoute
   '/network': typeof NetworkRoute
@@ -1453,6 +1470,7 @@ export interface FileRoutesById {
   '/admin/merch': typeof AdminMerchRoute
   '/admin/merchandise': typeof AdminMerchandiseRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/mic-drop-bookings': typeof AdminMicDropBookingsRoute
   '/admin/navigation': typeof AdminNavigationRoute
   '/admin/nfc-orders': typeof AdminNfcOrdersRoute
   '/admin/ops': typeof AdminOpsRoute
@@ -1580,6 +1598,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/messages'
     | '/mic-drop'
+    | '/mic-drop-booking'
     | '/music-sales'
     | '/music-store'
     | '/network'
@@ -1625,6 +1644,7 @@ export interface FileRouteTypes {
     | '/admin/merch'
     | '/admin/merchandise'
     | '/admin/messages'
+    | '/admin/mic-drop-bookings'
     | '/admin/navigation'
     | '/admin/nfc-orders'
     | '/admin/ops'
@@ -1748,6 +1768,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/messages'
     | '/mic-drop'
+    | '/mic-drop-booking'
     | '/music-sales'
     | '/music-store'
     | '/network'
@@ -1792,6 +1813,7 @@ export interface FileRouteTypes {
     | '/admin/merch'
     | '/admin/merchandise'
     | '/admin/messages'
+    | '/admin/mic-drop-bookings'
     | '/admin/navigation'
     | '/admin/nfc-orders'
     | '/admin/ops'
@@ -1917,6 +1939,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/messages'
     | '/mic-drop'
+    | '/mic-drop-booking'
     | '/music-sales'
     | '/music-store'
     | '/network'
@@ -1962,6 +1985,7 @@ export interface FileRouteTypes {
     | '/admin/merch'
     | '/admin/merchandise'
     | '/admin/messages'
+    | '/admin/mic-drop-bookings'
     | '/admin/navigation'
     | '/admin/nfc-orders'
     | '/admin/ops'
@@ -2088,6 +2112,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   MessagesRoute: typeof MessagesRoute
   MicDropRoute: typeof MicDropRoute
+  MicDropBookingRoute: typeof MicDropBookingRoute
   MusicSalesRoute: typeof MusicSalesRoute
   MusicStoreRoute: typeof MusicStoreRoute
   NetworkRoute: typeof NetworkRoute
@@ -2413,6 +2438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MicDropRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mic-drop-booking': {
+      id: '/mic-drop-booking'
+      path: '/mic-drop-booking'
+      fullPath: '/mic-drop-booking'
+      preLoaderRoute: typeof MicDropBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/music-sales': {
       id: '/music-sales'
       path: '/music-sales'
@@ -2733,6 +2765,13 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/admin/messages'
       preLoaderRoute: typeof AdminMessagesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/mic-drop-bookings': {
+      id: '/admin/mic-drop-bookings'
+      path: '/mic-drop-bookings'
+      fullPath: '/admin/mic-drop-bookings'
+      preLoaderRoute: typeof AdminMicDropBookingsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/navigation': {
@@ -3366,6 +3405,7 @@ interface AdminRouteChildren {
   AdminMerchRoute: typeof AdminMerchRoute
   AdminMerchandiseRoute: typeof AdminMerchandiseRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
+  AdminMicDropBookingsRoute: typeof AdminMicDropBookingsRoute
   AdminNavigationRoute: typeof AdminNavigationRoute
   AdminNfcOrdersRoute: typeof AdminNfcOrdersRoute
   AdminOpsRoute: typeof AdminOpsRoute
@@ -3403,6 +3443,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminMerchRoute: AdminMerchRoute,
   AdminMerchandiseRoute: AdminMerchandiseRoute,
   AdminMessagesRoute: AdminMessagesRoute,
+  AdminMicDropBookingsRoute: AdminMicDropBookingsRoute,
   AdminNavigationRoute: AdminNavigationRoute,
   AdminNfcOrdersRoute: AdminNfcOrdersRoute,
   AdminOpsRoute: AdminOpsRoute,
@@ -3544,6 +3585,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   MessagesRoute: MessagesRoute,
   MicDropRoute: MicDropRoute,
+  MicDropBookingRoute: MicDropBookingRoute,
   MusicSalesRoute: MusicSalesRoute,
   MusicStoreRoute: MusicStoreRoute,
   NetworkRoute: NetworkRoute,

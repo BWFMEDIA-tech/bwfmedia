@@ -7,7 +7,12 @@ import { Calendar, Camera, ArrowRight } from "lucide-react";
 export const Route = createFileRoute("/admin/bookings")({
   head: () => ({
     meta: [
-      { title: "Bookings - Admin" },
+      { title: "Bookings — Tunevio Administration" },
+      { name: "description", content: "Manage Tunevio studio, Off The Block and Mic Drop artist bookings." },
+      { property: "og:title", content: "Bookings — Tunevio Administration" },
+      { property: "og:description", content: "Private Tunevio artist booking management." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -96,6 +101,7 @@ function AdminBookingsHub() {
       </header>
 
       <main className="max-w-5xl mx-auto px-6 py-10 grid gap-5 sm:grid-cols-2">
+        <BookingCard to="/admin/mic-drop-bookings" icon={<Calendar className="h-5 w-5" />} title="Mic Drop Bookings" description="Preset Central Time events and artist performance bookings." count={null} />
         <BookingCard
           to="/admin/studio-bookings"
           icon={<Calendar className="h-5 w-5" />}
@@ -122,7 +128,7 @@ function BookingCard({
   description,
   count,
 }: {
-  to: "/admin/studio-bookings" | "/admin/block-bookings";
+  to: "/admin/studio-bookings" | "/admin/block-bookings" | "/admin/mic-drop-bookings";
   icon: React.ReactNode;
   title: string;
   description: string;

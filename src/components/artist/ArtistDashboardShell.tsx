@@ -20,6 +20,7 @@ const GROUPS = [
     { to: "/import-catalog", label: "Import Catalog" },
   ] },
   { key: "live", label: "Live & Arena", icon: Radio, children: [
+    { to: "/mic-drop-booking", label: "Mic Drop Booking" },
     { to: "/go-live", label: "Go Live" },
     { to: "/live", label: "Live Stage" },
     { to: "/play", label: "Battles & Tournaments" },

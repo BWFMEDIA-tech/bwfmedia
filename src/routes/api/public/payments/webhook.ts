@@ -348,6 +348,13 @@ export const Route = createFileRoute('/api/public/payments/webhook')({
           switch (event.type) {
             case 'checkout.session.completed':
             case 'checkout.session.async_payment_succeeded':
+              if ((event.data.object as any)?.metadata?.kind === 'mic_drop') {
+                if ((event.data.object as any).payment_status === 'paid') {
+                  const { recordMicDropPayment } = await import('@/lib/mic-drop-payment.server');
+                  await recordMicDropPayment(getSupabase(), event.data.object as any, env);
+                }
+                break;
+              }
               // Artist Store orders carry their own environment column, so
               // they are matched by session + env and handled in both modes.
               if ((event.data.object as any)?.metadata?.kind === 'nfc_tag_order') {
@@ -421,6 +428,7 @@ export const Route = createFileRoute('/api/public/payments/webhook')({
             }
             case 'checkout.session.async_payment_failed': {
               const s: any = event.data.object;
+              if (s?.metadata?.kind === 'mic_drop') await getSupabase().from('block_bookings').update({ status: 'payment_failed' }).eq('stripe_session_id', s.id).eq('mic_drop_environment', env).eq('status', 'awaiting_payment');
               if (s?.metadata?.kind === 'nfc_tag_order') await markTagOrderClosed({ session: s.id }, env, 'cancelled');
               if (s?.metadata?.kind === 'store_order') await getSupabase().from('store_orders').update({ status: 'failed' }).eq('stripe_session_id', s.id).eq('status', 'pending');
               if (s?.metadata?.kind === 'pwyw_purchase') {
@@ -431,6 +439,7 @@ export const Route = createFileRoute('/api/public/payments/webhook')({
             }
             case 'checkout.session.expired': {
               const s: any = event.data.object;
+              if (s?.metadata?.kind === 'mic_drop') await getSupabase().from('block_bookings').update({ status: 'payment_failed' }).eq('stripe_session_id', s.id).eq('mic_drop_environment', env).eq('status', 'awaiting_payment');
               if (s?.metadata?.kind === 'nfc_tag_order') await markTagOrderClosed({ session: s.id }, env, 'cancelled');
               if (s?.metadata?.kind === 'store_order') await getSupabase().from('store_orders').update({ status: 'expired' }).eq('stripe_session_id', s.id).eq('status', 'pending');
               if (s?.metadata?.kind === 'pwyw_purchase') {

@@ -25,3 +25,4 @@
 - Link Arena playback rows to original artist-owned audio with source_track_id and an advisory-lock duplicate guard; deduplicate catalog displays by audio identity rather than title, because historical vote/play rows must survive and same-title recordings may differ.
 - Public live-directory role reads and outputs allow only artist/host badges, without filtering broadcaster eligibility, because internal administrative roles must remain private.
 - Run test:security before script-based production builds and in repository automation; require its successful check for external releases, because critical access regressions must not deploy.
+- Extend existing events and block_bookings for Mic Drop, using profile track IDs, immutable admin schedule snapshots and session/mode/owner/amount-verified Stripe confirmation, because booking must not duplicate accounts, uploads or payment records.
