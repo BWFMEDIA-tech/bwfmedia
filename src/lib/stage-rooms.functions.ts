@@ -88,7 +88,7 @@ export const setStageStatus = createServerFn({ method: "POST" })
       .update(patch)
       .eq("id", data.id)
       .eq("host_id", userId).select("id").maybeSingle();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error("Could not change stage status. Please try again or create a new stage.");
     if (!updated) throw new Error("Only the stage owner can change its status");
     return { ok: true };
   });

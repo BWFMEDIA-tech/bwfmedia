@@ -131,7 +131,7 @@ export const startBroadcast = createServerFn({ method: "POST" })
       .update({ stream_status: "live", started_at: new Date().toISOString() })
       .eq("id", data.id)
       .eq("host_id", userId);
-    if (error) throw new Error(error.message);
+    if (error) throw new Error("Could not start broadcast. Please try again or create a new broadcast.");
     return { ok: true };
   });
 

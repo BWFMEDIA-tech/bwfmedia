@@ -1,5 +1,9 @@
 # Roadmap
 
+## Selected broadcast and stage error leaks
+- [x] Replace internal error details only in broadcast start and stage status responses; preserve existing ownership and lifecycle checks.
+- [x] Seven focused regressions and 108 security tests pass; signed-in calls against owned ended sessions preserve their status and expose no internal details. Stage failure shows the safe message; broadcast update is filtered by existing permissions. Preview build OK; update only the two selected scan findings.
+
 ## Mic Drop live countdown
 - [x] Show the administrator-preset event countdown and a live Central Time clock on public Home, app Home and Mic Drop Booking; preserve checkout and existing schedules.
 - [x] Twenty-eight countdown/booking/database tests passed; public and signed-in desktop/390px views display the real December 18, 2026, 8 PM Central event, both clocks advance, no horizontal overflow or runtime errors, preview build OK.
