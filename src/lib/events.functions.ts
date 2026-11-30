@@ -52,6 +52,20 @@ export const listPublicEvents = createServerFn({ method: "GET" }).handler(async 
   return withFlyers(supabase, (data ?? []) as EventRow[]);
 });
 
+export const getPublicMicDropSchedule = createServerFn({ method: "GET" }).handler(async () => {
+  const client = publicEventClient();
+  const { data, error } = await client.from("events")
+    .select("id,title,starts_at,location")
+    .eq("mic_drop_booking_enabled", true)
+    .eq("status", "scheduled")
+    .gt("starts_at", new Date().toISOString())
+    .order("starts_at")
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error("Mic Drop schedule is unavailable");
+  return data;
+});
+
 export const listProfileEvents = createServerFn({ method: "GET" })
   .inputValidator((d: { artistId?: string; labelId?: string }) => z.object({artistId: z.string().uuid().optional(), labelId: z.string().uuid().optional()}).refine(v => !!v.artistId !== !!v.labelId).parse(d))
   .handler(async ({data}) => {

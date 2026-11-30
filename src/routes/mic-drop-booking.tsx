@@ -18,12 +18,14 @@ import {
 } from "lucide-react";
 import { ArtistDashboardShell } from "@/components/artist/ArtistDashboardShell";
 import { MicDropBookingStatus } from "@/components/artist/MicDropBookingStatus";
+import { MicDropCountdown } from "@/components/artist/MicDropCountdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SignedImg } from "@/components/ui/signed-img";
 import { useAuth } from "@/lib/auth-context";
 import { getMyMicDrop, startMicDropCheckout, checkMicDropPayment } from "@/lib/mic-drop.functions";
 import { MIC_DROP_PACKAGES, formatMicDropDate } from "@/lib/mic-drop";
+import { getPublicMicDropSchedule } from "@/lib/events.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { useDigitalPurchasesAvailable, assertDigitalPurchaseAllowed } from "@/lib/purchase-policy";
 import studioImage from "@/assets/mic-drop-studio.jpg";
@@ -79,11 +81,15 @@ function BookingContent() {
   const check = useServerFn(checkMicDropPayment);
   const qc = useQueryClient();
   const query = useQuery({ queryKey: ["my-mic-drop"], queryFn: () => read() });
+  const schedule = useQuery({
+    queryKey: ["public-mic-drop-schedule"], queryFn: () => getPublicMicDropSchedule(),
+    staleTime: 30_000, refetchInterval: 60_000,
+  });
   const [packageId, setPackageId] = useState("mic_drop_150");
   const [trackId, setTrackId] = useState("");
   const [search, setSearch] = useState("");
   const available = useDigitalPurchasesAvailable();
-  const event = query.data?.event;
+  const event = schedule.data;
   const tracks = (query.data?.tracks ?? []).filter((t) =>
     t.title.toLowerCase().includes(search.toLowerCase()),
   );
@@ -251,12 +257,15 @@ function BookingContent() {
                 </>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  {query.isPending ? "Loading schedule…" : "Next event schedule coming soon"}
+                  {schedule.isPending ? "Loading schedule…" : schedule.isError ? "Event schedule temporarily unavailable" : "Next event schedule coming soon"}
                 </p>
               )}
               <p className="mt-3 text-xs text-muted-foreground">
                 Schedule set by Tunevio · Central Time
               </p>
+              <div className="mt-5 border-t border-border pt-5">
+                <MicDropCountdown startsAt={event?.starts_at ?? null} />
+              </div>
             </div>
           </section>
           <form

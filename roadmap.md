@@ -1,11 +1,15 @@
 # Roadmap
 
+## Mic Drop live countdown
+- [x] Show the administrator-preset event countdown and a live Central Time clock on public Home, app Home and Mic Drop Booking; preserve checkout and existing schedules.
+- [x] Twenty-eight countdown/booking/database tests passed; public and signed-in desktop/390px views display the real December 18, 2026, 8 PM Central event, both clocks advance, no horizontal overflow or runtime errors, preview build OK.
+
 ## Artist Dashboard Mic Drop Booking
 - [x] Match the supplied black/silver/blue reference inside the existing Artist Dashboard, with packages on the left and locked schedule/song selection on the right.
 - [x] Reuse existing events, profile songs, block bookings and Stripe checkout for $150/$300 packages; administrators alone set Central Time schedules.
 - [x] Add private booking/payment/submission details, payment resume/check and verified confirmation; 52 focused tests and 108 existing security tests pass. Signed-in administrator scheduled a temporary event; artist selected an existing song and opened real Stripe sandbox checkout; temporary unpaid booking/event removed, no charge submitted, preview build OK.
 - [ ] Enable live $150/$300 package prices; current live Stripe key lacks Products/Prices write permission.
-- [ ] Set the real first event date/time; user specified Central Time but has not supplied a date or time.
+- [x] Administrator saved the real event: December 18, 2026 at 8 PM Central Time; read back on Home and Mic Drop Booking.
 - [ ] Verify a completed paid checkout and confirmation readback; no payment submitted during testing.
 
 ## Stale Stripe customer recovery
