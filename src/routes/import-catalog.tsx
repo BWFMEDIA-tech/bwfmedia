@@ -11,6 +11,16 @@ import { hasArtistTools } from "@/lib/artist-navigation";
 import { ActivateArtistButton } from "@/components/artist/ActivateArtistButton";
 import { validateCatalog, catalogStats, MAX_CATALOG_FILE_BYTES, REQUIRED_COLUMNS, OPTIONAL_COLUMNS, type ParsedCatalog } from "@/lib/catalog-import";
 import { listCatalogImports, runCatalogImport } from "@/lib/catalog-import.functions";
+import distrokidLogo from "@/assets/distributors/distrokid.webp.asset.json";
+import tunecoreLogo from "@/assets/distributors/tunecore.png.asset.json";
+import cdbabyLogo from "@/assets/distributors/cdbaby.png.asset.json";
+import unitedmastersLogo from "@/assets/distributors/unitedmasters.jpg.asset.json";
+import amuseLogo from "@/assets/distributors/amuse.webp.asset.json";
+import landrLogo from "@/assets/distributors/landr.webp.asset.json";
+import symphonicLogo from "@/assets/distributors/symphonic.webp.asset.json";
+import dittoLogo from "@/assets/distributors/ditto.png.asset.json";
+import routenoteLogo from "@/assets/distributors/routenote.jpg.asset.json";
+import awalLogo from "@/assets/distributors/awal.webp.asset.json";
 
 export const Route = createFileRoute("/import-catalog")({
   head: () => ({ meta: [
@@ -24,6 +34,10 @@ export const Route = createFileRoute("/import-catalog")({
 });
 
 const DISTRIBUTORS = ["DistroKid", "TuneCore", "CD Baby", "UnitedMasters", "Amuse", "LANDR", "Symphonic", "Ditto Music", "RouteNote", "AWAL", "Other"];
+const LOGOS: Record<string, string> = {
+  DistroKid: distrokidLogo.url, TuneCore: tunecoreLogo.url, "CD Baby": cdbabyLogo.url, UnitedMasters: unitedmastersLogo.url,
+  Amuse: amuseLogo.url, LANDR: landrLogo.url, Symphonic: symphonicLogo.url, "Ditto Music": dittoLogo.url, RouteNote: routenoteLogo.url, AWAL: awalLogo.url,
+};
 const STEPS = [
   { t: "Select Source", d: "Choose your distributor" },
   { t: "Upload File", d: "Add your catalog export" },
@@ -119,7 +133,7 @@ function ImportCatalogPage() {
             return <button key={d} type="button" aria-pressed={on} onClick={() => setDistributor(on ? null : d)}
               className={`relative flex h-28 flex-col items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium transition hover:border-primary/60 hover:bg-primary/5 ${on ? "border-primary bg-primary/10 shadow-[0_0_16px_hsl(var(--primary)/0.35)]" : "border-border bg-background/40"}`}>
               <span className={`absolute right-2 top-2 h-4 w-4 rounded-full border-2 ${on ? "border-primary bg-primary" : "border-muted-foreground/50"}`} />
-              {d === "Other" ? <MoreHorizontal className="h-8 w-8 text-primary" /> : <span className="grid h-12 w-12 place-items-center rounded-full bg-secondary text-lg font-bold text-primary">{d.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>}
+              {LOGOS[d] ? <span className="grid h-12 w-full place-items-center overflow-hidden rounded-lg bg-foreground px-2"><img src={LOGOS[d]} alt={`${d} logo`} loading="lazy" className="max-h-10 max-w-full object-contain" /></span> : <MoreHorizontal className="h-8 w-8 text-primary" />}
               {d}<span className="text-[10px] text-muted-foreground">CSV export</span>
             </button>;
           })}
