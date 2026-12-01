@@ -92,7 +92,7 @@ function AdminMicDrop() {
         <Link to="/admin/bookings" className="text-sm text-primary">
           Bookings
         </Link>
-        <h1 className="mt-3 text-3xl font-bold">Mic Drop Bookings</h1>
+        <h1 className="mt-3 text-3xl font-bold">NO CO-SIGN Mic Drop Bookings</h1>
       </header>
       <section>
         <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
