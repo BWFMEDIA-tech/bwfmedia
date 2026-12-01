@@ -47,3 +47,48 @@
     opacity: 0.65;
   }
 }
+
+/* NO CO-SIGN gold / silver / black theme — scoped to the booking page */
+.mic-drop-gold {
+  --gold: oklch(0.82 0.16 85);
+  --gold-deep: oklch(0.68 0.15 70);
+  --chrome: oklch(0.92 0.01 250);
+  --primary: var(--gold);
+  --primary-foreground: oklch(0.12 0 0);
+  --ring: var(--gold);
+  --border: color-mix(in oklab, var(--chrome) 22%, transparent);
+  --card: oklch(0.14 0 0);
+  background: radial-gradient(ellipse at top, color-mix(in oklab, var(--gold) 10%, transparent), transparent 60%);
+}
+.mic-drop-gold .mic-drop-cover { background: oklch(0.08 0 0); }
+.mic-drop-gold .mic-drop-cover > img:first-child { opacity: 0.35; filter: grayscale(1) contrast(1.2); }
+.mic-drop-gold .mic-drop-cover::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, oklch(0.06 0 0 / 0.9), transparent 70%);
+}
+.mic-drop-logo {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  width: min(38%, 300px); height: auto; border-radius: 16px;
+  box-shadow: 0 0 40px color-mix(in oklab, var(--gold) 45%, transparent);
+}
+.mic-drop-gold h1 {
+  background: linear-gradient(180deg, oklch(0.99 0 0), var(--chrome) 45%, oklch(0.6 0.01 250));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.mic-drop-gold h1 span {
+  background: linear-gradient(180deg, oklch(0.95 0.12 95), var(--gold), var(--gold-deep));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.mic-drop-gold article { background: linear-gradient(160deg, oklch(0.17 0 0), oklch(0.1 0 0)); }
+.mic-drop-gold:is(.mic-drop-layout) :is(button[type="submit"], article button[aria-pressed="true"]) {
+  background: linear-gradient(135deg, oklch(0.95 0.12 95), var(--gold), var(--gold-deep));
+  color: oklch(0.1 0 0); border-color: var(--gold);
+}
+.mic-drop-gold article:has(button[aria-pressed="true"]) {
+  border-color: var(--gold);
+  box-shadow: 0 0 22px color-mix(in oklab, var(--gold) 35%, transparent);
+}
+@media (max-width: 639px) {
+  .mic-drop-logo { position: relative; top: auto; right: auto; transform: none; display: block; width: 70%; margin: 0 auto 16px; }
+  .mic-drop-gold .mic-drop-cover-copy { max-width: 100%; }
+}

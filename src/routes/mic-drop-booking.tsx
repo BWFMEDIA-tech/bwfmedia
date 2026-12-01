@@ -29,6 +29,7 @@ import { getPublicMicDropSchedule } from "@/lib/events.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { useDigitalPurchasesAvailable, assertDigitalPurchaseAllowed } from "@/lib/purchase-policy";
 import studioImage from "@/assets/mic-drop-studio.jpg";
+import noCoSignLogo from "@/assets/no-co-sign-logo.png.asset.json";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/mic-drop-booking")({
@@ -132,7 +133,7 @@ function BookingContent() {
   }, [query.data, check, qc]);
   return (
     <ArtistDashboardShell>
-      <div className="mic-drop-layout mx-auto max-w-[1440px]">
+      <div className="mic-drop-layout mic-drop-gold mx-auto max-w-[1440px]">
         <div className="min-w-0">
           <header className="mic-drop-cover relative isolate overflow-hidden border-b border-border">
             <img
@@ -141,6 +142,13 @@ function BookingContent() {
               width={1536}
               height={768}
               className="absolute inset-0 -z-10 h-full w-full object-cover object-right"
+            />
+            <img
+              src={noCoSignLogo.url}
+              alt="NO CO-SIGN BWF Media TV"
+              width={1254}
+              height={1254}
+              className="mic-drop-logo"
             />
             <div className="mic-drop-cover-copy">
               <p className="text-sm font-bold text-primary">STEP IN FRONT OF THE MIC</p>
