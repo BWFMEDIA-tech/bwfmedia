@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { createStreamInvite } from "@/lib/invites.functions";
 import { toast } from "sonner";
@@ -22,6 +22,15 @@ import { LIVE_CATEGORIES } from "@/lib/live-categories";
 import { Button } from "@/components/ui/button";
 import { SignedImg } from "@/components/ui/signed-img";
 import { IDENTITY_COLUMNS, effectiveIdentity } from "@/lib/host-identity";
+import { setStreamDestinations } from "@/lib/stream-platforms.functions";
+import { getPlatform, type StreamPlatformKey } from "@/lib/stream-platforms/registry";
+import {
+  readSavedDestinations,
+  StreamDestinationSelector,
+  StreamDestinationStatusList,
+  writeSavedDestinations,
+} from "@/components/stream/StreamDestinationSelector";
+import { ConnectedPlatformsSection } from "@/components/stream/ConnectedPlatformsSection";
 
 export const Route = createFileRoute("/go-live")({
   head: () => ({
@@ -49,6 +58,7 @@ function GoLivePage() {
   const resumeFn = useServerFn(getMyActiveStream);
   const tokenFn = useServerFn(getLiveKitToken);
   const makeInvite = useServerFn(createStreamInvite);
+  const setDestinationsFn = useServerFn(setStreamDestinations);
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<string>(LIVE_CATEGORIES[0].id);
@@ -61,9 +71,24 @@ function GoLivePage() {
   const [artist, setArtist] = useState<{ name: string; photo: string | null }>({ name: "", photo: null });
   const [platforms, setPlatforms] = useState<ProfilePlatformLink[]>([]);
   const [copiedPlatform, setCopiedPlatform] = useState<string | null>(null);
+  const [selectedDestinations, setSelectedDestinations] = useState<StreamPlatformKey[]>([]);
+  const [connectionsOpen, setConnectionsOpen] = useState(false);
+  const [connectionsVersion, setConnectionsVersion] = useState(0);
+  const connectionsRef = useRef<HTMLDivElement | null>(null);
   const { participants, hands } = useStageState(stream?.id ?? null);
   const updateModeFn = useServerFn(updateStreamMode);
   const [podcast, setPodcast] = useState(false);
+  useEffect(() => {
+    setSelectedDestinations(readSavedDestinations().filter((key) => getPlatform(key)?.supportsBroadcast));
+  }, []);
+  const updateDestinations = (next: StreamPlatformKey[]) => {
+    setSelectedDestinations(next);
+    writeSavedDestinations(next);
+  };
+  const openConnections = () => {
+    setConnectionsOpen(true);
+    window.requestAnimationFrame(() => connectionsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
   const switchMode = async (next: boolean) => {
     setPodcast(next);
     if (!stream) return;
@@ -151,6 +176,11 @@ function GoLivePage() {
         );
       }
       toast.success("You're live");
+      if (selectedDestinations.length > 0) {
+        void setDestinationsFn({ data: { streamId: s.id, platforms: selectedDestinations } }).catch(() => {
+          toast.error("Tunevio is live, but the external destinations could not be started.");
+        });
+      }
     } catch (e: any) {
       toast.error(e?.message ?? "Could not start your live stream");
     } finally {
@@ -230,6 +260,9 @@ function GoLivePage() {
               </Button>
             </div>
           </header>
+            <div className="mb-4">
+              <StreamDestinationStatusList streamId={stream.id} />
+            </div>
 
             <div className="mb-4 grid grid-cols-2 gap-2">
               <Button variant={podcast ? "outline" : "default"} onClick={() => switchMode(false)} aria-pressed={!podcast}>
@@ -373,6 +406,17 @@ function GoLivePage() {
             </p>
           )}
         </div>
+        <StreamDestinationSelector
+          selected={selectedDestinations}
+          onChange={updateDestinations}
+          onWantsConnect={openConnections}
+          refreshKey={connectionsVersion}
+        />
+        {connectionsOpen && (
+          <div ref={connectionsRef} className="scroll-mt-4">
+            <ConnectedPlatformsSection onConnectionsChanged={() => setConnectionsVersion((version) => version + 1)} />
+          </div>
+        )}
         <button
           onClick={goLive}
           disabled={going}

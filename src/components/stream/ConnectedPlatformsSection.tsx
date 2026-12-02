@@ -6,11 +6,18 @@ import {
   listMyStreamPlatformConnections,
   disconnectStreamPlatform,
   getStreamPlatformAuthorizeUrl,
-  saveKickRtmp,
+  saveStreamPlatformRtmp,
 } from "@/lib/stream-platforms.functions";
-import { STREAM_PLATFORMS, type StreamPlatformKey } from "@/lib/stream-platforms/registry";
+import { STREAM_PLATFORMS, getPlatform, type StreamPlatformKey } from "@/lib/stream-platforms/registry";
+import { DEFAULT_RTMP_URLS, isManualRtmpPlatform, type ManualRtmpPlatform } from "@/lib/stream-platforms/rtmp";
 
-type Connection = { id: string; platform: string; account_label: string | null };
+type Connection = {
+  id: string;
+  platform: string;
+  account_label: string | null;
+  broadcast_id: string | null;
+  broadcast_title: string | null;
+};
 
 function CallbackUrlList() {
   const [origin, setOrigin] = useState("");
@@ -18,60 +25,49 @@ function CallbackUrlList() {
   useEffect(() => {
     setOrigin(window.location.origin);
   }, []);
-  const rows = [
-    { key: "twitch", label: "Twitch", path: "/api/oauth/twitch/callback" },
-    { key: "youtube", label: "YouTube (Google)", path: "/api/oauth/youtube/callback" },
-    { key: "facebook", label: "Facebook (Meta)", path: "/api/oauth/facebook/callback" },
-    { key: "kick", label: "Kick", path: null },
-  ];
   async function copy(key: string, value: string) {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(key);
       toast.success("Copied");
-      setTimeout(() => setCopied((c) => (c === key ? null : c)), 1500);
+      setTimeout(() => setCopied((current) => (current === key ? null : current)), 1500);
     } catch {
       toast.error("Copy failed");
     }
   }
   return (
-    <div className="mt-4 rounded-md border border-white/10 bg-black/30 p-3">
-      <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white/70">
+    <div className="mt-4 rounded-md border border-border bg-background/30 p-3">
+      <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
         OAuth Redirect URIs
       </div>
-      <p className="mb-2 text-[10px] text-white/40">
+      <p className="mb-2 text-[10px] text-muted-foreground">
         Paste these exactly into each provider's OAuth app settings when registering credentials.
       </p>
       <div className="space-y-1.5">
-        {rows.map((r) => {
-          const url = r.path && origin ? `${origin}${r.path}` : null;
+        {STREAM_PLATFORMS.map((platform) => {
+          const url = platform.authKind === "oauth" && origin ? `${origin}/api/oauth/${platform.key}/callback` : null;
           return (
             <div
-              key={r.key}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded border border-white/5 bg-black/40 px-2 py-1.5 sm:grid-cols-[7rem_minmax(0,1fr)_auto]"
+              key={platform.key}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded border border-border bg-background/40 px-2 py-1.5 sm:grid-cols-[7rem_minmax(0,1fr)_auto]"
             >
-              <span className="col-span-2 min-w-0 text-[11px] font-semibold text-white/70 sm:col-span-1">
-                {r.label}
+              <span className="col-span-2 min-w-0 text-[11px] font-semibold text-muted-foreground sm:col-span-1">
+                {platform.label}
               </span>
               {url ? (
                 <>
-                  <code className="min-w-0 break-all font-mono text-[11px] text-[#00E6FF]">
-                    {url}
-                  </code>
+                  <code className="min-w-0 break-all font-mono text-[11px] text-primary">{url}</code>
                   <button
-                    onClick={() => copy(r.key, url)}
-                    className="shrink-0 rounded border border-white/10 p-1 text-white/60 hover:bg-white/5 hover:text-white"
-                    title="Copy"
+                    type="button"
+                    onClick={() => copy(platform.key, url)}
+                    className="shrink-0 rounded border border-border p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    title={`Copy ${platform.label} callback URL`}
                   >
-                    {copied === r.key ? (
-                      <Check className="h-3 w-3 text-[#00E6FF]" />
-                    ) : (
-                      <Copy className="h-3 w-3" />
-                    )}
+                    {copied === platform.key ? <Check className="h-3 w-3 text-primary" /> : <Copy className="h-3 w-3" />}
                   </button>
                 </>
               ) : (
-                <span className="col-span-2 text-[11px] text-white/40 sm:col-span-2">
+                <span className="col-span-2 text-[11px] text-muted-foreground sm:col-span-2">
                   Manual RTMP — no OAuth callback needed
                 </span>
               )}
@@ -83,11 +79,11 @@ function CallbackUrlList() {
   );
 }
 
-export function ConnectedPlatformsSection() {
+export function ConnectedPlatformsSection({ onConnectionsChanged }: { onConnectionsChanged?: () => void }) {
   const [conns, setConns] = useState<Connection[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
-  const [kickOpen, setKickOpen] = useState(false);
+  const [manualOpen, setManualOpen] = useState<ManualRtmpPlatform | null>(null);
 
   const list = useServerFn(listMyStreamPlatformConnections);
   const disconnect = useServerFn(disconnectStreamPlatform);
@@ -97,16 +93,20 @@ export function ConnectedPlatformsSection() {
     try {
       const rows = await list();
       setConns((rows ?? []) as Connection[]);
-    } catch (e: any) {
-      // silent — auth errors handled by parent
+    } catch {
+      // Auth errors are handled by the surrounding page.
     } finally {
       setLoading(false);
     }
   }
 
+  function saved() {
+    void refresh();
+    onConnectionsChanged?.();
+  }
+
   useEffect(() => {
     void refresh();
-    // Handle OAuth callback redirect
     const url = new URL(window.location.href);
     const status = url.searchParams.get("status");
     const platform = url.searchParams.get("platform");
@@ -123,23 +123,20 @@ export function ConnectedPlatformsSection() {
   }, []);
 
   async function handleConnect(key: StreamPlatformKey) {
-    if (key === "kick") {
-      setKickOpen(true);
+    if (isManualRtmpPlatform(key)) {
+      setManualOpen(key);
       return;
     }
     setBusy(key);
     try {
-      const res = await getUrl({ data: { platform: key as any, origin: window.location.origin } });
+      const res = await getUrl({ data: { platform: key, origin: window.location.origin } });
       if (!res.ok) {
-        toast.error(
-          `${key}: OAuth app not configured yet. Add ${res.envVars.join(" + ")} in Cloud secrets.`,
-          { duration: 6000 },
-        );
+        toast.error(`${key}: OAuth app not configured yet. Add ${res.envVars.join(" + ")} in Cloud secrets.`, { duration: 6000 });
         return;
       }
       window.location.href = res.url;
-    } catch (e: any) {
-      toast.error(e?.message || "Could not start OAuth");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not start OAuth");
     } finally {
       setBusy(null);
     }
@@ -149,149 +146,227 @@ export function ConnectedPlatformsSection() {
     setBusy(platform);
     try {
       await disconnect({ data: { platform } });
-      toast.success(`Disconnected ${platform}`);
-      await refresh();
-    } catch (e: any) {
-      toast.error(e?.message || "Failed to disconnect");
+      toast.success(`Disconnected ${getPlatform(platform)?.label ?? platform}`);
+      saved();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to disconnect");
     } finally {
       setBusy(null);
     }
   }
 
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
+    <section aria-label="Connected streaming platforms" className="rounded-lg border border-border bg-card p-4 text-card-foreground">
       <div className="mb-3 flex items-center gap-2">
-        <Plug className="h-4 w-4 text-[#00E6FF]" />
+        <Plug className="h-4 w-4 text-primary" />
         <h3 className="text-sm font-bold uppercase tracking-wider">Connected Platforms</h3>
       </div>
       {loading ? (
-        <div className="flex items-center gap-2 text-xs text-white/50">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <Loader2 className="h-3 w-3 animate-spin" /> Loading…
         </div>
       ) : (
         <div className="grid gap-2 sm:grid-cols-2">
-          {STREAM_PLATFORMS.map((p) => {
-            const conn = conns.find((c) => c.platform === p.key);
+          {STREAM_PLATFORMS.map((platform) => {
+            const conn = conns.find((connection) => connection.platform === platform.key);
             return (
-              <div
-                key={p.key}
-                className="flex items-center justify-between rounded-md border border-white/10 bg-black/40 p-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-md text-sm font-black text-white ${p.badgeClass}`}
-                  >
-                    {p.label[0]}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold">{p.label}</div>
-                    <div className="truncate text-xs text-white/50">
-                      {conn ? `Connected · ${conn.account_label ?? "linked"}` : "Not connected"}
+              <div key={platform.key} className="rounded-md border border-border bg-background/40 p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-md text-sm font-black ${platform.badgeClass}`}>
+                      {platform.key === "x" ? "X" : platform.label[0]}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold">{platform.label}</div>
+                      <div className="truncate text-xs text-muted-foreground">
+                        {conn ? `Connected · ${conn.account_label ?? "linked"}` : "Not connected"}
+                      </div>
                     </div>
                   </div>
+                  {!conn && (
+                    <button
+                      type="button"
+                      onClick={() => handleConnect(platform.key)}
+                      aria-label={`Connect ${platform.label}`}
+                      disabled={busy === platform.key}
+                      className="shrink-0 rounded-md bg-primary px-3 py-1 text-xs font-bold text-primary-foreground hover:brightness-110 disabled:opacity-50"
+                    >
+                      {busy === platform.key ? "…" : "Connect"}
+                    </button>
+                  )}
                 </div>
-                {conn ? (
-                  <button
-                    onClick={() => handleDisconnect(p.key)}
-                    disabled={busy === p.key}
-                    className="rounded-md border border-white/10 px-3 py-1 text-xs hover:bg-white/5 disabled:opacity-50"
-                  >
-                    {busy === p.key ? "…" : "Disconnect"}
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => handleConnect(p.key)}
-                    disabled={busy === p.key}
-                    className="rounded-md bg-[#00E6FF] px-3 py-1 text-xs font-bold text-black hover:brightness-110 disabled:opacity-50"
-                  >
-                    {busy === p.key ? "…" : "Connect"}
-                  </button>
+                {conn && (
+                  <div className="mt-3 flex flex-wrap justify-end gap-2">
+                    {isManualRtmpPlatform(platform.key) && (
+                      <button
+                        type="button"
+                        onClick={() => setManualOpen(platform.key as ManualRtmpPlatform)}
+                        aria-label={`Update ${platform.label} credentials`}
+                        className="rounded-md border border-border px-3 py-1 text-xs hover:bg-muted"
+                      >
+                        Update credentials
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDisconnect(platform.key)}
+                      disabled={busy === platform.key}
+                      className="rounded-md border border-border px-3 py-1 text-xs hover:bg-muted disabled:opacity-50"
+                    >
+                      {busy === platform.key ? "…" : "Disconnect"}
+                    </button>
+                  </div>
+                )}
+                {conn?.broadcast_title && (
+                  <p className="mt-2 truncate text-[11px] text-muted-foreground">
+                    Broadcast: {conn.broadcast_title} · ID {conn.broadcast_id}
+                  </p>
                 )}
               </div>
             );
           })}
         </div>
       )}
-      <p className="mt-3 flex items-center gap-1.5 text-[10px] text-white/40">
-        <Radio className="h-3 w-3" /> Linking stores your account. Automatic restream fan-out is
-        coming — for now, use the link as your simulcast handoff.
+      <p className="mt-3 flex items-start gap-1.5 text-[10px] text-muted-foreground">
+        <Radio className="mt-0.5 h-3 w-3 shrink-0" /> Instagram Live, Kick and X use independent RTMP outputs. Updating a key applies to the next output you start.
       </p>
       <CallbackUrlList />
-      {kickOpen && <KickRtmpModal onClose={() => setKickOpen(false)} onSaved={refresh} />}
-    </div>
+      {manualOpen && (
+        <ManualRtmpModal
+          platform={manualOpen}
+          connection={conns.find((connection) => connection.platform === manualOpen) ?? null}
+          onClose={() => setManualOpen(null)}
+          onSaved={saved}
+        />
+      )}
+    </section>
   );
 }
 
-function KickRtmpModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
-  const [label, setLabel] = useState("");
-  const [rtmpUrl, setRtmpUrl] = useState("rtmps://fa723fc1b171.global-contribute.live-video.net/app/");
+function ManualRtmpModal({
+  platform,
+  connection,
+  onClose,
+  onSaved,
+}: {
+  platform: ManualRtmpPlatform;
+  connection: Connection | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const config = getPlatform(platform)!;
+  const [label, setLabel] = useState(connection?.account_label ?? "");
+  const [rtmpUrl, setRtmpUrl] = useState(DEFAULT_RTMP_URLS[platform]);
   const [rtmpKey, setRtmpKey] = useState("");
+  const [broadcastId, setBroadcastId] = useState(connection?.broadcast_id ?? "");
+  const [broadcastTitle, setBroadcastTitle] = useState(connection?.broadcast_title ?? "");
   const [saving, setSaving] = useState(false);
-  const save = useServerFn(saveKickRtmp);
+  const save = useServerFn(saveStreamPlatformRtmp);
 
   async function submit() {
     setSaving(true);
     try {
-      await save({ data: { accountLabel: label.trim(), rtmpUrl: rtmpUrl.trim(), rtmpKey: rtmpKey.trim() } });
-      toast.success("Kick connected");
+      await save({
+        data: {
+          platform,
+          accountLabel: label.trim(),
+          rtmpUrl: rtmpUrl.trim(),
+          rtmpKey: rtmpKey.trim(),
+          ...(platform === "x" ? { broadcastId: broadcastId.trim(), broadcastTitle: broadcastTitle.trim() } : {}),
+        },
+      });
+      toast.success(`${config.label} credentials saved`);
       onSaved();
       onClose();
-    } catch (e: any) {
-      toast.error(e?.message || "Failed to save");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to save private stream credentials");
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
-      <div className="w-full max-w-md rounded-lg border border-white/10 bg-[#0a0a12] p-5">
-        <h3 className="text-lg font-black">Connect Kick</h3>
-        <p className="mt-1 text-xs text-white/60">
-          Kick has no public OAuth API for broadcasting. Paste your RTMP URL + stream key from
-          Kick → Settings → Stream Key. Stored encrypted, never shown in the browser.
+    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-background/80 p-4" role="dialog" aria-modal="true" aria-labelledby="rtmp-dialog-title">
+      <form
+        className="my-auto w-full max-w-md rounded-lg border border-border bg-card p-5 text-card-foreground shadow-xl"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <h3 id="rtmp-dialog-title" className="text-lg font-black">{connection ? "Update" : "Connect"} {config.label}</h3>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{config.helpText}</p>
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          Credentials are stored for server use only. Stream keys are never returned to the browser.
         </p>
         <div className="mt-4 space-y-3">
           <label className="block text-xs">
-            <span className="text-white/60">Account name</span>
+            <span className="text-muted-foreground">Account name or handle</span>
             <input
               value={label}
-              onChange={(e) => setLabel(e.target.value)}
-              placeholder="your-kick-username"
-              className="mt-1 w-full rounded-md border border-white/10 bg-black/50 px-3 py-2 text-sm outline-none focus:border-[#00E6FF]"
+              onChange={(event) => setLabel(event.target.value)}
+              autoComplete="off"
+              placeholder={platform === "x" ? "your-x-handle" : platform === "kick" ? "your-kick-username" : "your-instagram-handle"}
+              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary"
             />
           </label>
+          {platform === "x" && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block text-xs">
+                <span className="text-muted-foreground">X broadcast ID</span>
+                <input
+                  value={broadcastId}
+                  onChange={(event) => setBroadcastId(event.target.value)}
+                  autoComplete="off"
+                  className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                />
+              </label>
+              <label className="block text-xs">
+                <span className="text-muted-foreground">X broadcast title</span>
+                <input
+                  value={broadcastTitle}
+                  onChange={(event) => setBroadcastTitle(event.target.value)}
+                  autoComplete="off"
+                  className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                />
+              </label>
+            </div>
+          )}
           <label className="block text-xs">
-            <span className="text-white/60">RTMP URL</span>
+            <span className="text-muted-foreground">RTMP or RTMPS URL</span>
             <input
               value={rtmpUrl}
-              onChange={(e) => setRtmpUrl(e.target.value)}
-              className="mt-1 w-full rounded-md border border-white/10 bg-black/50 px-3 py-2 font-mono text-xs outline-none focus:border-[#00E6FF]"
+              onChange={(event) => setRtmpUrl(event.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs outline-none focus:border-primary"
             />
           </label>
           <label className="block text-xs">
-            <span className="text-white/60">Stream key</span>
+            <span className="text-muted-foreground">Fresh stream key</span>
             <input
               type="password"
               value={rtmpKey}
-              onChange={(e) => setRtmpKey(e.target.value)}
-              className="mt-1 w-full rounded-md border border-white/10 bg-black/50 px-3 py-2 font-mono text-xs outline-none focus:border-[#00E6FF]"
+              onChange={(event) => setRtmpKey(event.target.value)}
+              autoComplete="new-password"
+              spellCheck={false}
+              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs outline-none focus:border-primary"
             />
           </label>
         </div>
         <div className="mt-5 flex justify-end gap-2">
-          <button onClick={onClose} className="rounded-md border border-white/10 px-3 py-1.5 text-xs hover:bg-white/5">
+          <button type="button" onClick={onClose} className="rounded-md border border-border px-3 py-1.5 text-xs hover:bg-muted">
             Cancel
           </button>
           <button
-            onClick={submit}
-            disabled={saving || !label || !rtmpUrl || !rtmpKey}
-            className="rounded-md bg-[#00E6FF] px-3 py-1.5 text-xs font-bold text-black hover:brightness-110 disabled:opacity-50"
+            type="submit"
+            disabled={saving || !label.trim() || !rtmpUrl.trim() || !rtmpKey.trim() || (platform === "x" && (!broadcastId.trim() || !broadcastTitle.trim()))}
+            className="rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:brightness-110 disabled:opacity-50"
           >
-            {saving ? "Saving…" : "Save"}
+            {saving ? "Saving…" : connection ? "Update credentials" : "Save connection"}
           </button>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

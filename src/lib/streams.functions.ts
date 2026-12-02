@@ -87,6 +87,10 @@ export const endStream = createServerFn({ method: "POST" })
       .from("streams").select("host_id").eq("id", data.streamId).maybeSingle();
     if (!row) throw new Error("Stream not found");
     if (row.host_id !== userId) throw new Error("Only the stream owner can manage this live");
+    // External outputs are best-effort and independent. A provider shutdown
+    // failure must never prevent the owner from ending the Tunevio stream.
+    const { stopDestinationsForStream } = await import("./stream-platforms/multistream.server");
+    await stopDestinationsForStream(data.streamId).catch(() => undefined);
     const { error } = await supabase
       .from("streams")
       .update({ status: "ended", ended_at: new Date().toISOString() })
@@ -105,6 +109,8 @@ export const deleteStream = createServerFn({ method: "POST" })
       .from("streams").select("host_id").eq("id", data.streamId).maybeSingle();
     if (!row) throw new Error("Stream not found");
     if (row.host_id !== userId) throw new Error("Only the stream owner can manage this live");
+    const { stopDestinationsForStream } = await import("./stream-platforms/multistream.server");
+    await stopDestinationsForStream(data.streamId).catch(() => undefined);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("streams").delete().eq("id", data.streamId);
     if (error) throw new Error(error.message);

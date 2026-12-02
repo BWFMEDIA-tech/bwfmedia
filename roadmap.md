@@ -1,5 +1,11 @@
 # Roadmap
 
+## Instagram Live, Kick and X multistreaming
+- [x] Extend the existing destination registry, secure RTMP credential flow and Go Live selector without adding another broadcast workflow.
+- [x] Start independent LiveKit room-composite outputs for each selected destination; preserve Tunevio if any external output fails and stop outputs with the existing stream lifecycle.
+- [x] Show per-platform connection/error state, support fresh credentials and X Media Studio broadcast instructions; 18 multistream tests and 115 security tests pass, signed-in desktop/390px forms verified without saved keys, broadcasts, overflow or console errors.
+- [ ] Verify real Instagram Live, Kick and X account output plus each provider's preview/publish step; requires eligible account credentials and real destination broadcasts, which were not used during implementation.
+
 ## Mic Drop event editing
 - [x] Add admin event editing with prefilled Central Time fields and cancellation; preserve booking snapshots and payments.
 - [x] Thirty schedule/booking tests pass; signed-in administrator saved the existing event unchanged, verified persisted readback and Cancel, and checked desktop/390px layouts. Preview build OK.

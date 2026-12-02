@@ -2,7 +2,12 @@ import { StreamThumbnailImage } from "@/components/stream/StreamThumbnailImage";
 import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { readSavedDestinations } from "@/components/stream/StreamDestinationSelector";
+import {
+  readSavedDestinations,
+  StreamDestinationSelector,
+  StreamDestinationStatusList,
+  writeSavedDestinations,
+} from "@/components/stream/StreamDestinationSelector";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Radio, LayoutDashboard, Video, Users, Compass, Calendar, MessageSquare,
@@ -48,7 +53,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { StreamThumbnailDialog } from "@/components/stream/StreamThumbnailDialog";
 import { ImageIcon } from "lucide-react";
 import { setStreamDestinations } from "@/lib/stream-platforms.functions";
-import type { StreamPlatformKey } from "@/lib/stream-platforms/registry";
+import { getPlatform, type StreamPlatformKey } from "@/lib/stream-platforms/registry";
 import {
   StudioLayoutProvider,
   StudioColumn,
@@ -791,7 +796,7 @@ function StreamStudio() {
   const setDestinationsFn = useServerFn(setStreamDestinations);
   const [audienceTab, setAudienceTab] = useState<"audience" | "hands">("audience");
   const [selectedDestinations, setSelectedDestinations] = useState<StreamPlatformKey[]>([]);
-  useEffect(() => { setSelectedDestinations(readSavedDestinations()); }, []);
+  useEffect(() => { setSelectedDestinations(readSavedDestinations().filter((key) => getPlatform(key)?.supportsBroadcast)); }, []);
   const platformsSectionRef = useRef<HTMLDivElement | null>(null);
   const [stream, setStream] = useState<{ id: string; room_name: string; title: string } | null>(null);
   const [lk, setLk] = useState<{ token: string; wsUrl: string } | null>(null);
@@ -947,8 +952,7 @@ function StreamStudio() {
         );
       }
       toast.success("You're live");
-      // Record which external platforms the creator picked. Actual RTMP
-      // fan-out is a follow-up — for now we capture intent + status.
+      // Each selected RTMP destination starts independently; failures never end Tunevio.
       if (selectedDestinations.length > 0) {
         setDestinationsFn({ data: { streamId: s.id, platforms: selectedDestinations } }).catch(
           (err: any) => console.error("save destinations failed", err),
@@ -1134,6 +1138,7 @@ function StreamStudio() {
                   </Button>
                 </div>
               </div>
+              {stream?.id && <StreamDestinationStatusList streamId={stream.id} />}
 
               <StudioColumn className="flex min-w-0 flex-col gap-3">
               <StudioBlock id="promotion" label="Promotion Mode">
@@ -1220,6 +1225,14 @@ function StreamStudio() {
                         </Button>
                       </div>
                     </div>
+                    <StreamDestinationSelector
+                      selected={selectedDestinations}
+                      onChange={(next) => {
+                        setSelectedDestinations(next);
+                        writeSavedDestinations(next);
+                      }}
+                      onWantsConnect={() => nav({ to: "/settings/connected-apps" })}
+                    />
                   </div>
                 )}
 
