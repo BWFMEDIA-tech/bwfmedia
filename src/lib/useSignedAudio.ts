@@ -11,7 +11,7 @@ const PUBLIC_MARKER = "/storage/v1/object/public/artist-audio/";
 const SIGNED_MARKER = "/storage/v1/object/sign/artist-audio/";
 
 function isPrivateAudioUrl(url: string | null | undefined): url is string {
-  return typeof url === "string" && (url.includes(PUBLIC_MARKER) || url.includes(SIGNED_MARKER));
+  return typeof url === "string" && (url.startsWith("r2:") || url.includes(PUBLIC_MARKER) || url.includes(SIGNED_MARKER));
 }
 
 function cacheKey(url: string): string {
@@ -43,7 +43,7 @@ export async function getSignedAudioUrl(url: string | null | undefined): Promise
 /** Resolve an audio URL: re-signs `artist-audio` URLs, passes everything else through. */
 export function useSignedAudioUrl(url: string | null | undefined): string | undefined {
   const isPrivate = isPrivateAudioUrl(url);
-  const cached = isPrivate ? cache.get(cacheKey(url!)) : null;
+  const cached = isPrivateAudioUrl(url) ? cache.get(cacheKey(url)) : null;
   const initial = isPrivate
     ? cached && cached.expiresAt - REFRESH_BUFFER_MS > Date.now()
       ? cached.url

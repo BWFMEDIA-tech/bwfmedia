@@ -1,13 +1,16 @@
+import { mediaIdentity, mediaObjectPath } from "./storage/media-reference";
 const OWNER_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
 /** Normalize legacy public URLs, expiring signed URLs, and bucket paths. */
 export function avatarObjectPath(input: string): string | null {
-  const clean = input.split("?")[0];
-  const match = clean.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/avatars\/(.+)$/);
-  const path = match?.[1] ?? clean;
-  if (!OWNER_RE.test(path.split("/")[0]) || !path.includes("/")) return null;
-  if (path.split("/").some((part) => !part || part === "." || part === "..")) return null;
-  return path;
+  const identity = mediaIdentity(input, "avatars");
+  const path = mediaObjectPath(input, "avatars");
+  if (!identity || !path || !OWNER_RE.test(path.split("/")[0] ?? "") || !path.includes("/")) return null;
+  return identity;
+}
+
+export function artworkOwner(input: string): string | null {
+  return avatarObjectPath(input) ? mediaObjectPath(input, "avatars")?.split("/")[0] ?? null : null;
 }
 
 /** Authenticated queue reads may reveal only the submitted artist's exact cover. */
@@ -16,7 +19,7 @@ export function queuedArtworkPaths(rows: { cover_url: string | null; artist_user
   const allowed = new Set<string>();
   for (const row of rows) {
     const path = row.cover_url ? avatarObjectPath(row.cover_url) : null;
-    if (path && row.artist_user_id === path.split("/")[0] && candidates.has(path)) allowed.add(path);
+    if (path && row.artist_user_id === artworkOwner(path) && candidates.has(path)) allowed.add(path);
   }
   return allowed;
 }
@@ -24,7 +27,7 @@ export function queuedArtworkPaths(rows: { cover_url: string | null; artist_user
 /** Signing is restricted to exact current public references, never folder access. */
 export async function publicArtworkPaths(admin: any, paths: string[]): Promise<Set<string>> {
   const candidates = [...new Set(paths)].filter((p) => avatarObjectPath(p) === p).slice(0, 500);
-  const owners = [...new Set(candidates.map((p) => p.split("/")[0]))];
+  const owners = [...new Set(candidates.map(artworkOwner).filter((owner): owner is string => owner !== null))];
   const allowed = new Set<string>();
   if (!owners.length) return allowed;
   const [profiles, tracks, products] = await Promise.all([

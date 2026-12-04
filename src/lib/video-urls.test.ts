@@ -47,4 +47,17 @@ describe("video thumbnail signing", () => {
     await vi.advanceTimersByTimeAsync(25);
     expect(await retried).toBe("signed:a/thumb.jpg");
   });
+
+  it("refreshes R2 video links at their actual ten-minute lifetime, not the legacy hour", async () => {
+    const { signVideoPath } = await import("./video-urls");
+    const reference = "r2://videos/artist/clip.mp4";
+    const first = signVideoPath(reference);
+    await vi.advanceTimersByTimeAsync(25);
+    await first;
+    await vi.advanceTimersByTimeAsync(541_000);
+    const next = signVideoPath(reference);
+    await vi.advanceTimersByTimeAsync(25);
+    await next;
+    expect(mocks.publicSign).toHaveBeenCalledTimes(2);
+  });
 });

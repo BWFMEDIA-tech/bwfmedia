@@ -1,5 +1,14 @@
 # R2 migration: verified first stage, not production cutover
 
+## Phase 2 started December 4, 2026
+
+- Shared audio, video and artwork signing now understands canonical R2 references while retaining legacy reads. Provider identity participates in authorization and cache keys; same-path legacy/R2 twins do not share grants. Failed R2 signing never falls back to legacy storage. R2 cache lifetimes are capped to their actual ten-minute signed links; legacy artwork resizing remains intact.
+- Added a copy-only operator runner (`scripts/migrate-r2-copy.ts`) with approved owner-bound manifests and source files restricted to `/tmp/tunevio-r2-migration`. Default mode validates only. Explicit `--copy` uses bounded 64 KiB source streams and immutable conditional PUTs, verifies SHA-256 and byte count on R2 readback, records private proofs, and resumes matching copies without overwrites. Supports files through 5 GiB; multipart for larger files remains unfinished. No catalog update/deletion capability is included.
+- A temporary 65 MiB fixture passed validation, private R2 copy/readback and resume; the test object was then deleted and its absence verified. No production media copied or catalog references changed.
+- Security gate: 189 tests passed, including new provider-specific authorization and streaming-copy tests. Public-artwork/video-cache focused tests also passed. Preview reports build OK.
+- Browser confirmed signed-in TUNEVIO account, populated public Home, real Cake selection and Play-to-Pause state, no JavaScript errors and no horizontal overflow at 430px. Actual audio progress was not captured because the player uses detached Audio; this is not full playback verification. Cake artwork did not render in the detail view, so artwork end-to-end remains unresolved.
+- Remaining: secondary discovery/signing paths, store/NFC/event/announcement/recording/purchase readers, account deletion, upload/catalog ownership guards, larger-file multipart, production manifest/copy/reference switch and physical-device checks. Existing uploads and production references still use legacy storage. Phase 2 is started, not complete.
+
 ## Confirmed December 4, 2026
 
 - Approved and created `tunevioapp-vault`; managed public access is disabled and no public custom domains exist. `tunevioapp-media` remains for approved published artwork only.

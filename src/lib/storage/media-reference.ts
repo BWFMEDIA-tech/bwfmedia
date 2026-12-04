@@ -23,3 +23,24 @@ export function r2ObjectKey(reference: R2Reference): string {
   if (!parsed) throw new Error("Invalid media reference");
   return `${parsed.bucket}/${parsed.path}`;
 }
+
+/** Provider identity is part of authorization: a legacy key never grants its R2 twin. */
+export function mediaIdentity(value: string, bucket: MediaBucket): string | null {
+  if (value.startsWith("r2:")) {
+    const reference = parseR2Reference(value);
+    return reference?.bucket === bucket ? value : null;
+  }
+  let path = value;
+  if (value.includes("/storage/")) {
+    const match = /\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/]+)\/(.+)$/.exec(value.split("?")[0] ?? "");
+    if (match?.[1] !== bucket || !match[2]) return null;
+    path = match[2];
+  }
+  // Canonical validation is shared, but the returned legacy identity stays legacy.
+  return parseR2Reference(`r2://${bucket}/${path}`) ? path : null;
+}
+
+export function mediaObjectPath(value: string, bucket: MediaBucket): string | null {
+  const identity = mediaIdentity(value, bucket);
+  return identity?.startsWith("r2:") ? parseR2Reference(identity)?.path ?? null : identity;
+}

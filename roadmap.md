@@ -1,9 +1,17 @@
 # Roadmap
 
+## Phase 2 — R2 reader readiness and large-file migration
+- [x] Add provider-aware media identity and authorized batch signing; preserve legacy reads without fallback from failed R2 reads.
+- [x] Connect shared audio/video/artwork readers and protect exact provider references; provider authorization and cache-expiry tests pass.
+- [x] Add bounded-memory conditional streaming copies up to 5 GiB with SHA-256 readback, resumable proofs and original retention; real temporary 65 MiB copy, resume and cleanup verified. Multipart remains for larger files.
+- [x] Security gate passes 189 tests; signed-in account, song selection/Play-to-Pause, public catalog and 430px overflow checks verified; preview build OK. Actual audio progress was not captured (player uses detached Audio); selected Cake artwork failed to render.
+- [ ] Complete remaining store/NFC/event/announcement/recording/purchased media readers, deletion and upload domain guards before production reference changes; these are unfinished implementation, not external blockers.
+- [ ] Generate production ownership/reference manifests, copy verified production files and conditionally switch references only after full upload/playback/download/deletion tests; originals stay retained.
+
 ## Complete media migration to R2
-- [ ] Create the approved private tunevioapp-vault bucket; keep tunevioapp-media public for published artwork only.
-- [ ] Verify R2 credentials, private access and browser CORS before enabling new uploads.
-- [ ] Implement authenticated upload authorization/finalization, preserving ownership, quotas and existing metadata.
+- [x] Create the approved private tunevioapp-vault bucket; keep tunevioapp-media public for published artwork only.
+- [x] Verify R2 credentials, private access and browser CORS before enabling new uploads.
+- [x] Implement authenticated upload authorization/finalization, preserving ownership, quotas and existing metadata.
 - [ ] Switch existing upload controls and media readers to R2 without changing auth, hosting, DNS, payments or LiveKit.
 - [ ] Inventory and safely copy legacy media with SHA-256/size checks and conditional reference updates; retain originals.
 - [ ] Verify real upload/playback/download/access/deletion flows and block future legacy writes after cutover.

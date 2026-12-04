@@ -26,6 +26,17 @@ function database(profiles: object[], tracks: { cover_url: string; status: strin
 }
 
 describe("public artwork signing boundary", () => {
+  it("authorizes only the current R2 photo, not a legacy twin or a different private R2 file", async () => {
+    const reference = `r2://avatars/${path}`;
+    const db = database([{ avatar_url: reference }], []);
+    expect(await publicArtworkPaths(db, [reference, path, `r2://avatars/${owner}/draft.jpg`])).toEqual(new Set([reference]));
+    expect(avatarObjectPath(reference)).toBe(reference);
+  });
+  it("rejects cross-owner R2 queue artwork and preserves exact authorized queue references", () => {
+    const reference = `r2://avatars/${path}`;
+    expect(queuedArtworkPaths([{ cover_url: reference, artist_user_id: "other" }], [reference]).size).toBe(0);
+    expect(queuedArtworkPaths([{ cover_url: reference, artist_user_id: owner }], [reference, path])).toEqual(new Set([reference]));
+  });
   it("allows only the exact artist-owned cover from an authorized queue read", () => {
     expect([...queuedArtworkPaths([{ cover_url: url(path), artist_user_id: owner }], [path, `${owner}/private.jpg`])]).toEqual([path]);
   });

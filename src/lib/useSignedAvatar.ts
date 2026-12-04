@@ -59,7 +59,7 @@ function flushBatch(width: number) {
       for (const [url, fns] of resolvers.entries()) {
         const signed = res?.results?.[url];
         if (!signed) continue;
-        cache.set(cacheKey(url), { url: signed, expiresAt: now + expiresIn * 1000 });
+        cache.set(cacheKey(url), { url: signed, expiresAt: now + (url.startsWith("r2:") ? Math.min(expiresIn, 600) : expiresIn) * 1000 });
         saveStore();
         for (const fn of fns) fn(signed);
       }
@@ -83,7 +83,7 @@ function flushBatch(width: number) {
 }
 
 function isPrivateAvatarUrl(url: string | null | undefined): url is string {
-  return typeof url === "string" && avatarObjectPath(url) !== null;
+  return typeof url === "string" && (url.startsWith("r2:") || avatarObjectPath(url) !== null);
 }
 
 function keyFor(url: string, width: number): string {
