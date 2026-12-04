@@ -750,6 +750,13 @@
       "when": 1796368778103,
       "tag": "0106_r2_private_upload_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1796369238143,
+      "tag": "0107_require_r2_verified_byte_count",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "test:security": "bunx vitest run src/lib/security-remediation.database.test.ts src/lib/streaming-analytics-security.database.test.ts src/lib/content-safety.database.test.ts src/lib/assistant.test.ts src/lib/live-directory.test.ts src/lib/stream-platforms/multistream.database.test.ts",
+    "test:security": "bunx vitest run --maxWorkers=2 src/lib/security-remediation.database.test.ts src/lib/streaming-analytics-security.database.test.ts src/lib/content-safety.database.test.ts src/lib/assistant.test.ts src/lib/live-directory.test.ts src/lib/stream-platforms/multistream.database.test.ts src/lib/storage/r2.test.ts src/lib/storage/upload-policy.test.ts src/lib/storage/upload.database.test.ts src/lib/storage/migration.test.ts src/lib/storage/upload-client.test.ts",
     "prebuild": "bun run test:security",
     "dev": "vite dev",
     "build": "NODE_OPTIONS=--max-old-space-size=8192 vite build",

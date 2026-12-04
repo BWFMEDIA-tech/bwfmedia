@@ -14,6 +14,7 @@ beforeAll(async () => {
     CREATE SCHEMA auth; GRANT USAGE ON SCHEMA auth TO authenticated,anon,service_role;
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('test.uid',true),'')::uuid $$;`);
   await db.exec(readFileSync("drizzle/migrations/0106_r2_private_upload_metadata.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0107_require_r2_verified_byte_count.sql", "utf8"));
   await db.query(`INSERT INTO public.r2_media_uploads(id,owner_id,bucket,object_path,r2_bucket,reference,expected_size,content_type,expires_at)
     VALUES ($1,$2,'avatars',$3,'tunevioapp-vault',$4,123,'image/png',now()+interval '5 minutes')`,
     [id(10), id(1), `${id(1)}/photo.png`, `r2://avatars/${id(1)}/photo.png`]);
@@ -44,6 +45,7 @@ describe.sequential("private R2 upload metadata", () => {
   });
   it("requires actual expected size and verification timestamp before marking an upload verified", async () => {
     await actor(null, "service_role");
+    await expect(db.query("UPDATE public.r2_media_uploads SET state='verified', verified_size=null, verified_etag='etag', verified_at=now()")).rejects.toThrow("check constraint");
     await expect(db.query("UPDATE public.r2_media_uploads SET state='verified', verified_size=122, verified_etag='etag', verified_at=now()")).rejects.toThrow("check constraint");
     const result = await db.query("UPDATE public.r2_media_uploads SET state='verified', verified_size=123, verified_etag='etag', verified_at=now() RETURNING state");
     expect(result.rows).toEqual([{ state: "verified" }]);

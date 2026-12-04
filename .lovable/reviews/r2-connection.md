@@ -6,7 +6,7 @@ Cloudflare management access is linked. The existing `tunevioapp-media` bucket h
 
 The separate S3 access-key credentials are encrypted project secrets. Their operational verification is separate from the management connection verification.
 
-Verification: 20 focused tests and 115 existing security tests pass; preview build is clean. The first S3 credential check returned HTTP 403. After the user replaced the credentials through the secure form, signing the connection check still failed; no credential contents or credential-derived diagnostics were logged. A valid matching S3 key pair is still required before uploads or migration can be verified. No files were uploaded or copied for this check.
+Connection-stage verification originally passed 20 focused tests and 115 security tests but failed S3 credential checks. On December 4, the user approved full media migration and a separate private bucket; replacement credentials now pass real private read/write/delete checks. See `r2-migration-progress.md` for current verified work and remaining cutover requirements; the original connection-stage scope below is historical.
 
 ## Safety boundaries
 
