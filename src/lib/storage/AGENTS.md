@@ -1,0 +1,2 @@
+- Keep R2 signing server-only and behind existing exact-reference authorization; verify both managed and custom public access are disabled before signing media, because presigned links do not make public buckets private.
+- Preserve legacy storage until a reviewed migration verifies integrity, ownership, quotas, purchased downloads and deletion; no automatic cutover or schema changes belong in the connection foundation.
