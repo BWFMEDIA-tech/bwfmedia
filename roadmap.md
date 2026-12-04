@@ -3,7 +3,8 @@
 ## Cloudflare R2 connection and safe foundation
 - [x] Link Cloudflare and collect separate R2 S3 credentials securely; existing bucket and CORS detected.
 - [x] Add a server-only R2 adapter, strict object references and authorized dual-reader foundation without switching existing uploads or rewriting media records; user confirmed public artwork only, so songs/videos/drafts remain in existing protected storage.
-- [ ] Verify R2 credentials and focused security regressions; preserve all existing media.
+- [x] Twenty R2 reference/privacy/authorization/diagnostic tests and all 115 existing security tests passed; preview build OK, no media or existing endpoints changed.
+- [ ] Verify working R2 S3 credentials: first pair returned 403; replacement pair cannot sign the connection check. Requires a valid matching R2 Access Key ID / Secret Access Key with bucket access. Signed-in app verification is also blocked by the inaccessible existing backend.
 - [ ] Production media cutover requires a private-media/public-artwork separation review and verified upload, playback and deletion flows; no migration or cutover authorized in this connection step.
 
 ## Instagram Live, Kick and X multistreaming

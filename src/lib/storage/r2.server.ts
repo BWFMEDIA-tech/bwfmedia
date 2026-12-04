@@ -47,8 +47,18 @@ export class R2Storage {
 
   /** Read-only verification; never lists object keys or returns credentials. */
   async checkConnection(): Promise<{ connected: true }> {
-    const signed = await this.aws.sign(this.objectUrl(), { method: "HEAD" });
-    const response = await this.request(signed);
+    let signed: Request;
+    try {
+      signed = await this.aws.sign(this.objectUrl(), { method: "HEAD" });
+    } catch {
+      throw new Error("Unable to sign R2 connection check");
+    }
+    let response: Response;
+    try {
+      response = await this.request(signed, { signal: AbortSignal.timeout(20000) });
+    } catch {
+      throw new Error("Unable to reach R2 storage");
+    }
     if (!response.ok) throw new Error(`R2 connection check failed (${response.status})`);
     return { connected: true };
   }

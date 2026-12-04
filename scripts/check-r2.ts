@@ -11,7 +11,7 @@ try {
 } catch (error) {
   // Only our own fixed diagnostics are safe; provider errors may contain credentials.
   const message = error instanceof Error ? error.message : "";
-  const safe = /^(R2 connection check failed \(\d{3}\)|Unable to verify R2 media privacy|R2 connection is not fully configured|Invalid R2 account or bucket configuration|Invalid connection configuration)$/.test(message);
+  const safe = /^(R2 connection check failed \(\d{3}\)|Unable to sign R2 connection check|Unable to reach R2 storage|Unable to verify R2 media privacy|R2 connection is not fully configured|Invalid R2 account or bucket configuration|Invalid connection configuration)$/.test(message);
   console.error(safe ? message : "R2 verification could not complete. Check the configured credentials and bucket access.");
   process.exitCode = 1;
 }

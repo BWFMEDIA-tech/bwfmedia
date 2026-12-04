@@ -17,6 +17,10 @@ function privacyResponse(enabled: boolean, domains: { enabled: boolean }[] = [])
 }
 
 describe("R2 media foundation", () => {
+  it("keeps credential-bearing network errors out of diagnostics", async () => {
+    const request = vi.fn<typeof fetch>().mockRejectedValue(new Error("request containing sensitive headers"));
+    await expect(new R2Storage(config, request).checkConnection()).rejects.toThrow("Unable to reach R2 storage");
+  });
   it("preserves existing logical folders and file names", () => {
     const parsed = parseR2Reference("r2://artist-audio/play/owner/My Song.mp3");
     expect(parsed).toEqual({ bucket: "artist-audio", path: "play/owner/My Song.mp3" });
