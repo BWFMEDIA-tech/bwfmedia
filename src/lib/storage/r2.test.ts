@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { parseR2Reference, r2ObjectKey } from "./media-reference";
-import { R2Storage, type R2Config } from "./r2.server";
+import { R2Storage, r2ConfigFromEnvironment, type R2Config } from "./r2.server";
 import { signAuthorizedMedia } from "./storage-provider.server";
 
 const config: R2Config = {
@@ -83,7 +83,33 @@ describe("R2 media foundation", () => {
     const r2 = new R2Storage(config, privacyResponse(false));
     const url = new URL(await r2.signAuthorizedUpload(reference, "audio/mpeg"));
     expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
-    expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("content-type;host");
+    expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("content-type;host;if-none-match");
+  });
+  it("never chooses the public bucket for private media when private configuration is missing", () => {
+    const env = { R2_ACCOUNT_ID: config.accountId, R2_BUCKET_NAME: "public-artwork", R2_ACCESS_KEY_ID: "key", R2_SECRET_ACCESS_KEY: "secret", CLOUDFLARE_API_KEY: "management", LOVABLE_API_KEY: "gateway" };
+    expect(() => r2ConfigFromEnvironment(env, "private-media")).toThrow("not fully configured");
+    expect(r2ConfigFromEnvironment({ ...env, R2_PRIVATE_BUCKET_NAME: "private-vault" }, "private-media").bucketName).toBe("private-vault");
+  });
+  it("validates range requests before contacting storage", async () => {
+    const request = vi.fn<typeof fetch>();
+    await expect(new R2Storage(config, request).readAuthorizedObject(reference, "bytes=0-1,4-5")).rejects.toThrow("Invalid media byte range");
+    expect(request).not.toHaveBeenCalled();
+  });
+  it("rejects HEAD metadata without a measured content length", async () => {
+    const request = privacyResponse(false);
+    request.mockImplementation(async (input) => {
+      if (input instanceof Request) return new Response(null, { headers: { "content-type": "audio/mpeg" } });
+      return Response.json({ success: true, result: String(input).endsWith("/managed") ? { enabled: false } : { domains: [] } });
+    });
+    await expect(new R2Storage(config, request).inspectAuthorizedObject(reference)).rejects.toThrow("metadata");
+  });
+  it("keeps signed request details out of object-operation failures", async () => {
+    const request = privacyResponse(false);
+    request.mockImplementation(async (input) => {
+      if (input instanceof Request) throw new Error("credential-bearing request details");
+      return Response.json({ success: true, result: String(input).endsWith("/managed") ? { enabled: false } : { domains: [] } });
+    });
+    await expect(new R2Storage(config, request).readAuthorizedObject(reference)).rejects.toThrow("Unable to reach R2 object storage");
   });
   it("does not turn invalid R2 references into legacy fallback reads", async () => {
     const legacy = vi.fn();

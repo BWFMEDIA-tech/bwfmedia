@@ -1,10 +1,18 @@
 # Roadmap
 
+## Complete media migration to R2
+- [ ] Create the approved private tunevioapp-vault bucket; keep tunevioapp-media public for published artwork only.
+- [ ] Verify R2 credentials, private access and browser CORS before enabling new uploads.
+- [ ] Implement authenticated upload authorization/finalization, preserving ownership, quotas and existing metadata.
+- [ ] Switch existing upload controls and media readers to R2 without changing auth, hosting, DNS, payments or LiveKit.
+- [ ] Inventory and safely copy legacy media with SHA-256/size checks and conditional reference updates; retain originals.
+- [ ] Verify real upload/playback/download/access/deletion flows and block future legacy writes after cutover.
+
 ## Cloudflare R2 connection and safe foundation
 - [x] Link Cloudflare and collect separate R2 S3 credentials securely; existing bucket and CORS detected.
 - [x] Add a server-only R2 adapter, strict object references and authorized dual-reader foundation without switching existing uploads or rewriting media records; user confirmed public artwork only, so songs/videos/drafts remain in existing protected storage.
 - [x] Twenty R2 reference/privacy/authorization/diagnostic tests and all 115 existing security tests passed; preview build OK, no media or existing endpoints changed.
-- [ ] Verify working R2 S3 credentials: first pair returned 403; replacement pair cannot sign the connection check. Requires a valid matching R2 Access Key ID / Secret Access Key with bucket access. Signed-in app verification is also blocked by the inaccessible existing backend.
+- [x] Matching R2 credentials passed the read-only S3 connection check after secure replacement; backend availability restored.
 - [ ] Production media cutover requires a private-media/public-artwork separation review and verified upload, playback and deletion flows; no migration or cutover authorized in this connection step.
 
 ## Instagram Live, Kick and X multistreaming

@@ -4772,6 +4772,58 @@ export type Database = {
         }
         Relationships: []
       }
+      r2_media_uploads: {
+        Row: {
+          bucket: string
+          content_type: string
+          created_at: string
+          expected_size: number
+          expires_at: string
+          id: string
+          object_path: string
+          owner_id: string
+          r2_bucket: string
+          reference: string
+          state: string
+          verified_at: string | null
+          verified_etag: string | null
+          verified_size: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          content_type: string
+          created_at?: string
+          expected_size: number
+          expires_at: string
+          id?: string
+          object_path: string
+          owner_id: string
+          r2_bucket: string
+          reference: string
+          state?: string
+          verified_at?: string | null
+          verified_etag?: string | null
+          verified_size?: number | null
+        }
+        Update: {
+          bucket?: string
+          content_type?: string
+          created_at?: string
+          expected_size?: number
+          expires_at?: string
+          id?: string
+          object_path?: string
+          owner_id?: string
+          r2_bucket?: string
+          reference?: string
+          state?: string
+          verified_at?: string | null
+          verified_etag?: string | null
+          verified_size?: number | null
+        }
+        Relationships: []
+      }
       raise_hand_requests: {
         Row: {
           created_at: string

@@ -743,6 +743,13 @@
       "when": 1796173619897,
       "tag": "0105_restrict_stream_destination_table_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1796368778103,
+      "tag": "0106_r2_private_upload_metadata",
+      "breakpoints": true
     }
   ]
 }

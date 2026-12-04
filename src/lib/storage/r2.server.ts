@@ -12,9 +12,10 @@ export type R2Config = {
 };
 
 /** Call only inside a server handler or an operator's local diagnostic. */
-export function r2ConfigFromEnvironment(env: Record<string, string | undefined>): R2Config {
+export function r2ConfigFromEnvironment(env: Record<string, string | undefined>, purpose: "public-artwork" | "private-media" = "public-artwork"): R2Config {
   const accountId = env["R2_ACCOUNT_ID"];
-  const bucketName = env["R2_BUCKET_NAME"];
+  // Never default private files to the connected public artwork bucket.
+  const bucketName = purpose === "private-media" ? env["R2_PRIVATE_BUCKET_NAME"] : env["R2_BUCKET_NAME"];
   const accessKeyId = env["R2_ACCESS_KEY_ID"];
   const secretAccessKey = env["R2_SECRET_ACCESS_KEY"];
   const managementKey = env["CLOUDFLARE_API_KEY"];
@@ -97,6 +98,45 @@ export class R2Storage {
     return this.presign(reference, "PUT", 300, contentType);
   }
 
+  /** Verified metadata, not a client-supplied claim about upload size. */
+  async inspectAuthorizedObject(reference: R2Reference): Promise<{ size: number; contentType: string; etag: string }> {
+    const response = await this.objectRequest(reference, "HEAD");
+    const length = response.headers.get("content-length");
+    const size = length === null ? NaN : Number(length);
+    if (!Number.isSafeInteger(size) || size < 0) throw new Error("Unable to verify R2 object metadata");
+    return { size, contentType: response.headers.get("content-type") ?? "application/octet-stream", etag: response.headers.get("etag") ?? "" };
+  }
+
+  /** Keeps audio seeking independent of a particular frontend player. */
+  async readAuthorizedObject(reference: R2Reference, range?: string): Promise<Response> {
+    if (range !== undefined && !/^bytes=\d+-\d*$/.test(range)) throw new Error("Invalid media byte range");
+    return this.objectRequest(reference, "GET", range ? { Range: range } : undefined);
+  }
+
+  /** Operator-only migration primitive: caller authorizes source, destination and ownership first. */
+  async copyAuthorizedBytes(reference: R2Reference, bytes: Uint8Array, contentType: string): Promise<void> {
+    await this.objectRequest(reference, "PUT", { "Content-Type": contentType, "If-None-Match": "*" }, bytes);
+  }
+
+  async deleteAuthorizedObject(reference: R2Reference): Promise<void> {
+    await this.objectRequest(reference, "DELETE");
+  }
+
+  private async objectRequest(reference: R2Reference, method: "GET" | "HEAD" | "PUT" | "DELETE", headers?: Record<string, string>, body?: Uint8Array): Promise<Response> {
+    if (!(await this.checkPrivacy()).privateMediaReady) throw new Error("R2 private media access is not ready");
+    try {
+      const signed = await this.aws.sign(this.objectUrl(r2ObjectKey(reference)), {
+        method, ...(headers ? { headers } : {}), ...(body ? { body: body as BodyInit } : {}),
+      });
+      const response = await this.request(signed, { signal: AbortSignal.timeout(60000) });
+      if (!response.ok) throw new Error(`R2 object operation failed (${response.status})`);
+      return response;
+    } catch (error) {
+      if (error instanceof Error && /^R2 object operation failed \(\d{3}\)$/.test(error.message)) throw error;
+      throw new Error("Unable to reach R2 object storage");
+    }
+  }
+
   private async presign(reference: R2Reference, method: "GET" | "PUT", lifetime: number, contentType?: string): Promise<string> {
     const key = r2ObjectKey(reference);
     if (!Number.isFinite(lifetime)) throw new Error("Invalid media link lifetime");
@@ -106,7 +146,9 @@ export class R2Storage {
     }
     const url = this.objectUrl(key);
     url.searchParams.set("X-Amz-Expires", String(Math.min(Math.max(Math.floor(lifetime), 60), 600)));
-    const headers = contentType ? { "Content-Type": contentType } : undefined;
+    // A signed PUT is normally reusable. Conditional writes prevent replacing
+    // finalized bytes using the same still-valid URL.
+    const headers = contentType ? { "Content-Type": contentType, "If-None-Match": "*" } : undefined;
     const signed = await this.aws.sign(url, {
       method, ...(headers ? { headers } : {}), aws: { signQuery: true, allHeaders: true },
     });

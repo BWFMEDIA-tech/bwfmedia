@@ -1,3 +1,4 @@
 - Keep R2 signing server-only and behind existing exact-reference authorization; verify both managed and custom public access are disabled before signing media, because presigned links do not make public buckets private.
 - Preserve legacy storage until a reviewed migration verifies integrity, ownership, quotas, purchased downloads and deletion; no automatic cutover or schema changes belong in the connection foundation.
 - Reserve the connected public R2 bucket for approved published artwork, never private media or drafts, because public access bypasses Tunevio signing authorization.
+- Require explicit private-bucket configuration and immutable conditional PUTs; verify actual size/type and content hashes before accepting uploads or copying references, because folder names, client claims and multipart ETags do not establish privacy or integrity.
