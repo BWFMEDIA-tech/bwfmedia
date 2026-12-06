@@ -13,7 +13,7 @@ import { SignedImg } from "@/components/ui/signed-img";
 import { ArtistStatusBeacon } from "@/components/artist/ArtistStatusBeacon";
 import { usePlayer, type PlayerTrack } from "@/lib/player-context";
 import type { FeedArtist, FeedBattle, FeedStream, FeedTrack } from "@/lib/home-feed.functions";
-import playIconAsset from "@/assets/tunevio-play-icon-small.png.asset.json";
+import playIconAsset from "@/assets/tunevio-neon-play.png.asset.json";
 
 /* ── shared helpers ─────────────────────────────────────────────── */
 
