@@ -1,5 +1,11 @@
 # Roadmap
 
+## Square commercial music artwork
+- [x] Fill music-card and quick-access artwork edge to edge on a square canvas without changing full-image viewers or avatar focus.
+- [x] Center-crop profile, distribution and store artwork uploads to 1:1, fail clearly when decoding/cropping fails, and preserve existing upload/storage authorization.
+- [x] Replace only Gwalla's existing "100" cover with an original square graphic cover; retain the original object and all track/audio/history data.
+- [x] Four crop tests and 189 security tests pass; browser cropping converts 900×1600 to 900×900 and rejects invalid input. Mobile and desktop cards compute as square/cover, new artwork loads, Play changes to Pause, and no browser errors occur.
+
 ## Phase 2 — R2 reader readiness and large-file migration
 - [x] Add provider-aware media identity and authorized batch signing; preserve legacy reads without fallback from failed R2 reads.
 - [x] Connect shared audio/video/artwork readers and protect exact provider references; provider authorization and cache-expiry tests pass.

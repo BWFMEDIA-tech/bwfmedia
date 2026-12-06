@@ -92,7 +92,8 @@ export function Artwork({
           alt={alt}
           onError={() => setFailed(src)}
           loading="lazy"
-          className="h-full w-full object-cover object-center"
+          data-crop="cover"
+          className="tv-square-artwork h-full w-full object-cover object-center"
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-secondary text-muted-foreground">
@@ -624,7 +625,7 @@ export function QuickAccessCard({
         )}
       >
         {imageUrl ? (
-          <SignedImg src={imageUrl} alt="" className="h-full w-full object-cover object-center" loading="lazy" />
+          <SignedImg src={imageUrl} alt="" data-crop="cover" className="tv-square-artwork h-full w-full object-cover object-center" loading="lazy" />
         ) : (
           icon
         )}

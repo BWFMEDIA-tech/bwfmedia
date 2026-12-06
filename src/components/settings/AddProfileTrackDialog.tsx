@@ -74,10 +74,10 @@ export function AddProfileTrackDialog({
   }
 
   async function handleCover(original: File) {
-    const file = await cropImageToSquare(original);
-    if (file.size > MAX_COVER_BYTES) return toast.error("Max 8MB.");
     setCoverUploading(true); setCoverProgress(10);
     try {
+      const file = await cropImageToSquare(original);
+      if (file.size > MAX_COVER_BYTES) throw new Error("Max 8MB.");
       const { data: u } = await supabase.auth.getUser();
       const uid = u.user?.id;
       if (!uid) throw new Error("Sign in required");
@@ -200,7 +200,8 @@ export function AddProfileTrackDialog({
               ) : (
                 <>
                   <div className="text-sm font-semibold">Upload cover art (optional)</div>
-                  <div className="text-[11px] text-muted-foreground">JPG, PNG, WebP · max 8MB</div>
+                  <div className="text-[11px] text-muted-foreground">Commercial album artwork · automatically cropped to 1:1 square</div>
+                  <div className="text-[11px] text-muted-foreground">JPG, PNG, WebP · 1400×1400+ recommended · max 8MB</div>
                 </>
               )}
             </div>

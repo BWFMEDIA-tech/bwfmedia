@@ -1776,6 +1776,14 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-si
 }
 .tbb-cta { background: var(--gradient-blood); color: #fff; box-shadow: 0 0 20px color-mix(in srgb, var(--brand-blue) 50%, transparent); }
 
+/* Music artwork fills its square frame; other whole-photo viewers remain uncropped. */
+img.tv-square-artwork {
+  object-fit: cover !important;
+  object-position: center !important;
+  background-color: var(--background);
+}
+img.tv-square-artwork.rounded-full { object-position: 50% 18%; }
+
 /* Show whole photos/artwork — never chop them. Round avatars keep filling their circle, face-focused. */
 img.object-cover:not(.rounded-full):not([data-crop]):not(.rounded-full *) {
   object-fit: contain !important;
