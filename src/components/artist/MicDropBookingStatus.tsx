@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SignedImg } from "@/components/ui/signed-img";
 import { getMyMicDrop, checkMicDropPayment, resumeMicDropPayment } from "@/lib/mic-drop.functions";
 import { assertDigitalPurchaseAllowed, useDigitalPurchasesAvailable } from "@/lib/purchase-policy";
-import { micDropStatus, micDropPackage } from "@/lib/mic-drop";
+import { micDropStatus, micDropPackage, formatMicDropDate } from "@/lib/mic-drop";
 import { toast } from "sonner";
 
 export function MicDropBookingStatus({ expanded = false }: { expanded?: boolean }) {
@@ -83,8 +83,7 @@ export function MicDropBookingStatus({ expanded = false }: { expanded?: boolean 
                     {micDropPackage(b.package_id ?? "").amountCents / 100}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {b.preferred_date} ·{" "}
-                    {b.preferred_time.replace("America/Chicago", "Central Time")}
+                    {b.event_starts_at ? formatMicDropDate(b.event_starts_at) : `${b.preferred_date} · ${b.preferred_time.replace("America/Chicago", "Central Time")}`}
                   </p>
                 </div>
               </div>

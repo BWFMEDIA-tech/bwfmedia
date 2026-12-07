@@ -181,8 +181,7 @@ function AdminMicDrop() {
                   {b.full_name} · {b.mic_drop_song_title}
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  {micDropPackage(b.package_id ?? "").label} · {b.preferred_date} ·{" "}
-                  {b.preferred_time.replace("America/Chicago", "Central Time")}
+                  {micDropPackage(b.package_id ?? "").label} · {b.event_starts_at ? formatMicDropDate(b.event_starts_at) : `${b.preferred_date} · ${b.preferred_time.replace("America/Chicago", "Central Time")}`}
                 </p>
                 <p className="mt-1 text-sm text-primary">
                   {micDropStatus(b.status)}

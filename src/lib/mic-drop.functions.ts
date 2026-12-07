@@ -20,7 +20,7 @@ export const getMyMicDrop = createServerFn({ method: "GET" })
       context.supabase
         .from("block_bookings")
         .select(
-          "id,package_id,mic_drop_song_title,mic_drop_artwork,preferred_date,preferred_time,status,amount_paid_cents,paid_at,mic_drop_environment,stripe_session_id",
+          "id,mic_drop_event_id,package_id,mic_drop_song_title,mic_drop_artwork,preferred_date,preferred_time,status,amount_paid_cents,paid_at,mic_drop_environment,stripe_session_id",
         )
         .eq("user_id", context.userId)
         .not("mic_drop_event_id", "is", null)
@@ -38,7 +38,7 @@ export const getMyMicDrop = createServerFn({ method: "GET" })
       throw new Error("Mic Drop Booking is unavailable");
     return {
       event: events.data?.[0] ?? null,
-      bookings: bookings.data ?? [],
+      bookings: await withCurrentEventTimes(context.supabase, bookings.data ?? []),
       tracks: dedupeArtistTracks(tracks.data ?? [], null).map(({ id, title, cover_url }) => ({
         id,
         title,
@@ -276,14 +276,17 @@ export const getAdminMicDrop = createServerFn({ method: "GET" })
       context.supabase
         .from("block_bookings")
         .select(
-          "id,full_name,mic_drop_song_title,package_id,preferred_date,preferred_time,status,mic_drop_environment",
+          "id,mic_drop_event_id,full_name,mic_drop_song_title,package_id,preferred_date,preferred_time,status,mic_drop_environment",
         )
         .not("mic_drop_event_id", "is", null)
         .order("created_at", { ascending: false })
         .limit(200),
     ]);
     if (events.error || bookings.error) throw new Error("Bookings unavailable");
-    return { events: events.data ?? [], bookings: bookings.data ?? [] };
+    return {
+      events: events.data ?? [],
+      bookings: await withCurrentEventTimes(context.supabase, bookings.data ?? []),
+    };
   });
 export const saveMicDropSchedule = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -355,3 +358,18 @@ export const completeMicDropBooking = createServerFn({ method: "POST" })
     if (result.error) throw new Error("Only a confirmed booking can be completed");
     return { ok: true };
   });
+
+// Bookings snapshot the event time at purchase; show the event's current time so admin date fixes reach artists.
+async function withCurrentEventTimes<T extends { mic_drop_event_id: string | null }>(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  rows: T[],
+): Promise<(T & { event_starts_at: string | null })[]> {
+  const ids = [...new Set(rows.map((r) => r.mic_drop_event_id).filter((v): v is string => !!v))];
+  const times = new Map<string, string>();
+  if (ids.length) {
+    const { data } = await supabase.from("events").select("id,starts_at").in("id", ids);
+    for (const e of (data ?? []) as { id: string; starts_at: string }[]) times.set(e.id, e.starts_at);
+  }
+  return rows.map((r) => ({ ...r, event_starts_at: (r.mic_drop_event_id && times.get(r.mic_drop_event_id)) || null }));
+}
