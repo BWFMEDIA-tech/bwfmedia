@@ -193,20 +193,6 @@ function SignupPage() {
         </h1>
         <p className="mt-3 mb-6 text-sm text-bone/60">Your music. Your stage. Your audience.</p>
 
-        {!confirmationPending && <div className="mb-5">
-          <div className="mb-4 flex items-start gap-3"><Checkbox id="signup-safety-agreement" checked={safetyAccepted} onCheckedChange={value => setSafetyAccepted(value === true)} className="mt-1" /><label htmlFor="signup-safety-agreement" className="text-xs leading-relaxed text-foreground">I agree to the <Link to="/terms" className="text-primary underline">Terms of Service</Link> and <Link to="/privacy" className="text-primary underline">Privacy Policy</Link>. TUNEVIO has zero tolerance for objectionable content or abusive users.</label></div>
-          <Button type="button" variant="outline" className="h-11 w-full" onClick={() => onSocial("google")} disabled={loading || !!socialLoading}>
-            {socialLoading === "google" ? "Connecting…" : "Continue with Google"}
-          </Button>
-          <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
-        </div>}
-
-        {confirmationPending && (
-          <div role="status" className="mt-4 text-sm text-bone">
-            <p>Check your email to confirm your account.</p>
-            <p className="mt-2 text-bone/60">Open the confirmation link in your inbox or spam folder, then sign in. If you already have an account, sign in or reset your password.</p>
-          </div>
-        )}
         {!confirmationPending && step === "role" && (
           <>
             <p className="font-cond tracking-[0.3em] text-[10px] uppercase text-blood font-bold mb-3">I'm joining as a…</p>
@@ -243,6 +229,20 @@ function SignupPage() {
           </>
         )}
 
+        {!confirmationPending && <div className="mb-5">
+          <div className="mb-4 flex items-start gap-3"><Checkbox id="signup-safety-agreement" checked={safetyAccepted} onCheckedChange={value => setSafetyAccepted(value === true)} className="mt-1" /><label htmlFor="signup-safety-agreement" className="text-xs leading-relaxed text-foreground">I agree to the <Link to="/terms" className="text-primary underline">Terms of Service</Link> and <Link to="/privacy" className="text-primary underline">Privacy Policy</Link>. TUNEVIO has zero tolerance for objectionable content or abusive users.</label></div>
+          <Button type="button" variant="outline" className="h-11 w-full" onClick={() => onSocial("google")} disabled={loading || !!socialLoading}>
+            {socialLoading === "google" ? "Connecting…" : "Continue with Google"}
+          </Button>
+          <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
+        </div>}
+
+        {confirmationPending && (
+          <div role="status" className="mt-4 text-sm text-bone">
+            <p>Check your email to confirm your account.</p>
+            <p className="mt-2 text-bone/60">Open the confirmation link in your inbox or spam folder, then sign in. If you already have an account, sign in or reset your password.</p>
+          </div>
+        )}
         {!confirmationPending && step === "details" && (
           <>
             <button
