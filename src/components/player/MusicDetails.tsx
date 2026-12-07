@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MusicOptionsSheet } from "@/components/player/MusicOptionsSheet";
-import playIconAsset from "@/assets/tunevio-neon-play.png.asset.json";
+import { PLAY_ICON_URL } from "@/lib/play-icon";
 import { ContentSafetyMenu } from "@/components/safety/ContentSafetyMenu";
 
 export function formatPlayerTime(seconds: number) {
@@ -106,7 +106,7 @@ export function MusicDetails({ nowPlaying, onClose }: { nowPlaying: boolean; onC
             <div className="ml-auto flex items-center gap-3">
               <Button variant="ghost" size="icon" aria-label="Shuffle play" aria-pressed={p.shuffle} disabled={!queue.some((t) => t.audioUrl)} onClick={() => { if (!p.shuffle) p.toggleShuffle(); const playable = queue.filter((t) => !!t.audioUrl); const t = playable[Math.floor(Math.random() * playable.length)]; if (t) p.play(t, playable); }} className={`h-12 w-12 rounded-full [&_svg]:size-7 ${p.shuffle ? "text-primary" : "text-brand-silver"}`}><Shuffle /></Button>
               <button type="button" aria-label={current && p.isPlaying ? "Pause music" : "Play music"} disabled={!track.audioUrl} onClick={() => start(track)} className="grid h-16 w-16 place-items-center rounded-full bg-background/70 shadow-lg shadow-primary/30 transition-transform active:scale-95 disabled:opacity-50">
-                {current && p.isPlaying ? <Pause fill="currentColor" className="h-8 w-8 text-primary" /> : <img src={playIconAsset.url} alt="" aria-hidden draggable={false} className="h-full w-full object-contain" />}
+                {current && p.isPlaying ? <Pause fill="currentColor" className="h-8 w-8 text-primary" /> : <img src={PLAY_ICON_URL} alt="" aria-hidden draggable={false} className="h-full w-full object-contain" />}
               </button>
             </div>
           </div>}
