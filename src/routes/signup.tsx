@@ -196,7 +196,7 @@ function SignupPage() {
         {!confirmationPending && step === "role" && (
           <>
             <p className="font-cond tracking-[0.3em] text-[10px] uppercase text-blood font-bold mb-3 [text-shadow:0_1px_10px_rgba(0,0,0,0.9)]">I'm joining as a…</p>
-            <div className="-mx-6 mt-1 mb-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 py-5" role="radiogroup" aria-label="Account type">
+            <div className="mt-1 mb-5 flex snap-x snap-mandatory gap-3 overflow-x-auto py-5" role="radiogroup" aria-label="Account type">
               {SIGNUP_PERSONAS.map((p) => {
                 const active = persona === p.key;
                 return (
@@ -206,13 +206,13 @@ function SignupPage() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => { setPersona(p.key); setRole(p.role); }}
-                    className={`signup-persona-card relative w-[62%] max-w-[220px] shrink-0 snap-center overflow-hidden rounded-2xl text-left transition-all duration-300 ${active ? "z-10 scale-[1.08] -translate-y-1" : "opacity-80"}`}
+                    className={`signup-persona-card relative w-[46%] max-w-[220px] shrink-0 snap-center overflow-hidden rounded-2xl text-left transition-all duration-300 ${active ? "z-10 scale-[1.08] -translate-y-1" : "opacity-80"}`}
                     data-active={active}
                   >
                     <img src={p.src} alt={`${p.title} avatar`} loading="lazy" data-crop className="aspect-[3/4] w-full object-cover" />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent p-3">
-                      <div className="font-display text-lg uppercase text-bone">{p.title}</div>
-                      <div className="text-[11px] text-bone/70">{p.tagline}</div>
+                      <div className="font-display text-sm uppercase leading-tight text-bone">{p.title}</div>
+                      <div className="text-[10px] leading-tight text-bone/70">{p.tagline}</div>
                     </div>
                   </button>
                 );
