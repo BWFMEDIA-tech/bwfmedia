@@ -1,4 +1,3 @@
-import { LocalCameraControls } from "@/components/stream/LocalCameraControls";
 import { useCameraView } from "@/lib/camera/camera-view-store";
 import { CAMERA_BUSY_MESSAGE, enableCameraWithFallback, isCameraBusyError } from "@/lib/camera-start";
 /** Stream Studio-owned fork of the video stage. Intentionally independent of components/stream/StudioLiveStage.tsx — Studio and profile stages must evolve separately. */
@@ -608,7 +607,6 @@ export function ProfileStage({ host, streamId, showHostTools, publish, onEnd, on
         const dims = publication && "dimensions" in publication ? (publication as any).dimensions as { width: number; height: number } | undefined : undefined;
         const landscape = isLocalCam ? camView.orientation === "landscape" : !!(dims && dims.width > dims.height);
         return <div key={label} className={cn("profile-video-tile", landscape && "is-landscape")}>
-          {isLocalCam && publish && <LocalCameraControls />}
           {track && publication && !publication.isMuted ? <TrackRefContext.Provider value={track}><ParticipantTile className="!h-full !w-full" /></TrackRefContext.Provider> : avatar ? <SignedImg src={avatar} alt={displayName ?? label} className="h-full w-full object-cover" /> : <div className="profile-video-empty"><Icon className="h-10 w-10" /><span>{identity ? "Camera off" : `Waiting for ${label.toLowerCase()}`}</span></div>}
           <span className="profile-video-badge"><Icon className="h-4 w-4" />{label}</span>
           {displayName && <div className="profile-video-identity">{avatar && <div className="relative shrink-0"><SignedImg src={avatar} alt="" className="h-9 w-9 rounded-full object-cover" />{profile && <ArtistStatusBeacon userId={profile.id} />}</div>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{displayName}</p><p className="text-xs text-muted-foreground">{label === "Host" ? "Live host" : "On stage"}</p></div><AudioLines className={cn("h-6 w-6 text-primary", track?.participant.isSpeaking ? "opacity-100" : "opacity-30")} /></div>}
