@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BadgeCheck, Copy, Download, Mail, MessageCircle, Radio, Share2, Users, Music2, Loader2, Lock } from "lucide-react";
+import { BadgeCheck, Copy, Download, Mail, MessageCircle, Radio, Share2, Users, Music2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import template from "@/assets/tunevio-live-card-single-label.png.asset.json";
 import logo from "@/assets/tunevio-live-share-logo.png.asset.json";
@@ -123,7 +123,6 @@ export function LiveShareCard({ open, onOpenChange, artistId, name, photo, title
         </div>
         <div className="live-share-footer">
           <p>Watch, Connect & Grow on Tunevio</p>
-          <p className="live-share-address"><Lock />{details.url.replace("https://", "")}</p>
         </div>
         <span className="sr-only">JOIN LIVE</span>
       </div>
