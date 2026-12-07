@@ -108,7 +108,7 @@ export function MusicDetails({ nowPlaying, onClose }: { nowPlaying: boolean; onC
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="swara-music-detail music-detail-dialog left-0 top-0 block translate-x-0 translate-y-0 overflow-y-auto p-0">
+      <DialogContent className="swara-music-detail music-detail-dialog left-0 top-0 block translate-x-0 translate-y-0 overflow-y-auto p-0" style={backgroundStyle}>
         <div key={`${track.id}:${coverUrl ?? "fallback"}`} className="music-detail-background" style={backgroundStyle} aria-hidden />
         <div className="music-detail-content relative mx-auto max-w-2xl px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-10 sm:pb-8">
           <header className="music-detail-header grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-3">

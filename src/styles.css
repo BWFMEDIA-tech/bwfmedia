@@ -1117,7 +1117,11 @@
 :root {
   --music-shadow: 0 16px 60px color-mix(in srgb, var(--background) 65%, transparent);
 }
-.music-detail-dialog { inset: 0; translate: none; transform: none; animation: none !important; width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; overflow-x: hidden; border: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); border-radius: 0; background: var(--background); isolation: isolate; }
+.music-detail-dialog { inset: 0; translate: none; transform: none; animation: none !important; width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; overflow-x: hidden; border: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); border-radius: 0; isolation: isolate;
+  background:
+    radial-gradient(85% 52% at 50% 12%, color-mix(in srgb, var(--music-art-glow, hsl(197 55% 34%)) 55%, transparent), transparent 78%),
+    linear-gradient(180deg, var(--music-art-top, hsl(197 45% 24%)) 0%, var(--music-art-bottom, hsl(210 25% 8%)) 100%);
+  background-color: var(--music-art-bottom, hsl(210 25% 8%)); }
 .music-detail-dialog > button:last-child { display: none; }
 .music-detail-background {
   --music-art-top: hsl(197 45% 24%);
