@@ -59,6 +59,7 @@
 }
 
 :root {
+  --profile-badge-glow: drop-shadow(0 0 10px color-mix(in srgb, var(--brand-cyan) 45%, transparent));
   --live-share-label: #01070c;
   --live-share-copy: #9dc7e4;
   --live-share-status-shadow: inset 0 0 12px color-mix(in srgb, var(--status-live) 18%, transparent);
@@ -1886,4 +1887,8 @@ img.object-cover.rounded-full {
   opacity: .04;
   background-image: linear-gradient(var(--brand-silver) 1px, transparent 1px), linear-gradient(90deg, var(--brand-silver) 1px, transparent 1px);
   background-size: 44px 44px;
+}
+
+.profile-badge-current {
+  filter: var(--profile-badge-glow);
 }

@@ -1,3 +1,7 @@
+## Artist profile badges
+- [x] Show the existing seven rank badges on normal and live artist profiles, with only the current rank illuminated and all others greyed out; retain existing XP rules and data.
+- [x] Eight rank regressions pass; a real public artist profile displays seven loaded badges, exactly one current and six greyed-out badges at 430px/1280px with no overflow or browser errors; preview build OK.
+
 ## Live profile link previews
 - [x] Generate branded public card images from existing profile artwork and confirmed live sessions.
 - [x] Point live artist profile metadata at the session-versioned image; preserve offline profiles and existing share actions.

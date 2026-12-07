@@ -20,7 +20,7 @@ import { TrialGate } from "@/components/site/TrialGate";
 import { hasArtistTools } from "@/lib/artist-navigation";
 import { usePlayer } from "@/lib/player-context";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { RankBadge } from "@/components/rank/RankBadge";
+import { RankBadge, RankBadgeCollection } from "@/components/rank/RankBadge";
 import { getMyTrackLikes, toggleTrackLike } from "@/lib/track-likes.functions";
 import { PLAY_COUNT_EVENT } from "@/lib/player-context";
 import {
@@ -207,7 +207,7 @@ function ArtistProfilePage() {
         stream={live}
         artist={{ ...artist, genre: meta?.genre ?? null, featuredTrack: topTrack ? { title: topTrack.title, cover: topTrack.cover_url, plays: topTrack.play_count ?? 0 } : null, tracks: (meta?.tracks ?? []).map((t) => ({ id: t.id, title: t.title, cover_url: t.cover_url })) }}
         followSlot={!isOwner ? <><FollowButton artistId={id} /><ContentSafetyMenu target={{ targetType: 'profile', targetId: id }} userId={id} label={name} /></> : null}
-        platformSlot={<><ProfilePlatformLinks links={meta.socials ?? []} isOwner={isOwner} /><ArtistEventsSection artistId={id} isOwner={ownerTools} /></>}
+        platformSlot={<><RankBadgeCollection userId={id} /><ProfilePlatformLinks links={meta.socials ?? []} isOwner={isOwner} /><ArtistEventsSection artistId={id} isOwner={ownerTools} /></>}
         onEnded={onLiveEnded}
       />
     );
@@ -227,6 +227,7 @@ function ArtistProfilePage() {
             canUseTools={hasArtistTools(auth.roles)}
           />
           <ProfileLiveBar live={live} isOwner={ownerTools} />
+          <RankBadgeCollection userId={id} />
           {liveFeed.isError && <p role="status" className="text-sm text-muted-foreground">Live status is temporarily unconfirmed.</p>}
           <ProfilePlatformLinks links={meta.socials ?? []} isOwner={isOwner} />
           <ArtistEventsSection artistId={id} isOwner={ownerTools} />
