@@ -14,6 +14,61 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_applications: {
+        Row: {
+          account_type: string
+          country: string | null
+          created_at: string
+          date_of_birth: string | null
+          details: NonNullable<Json>
+          id: string
+          legal_first_name: string | null
+          legal_last_name: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          state_province: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_type: string
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          details?: NonNullable<Json>
+          id?: string
+          legal_first_name?: string | null
+          legal_last_name?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          state_province?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_type?: string
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          details?: NonNullable<Json>
+          id?: string
+          legal_first_name?: string | null
+          legal_last_name?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          state_province?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       account_deletion_receipts: {
         Row: {
           completed_at: string | null
@@ -8299,6 +8354,10 @@ export type Database = {
       }
       reverse_host_earning: {
         Args: { _earning_id: string; _reason: string }
+        Returns: undefined
+      }
+      review_account_application: {
+        Args: { _decision: string; _id: string; _note: string }
         Returns: undefined
       }
       room_eligible_pool_cents: {

@@ -28,6 +28,7 @@ const NAV: NavEntry[] = [
     children: [
       { to: "/admin/artists", label: "Artist Directory" },
       { to: "/admin/artists", label: "Verification", search: { tab: "verification" } },
+      { to: "/admin/applications", label: "Account Applications" },
       { to: "/admin/users", label: "Account Management" },
       { to: "/admin/users", label: "Permissions", search: { tab: "permissions" } },
     ],
