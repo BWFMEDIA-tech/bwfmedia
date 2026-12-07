@@ -174,7 +174,7 @@ function SignupPage() {
         style={{ background: "radial-gradient(60% 50% at 50% 30%, rgba(225,29,42,0.35), transparent 70%)" }}
       />
 
-      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-blood/30 bg-black/60 backdrop-blur-md p-4 sm:p-8">
+      <div className="relative z-10 w-full max-w-sm rounded-2xl bg-black/60 backdrop-blur-md p-4 sm:p-8">
         <div className="inline-flex w-fit items-center gap-2 rounded-full bg-blood/90 px-3 py-1 mb-5">
           <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
           <span className="font-cond tracking-[0.3em] text-[10px] uppercase text-white font-bold">
@@ -220,9 +220,9 @@ function SignupPage() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => { setPersona(p.key); setRole(p.role); }}
-                    className={`relative w-[62%] max-w-[220px] shrink-0 snap-center overflow-hidden rounded-2xl border text-left transition-all duration-300 ${active ? "scale-[1.04] border-primary shadow-[0_0_24px_var(--brand-blue)]" : "border-white/10 opacity-80"}`}
+                    className={`relative w-[62%] max-w-[220px] shrink-0 snap-center overflow-hidden rounded-2xl text-left transition-all duration-300 ${active ? "scale-[1.04] shadow-[0_0_24px_var(--brand-blue)]" : "opacity-80"}`}
                   >
-                    <img src={p.src} alt={`${p.title} avatar`} loading="lazy" className="aspect-[3/4] w-full object-cover" />
+                    <img src={p.src} alt={`${p.title} avatar`} loading="lazy" data-crop className="aspect-[3/4] w-full object-cover" />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent p-3">
                       <div className="font-display text-lg uppercase text-bone">{p.title}</div>
                       <div className="text-[11px] text-bone/70">{p.tagline}</div>
