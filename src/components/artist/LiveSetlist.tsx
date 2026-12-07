@@ -119,7 +119,7 @@ export function LiveSetlist({ streamId, artistName, isOwner, tracks }: {
 
   const Art = ({ src, size }: { src: string | null; size: string }) => (
     <div className={`${size} shrink-0 overflow-hidden rounded-md bg-card`}>
-      {src ? <SignedImg src={src} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-primary"><Music2 className="h-1/2 w-1/2" /></div>}
+      {src ? <SignedImg src={src} alt="" data-crop="cover" className="tv-square-artwork h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-primary"><Music2 className="h-1/2 w-1/2" /></div>}
     </div>
   );
 

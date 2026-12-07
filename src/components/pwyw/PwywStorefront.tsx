@@ -56,7 +56,7 @@ export function PwywPriceDialog({ product, open, onOpenChange }: { product: any;
         <DialogDescription>Choose your price. You receive the same music at every amount.</DialogDescription>
       </DialogHeader>
       <div className="flex items-center gap-4 rounded-xl border bg-muted/30 p-3">
-        <SignedImg src={product.artwork_url} alt={`${product.title} artwork`} className="h-20 w-20 shrink-0 rounded-lg object-cover" />
+        <SignedImg src={product.artwork_url} alt={`${product.title} artwork`} data-crop="cover" className="tv-square-artwork h-20 w-20 shrink-0 rounded-lg object-cover" />
         <div className="min-w-0"><p className="truncate text-lg font-semibold">{product.title}</p><p className="text-sm text-muted-foreground">{product.artist_name}</p><p className="text-xs text-muted-foreground">{TYPE_LABELS[product.product_type]} · {product.track_count} track{product.track_count === 1 ? "" : "s"}</p></div>
       </div>
       <div className="space-y-2">
@@ -82,7 +82,7 @@ export function PwywPriceDialog({ product, open, onOpenChange }: { product: any;
 function ProductCard({ product }: { product: any }) {
   const [open, setOpen] = useState(false);
   return <article className="w-[280px] shrink-0 overflow-hidden rounded-2xl border bg-card shadow-sm sm:w-[320px]">
-    <SignedImg src={product.artwork_url} alt={`${product.title} cover`} className="aspect-square w-full object-cover" />
+    <SignedImg src={product.artwork_url} alt={`${product.title} cover`} data-crop="cover" className="tv-square-artwork aspect-square w-full object-cover" />
     <div className="space-y-3 p-4">
       <div><p className="text-xs font-medium uppercase tracking-wider text-primary">{TYPE_LABELS[product.product_type]}</p><h3 className="mt-1 truncate text-xl font-bold">{product.title}</h3><p className="text-sm text-muted-foreground">{product.artist_name} · {product.track_count} track{product.track_count === 1 ? "" : "s"}</p></div>
       {product.description && <p className="line-clamp-2 text-sm text-muted-foreground">{product.description}</p>}

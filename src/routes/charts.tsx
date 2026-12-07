@@ -161,7 +161,7 @@ function ChartRow({ track, rank, queue, tab }: { track: ChartTrack; rank: number
         className={`group relative aspect-square shrink-0 overflow-hidden rounded-xl bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${top ? "w-16 md:w-20" : "w-12 md:w-14"}`}
       >
         {track.coverUrl ? (
-          <SignedImg src={track.coverUrl} alt="" className="h-full w-full object-cover" />
+          <SignedImg src={track.coverUrl} alt="" data-crop="cover" className="tv-square-artwork h-full w-full object-cover" />
         ) : (
           <Music className="m-auto h-4 w-4 text-muted-foreground" />
         )}

@@ -860,7 +860,7 @@ export function ImmersivePlayer({
             >
               <div className="h-full w-full overflow-hidden rounded-full border-2 border-white/20 shadow-[0_0_80px_-10px_rgba(0,0,255,0.7),inset_0_0_0_6px_rgba(0,0,0,0.85)]">
                 {track?.cover_url ? (
-                  <SignedImg displayWidth={640} loading="eager" src={track.cover_url} alt={track.title} className="h-full w-full object-cover" />
+                  <SignedImg displayWidth={640} loading="eager" src={track.cover_url} alt={track.title} data-crop="cover" className="tv-square-artwork h-full w-full object-cover" />
                 ) : (
                   <div className="grid h-full w-full place-items-center bg-gradient-to-br from-[#0000FF] to-[#004BFF]">
                     <Sparkles className="h-16 w-16 text-white/60" />

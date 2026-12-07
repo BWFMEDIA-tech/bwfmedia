@@ -156,7 +156,7 @@ function MusicMediaPage() {
               <li key={t.id} className="grid min-w-0 gap-3 py-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center">
                 <div className="grid min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-2">
                   <input aria-label={`Select ${t.title}`} type="checkbox" checked={selected.has(t.id)} onChange={() => toggleSelect(t.id)} className="h-5 w-5 shrink-0 accent-primary" />
-                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded bg-muted">{t.cover_url && <SignedImg src={t.cover_url} className="h-full w-full object-cover" alt="" />}</div>
+                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded bg-muted">{t.cover_url && <SignedImg src={t.cover_url} data-crop="cover" className="tv-square-artwork h-full w-full object-cover" alt="" />}</div>
                   <div className="min-w-0">
                     {editingId === t.id ? (
                       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1">

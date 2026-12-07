@@ -81,7 +81,7 @@ export function SubmitToArenaModal({
         <div className="mb-4 flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div className="h-12 w-12 overflow-hidden rounded-lg bg-muted">
-              {song.cover_url && <SignedImg src={song.cover_url} alt="" className="h-full w-full object-cover" />}
+              {song.cover_url && <SignedImg src={song.cover_url} alt="" data-crop="cover" className="tv-square-artwork h-full w-full object-cover" />}
             </div>
             <div className="min-w-0">
               <div className="text-xs uppercase tracking-wider text-primary">Submit to Play Arena</div>

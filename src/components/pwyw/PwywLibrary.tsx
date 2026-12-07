@@ -45,7 +45,7 @@ export function PwywLibrary({ checkoutSession }: { checkoutSession?: string }) {
         </div>
         {paid && playable.length > 0 && <div className="p-3"><Button variant="outline" size="sm" onClick={() => playable[0] && play(playable[0], playable)}><Play className="fill-current" />Play purchase</Button></div>}
         <div className="divide-y">{purchase.tracks.map((track: any) => <div key={track.id} className="flex items-center gap-3 px-4 py-3">
-          <SignedImg src={track.coverUrl} alt={`${track.title} artwork`} className="h-12 w-12 rounded-lg object-cover" />
+          <SignedImg src={track.coverUrl} alt={`${track.title} artwork`} data-crop="cover" className="tv-square-artwork h-12 w-12 rounded-lg object-cover" />
           <div className="min-w-0 flex-1"><p className="truncate font-medium">{track.title}</p><p className="truncate text-sm text-muted-foreground">{track.artist}</p></div>
           {track.audioUrl && <Button size="icon" variant="ghost" aria-label={`Play ${track.title}`} onClick={() => play(track, playable)}><Play /></Button>}
           <Button size="icon" variant="ghost" aria-label={`Download ${track.title}`} disabled={downloading === `${purchase.id}:${track.id}`} onClick={() => void downloadTrack(purchase.id, track.id)}>{downloading === `${purchase.id}:${track.id}` ? <Loader2 className="animate-spin" /> : <Download />}</Button>

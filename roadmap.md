@@ -1,5 +1,10 @@
 # Roadmap
 
+## Original covers kept and square artwork centered
+- [x] Restore Restyl504's "Psyched up" and Gwalla's "100" to their original cover photos; the generated covers are no longer referenced and both original files remain in storage.
+- [x] Center music artwork inside its square frame on artist profile track rows, charts, rights, music settings, audience player, PWYW store/library/sales and the immersive player.
+- [ ] Confirm the player detail view centers the restored cover on a phone-sized screen; desktop profile rows verified.
+
 ## Square commercial music artwork
 - [x] Fill music-card and quick-access artwork edge to edge on a square canvas without changing full-image viewers or avatar focus.
 - [x] Center-crop profile, distribution and store artwork uploads to 1:1, fail clearly when decoding/cropping fails, and preserve existing upload/storage authorization.

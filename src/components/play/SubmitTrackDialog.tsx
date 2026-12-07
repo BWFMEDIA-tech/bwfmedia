@@ -100,7 +100,7 @@ export function SubmitTrackDialog({ streamId, defaultArtistName, boostCredits, o
                       pickedProfileId === t.id ? "border-primary bg-primary/10" : "border-border bg-background hover:border-primary/50"
                     }`}>
                     <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded bg-muted flex items-center justify-center">
-                      {t.cover_url ? <SignedImg src={t.cover_url} alt="" className="h-full w-full object-cover" /> : <ImageIcon className="h-4 w-4 text-muted-foreground" />}
+                      {t.cover_url ? <SignedImg src={t.cover_url} alt="" data-crop="cover" className="tv-square-artwork h-full w-full object-cover" /> : <ImageIcon className="h-4 w-4 text-muted-foreground" />}
                     </div>
                     <span className="min-w-0 flex-1 truncate text-sm">{t.title}</span>
                     {pickedProfileId === t.id && <CheckCircle2 className="h-4 w-4 text-primary" />}
