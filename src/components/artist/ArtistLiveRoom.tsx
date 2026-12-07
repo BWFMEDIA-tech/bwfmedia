@@ -29,6 +29,7 @@ import { ProfilePlatformLinks } from "@/components/artist/ProfilePlatformLinks";
 import { useQuery } from "@tanstack/react-query";
 import { getArtistMeta } from "@/lib/artist-meta.functions";
 import { useDigitalPurchasesAvailable } from '@/lib/purchase-policy';
+import { LiveShareCard } from "./LiveShareCard";
 
 type LiveStream = NonNullable<Awaited<ReturnType<typeof getArtistLiveStream>>>;
 
@@ -76,6 +77,7 @@ export function ArtistLiveRoom({ stream, artist, followSlot, platformSlot, onEnd
   const [showTip, setShowTip] = useState(false);
   const [showAudience, setShowAudience] = useState(true);
   const [showMenu, setShowMenu] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [guestName, setGuestName] = useState("");
   const [viewers, setViewers] = useState(stream.viewer_count ?? 0);
   const topicId = useId();
@@ -117,15 +119,7 @@ export function ArtistLiveRoom({ stream, artist, followSlot, platformSlot, onEnd
       toast.error(error instanceof Error ? error.message : "Could not join live");
     } finally { setJoining(false); }
   };
-  const share = async () => {
-    const url = `${window.location.origin}/artist/${stream.host_id}`;
-    try {
-      if (navigator.share) await navigator.share({ title: stream.title, url });
-      else { await navigator.clipboard.writeText(url); toast.success("Live profile link copied"); }
-    } catch (error) {
-      if (!(error instanceof Error && error.name === "AbortError")) toast.error("Could not share the link");
-    }
-  };
+  const share = () => setShareOpen(true);
   const invite = async () => {
     if (!isOwner) { await share(); return; }
     try { const { code } = await makeInvite({ data: { streamId: stream.id } }); await navigator.clipboard.writeText(`${window.location.origin}/invite/${code}`); toast.success("Guest invite link copied"); }
@@ -142,6 +136,7 @@ export function ArtistLiveRoom({ stream, artist, followSlot, platformSlot, onEnd
 
   return (
     <main className="artist-live-room mx-auto w-full max-w-5xl px-3 pb-5 pt-4 md:px-4 md:pt-4">
+        <LiveShareCard open={shareOpen} onOpenChange={setShareOpen} artistId={stream.host_id} name={artist.name} photo={artist.photo} title={stream.title} {...(artist.handle ? { handle: artist.handle } : {})} {...(artist.genre ? { genre: artist.genre } : {})} viewers={viewers} />
         <header className="live-header mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-border p-3">
           {/* The title column shrinks first so the right-side actions never get pushed off narrow screens. */}
           <div className="flex min-w-0 flex-auto items-center gap-3">

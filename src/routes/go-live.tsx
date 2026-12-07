@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { createStreamInvite } from "@/lib/invites.functions";
 import { toast } from "sonner";
-import { Radio, Copy, Check, Users, Headphones, Music2, Twitch, Youtube, Facebook, Link2 } from "lucide-react";
+import { Radio, Copy, Check, Share2, Users, Headphones, Music2, Twitch, Youtube, Facebook, Link2 } from "lucide-react";
+import { LiveShareCard } from "@/components/artist/LiveShareCard";
 import { useAuth } from "@/lib/auth-context";
 import { canGoLive } from "@/lib/artist-navigation";
 import { ActivateArtistButton } from "@/components/artist/ActivateArtistButton";
@@ -67,7 +68,7 @@ function GoLivePage() {
   const [going, setGoing] = useState(false);
   const [viewerCount, setViewerCount] = useState(0);
   const [startedAt, setStartedAt] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [artist, setArtist] = useState<{ name: string; photo: string | null }>({ name: "", photo: null });
   const [platforms, setPlatforms] = useState<ProfilePlatformLink[]>([]);
   const [copiedPlatform, setCopiedPlatform] = useState<string | null>(null);
@@ -155,8 +156,6 @@ function GoLivePage() {
     return () => { cancelled = true; };
   }, [auth.user?.id]);
 
-  const shareUrl = stream && auth.user ? `${typeof window !== "undefined" ? window.location.origin : ""}/artist/${auth.user.id}` : "";
-
   const goLive = async () => {
     if (going) return;
     setGoing(true);
@@ -212,17 +211,6 @@ function GoLivePage() {
     }
   };
 
-  const copyLink = async () => {
-    if (!shareUrl) return;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      toast.error("Could not copy the link");
-    }
-  };
-
   if (auth.loading || !auth.isAuthenticated) {
     return (
       <div className="min-h-screen grid place-items-center tunevio-branded-bg text-sm text-muted-foreground">Loading…</div>
@@ -243,6 +231,7 @@ function GoLivePage() {
   if (stream && lk && auth.user) {
     return (
       <main className="artist-live-room tunevio-branded-bg mx-auto w-full max-w-5xl px-3 pb-24 pt-4 text-foreground md:px-4">
+          <LiveShareCard open={shareOpen} onOpenChange={setShareOpen} artistId={auth.user.id} name={artist.name} photo={artist.photo} title={stream.title} viewers={viewerCount} />
           <header className="live-header mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-border p-3">
             <div className="flex min-w-0 flex-auto items-center gap-3">
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-trust px-3 py-1.5 text-xs font-bold text-accent-foreground">
@@ -255,8 +244,8 @@ function GoLivePage() {
             </div>
             <div className="ml-auto flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground"><Users className="h-4 w-4" />{viewerCount}</span>
-              <Button variant="outline" size="sm" onClick={copyLink} aria-label="Share live profile">
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} Share link
+              <Button variant="outline" size="sm" onClick={() => setShareOpen(true)} aria-label="Share live profile">
+                <Share2 className="h-3.5 w-3.5" /> Share Broadcast
               </Button>
             </div>
           </header>

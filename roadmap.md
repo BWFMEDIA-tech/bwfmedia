@@ -1,5 +1,11 @@
 # Roadmap
 
+## Live profile sharing card
+- [x] Add one branded live card to Go Live and artist live rooms using real public profile information and the existing artist link.
+- [x] Add text/email invitations, copy link, native sharing and downloadable image without changing live access or storing recipients.
+- [x] Three invitation tests pass; a real temporary signed-in broadcast verified the copied production link, text/email destinations and saved PNG on phone/desktop; broadcast ended afterward. Existing profile metadata is retained, not replaced by a generated social image.
+- [ ] Verify native image sharing and actual text/email delivery on iPhone/Android; requires physical devices and their messaging/mail apps.
+
 ## Global premium music player
 - [x] Replace the separate song-detail and Now Playing layouts with one shared full-screen player for every existing entry point.
 - [x] Derive a readable dynamic background from each track's real artwork, with cached palettes and a branded fallback; preserve original media.
