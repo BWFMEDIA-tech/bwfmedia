@@ -272,9 +272,11 @@ function ProfileSettingsPage() {
         <Section>
           <Field title="Profile Photo" hint="This is your profile image">
             <div className="flex flex-wrap items-center gap-4">
-              <div className="relative h-20 w-20 cursor-pointer overflow-hidden rounded-full border border-white/10 bg-gradient-to-br from-primary/30 to-accent/30" onClick={() => avatarInput.current?.click()}>
-                {(avatarPreview || avatarUrl) ? <SignedImg src={avatarPreview || avatarUrl} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full w-full place-items-center text-xl font-black text-foreground/30">{initials || "?"}</div>}
-                <div className="absolute -bottom-0 -right-0 grid h-6 w-6 place-items-center rounded-full bg-accent text-foreground"><Camera className="h-3 w-3" /></div>
+              <div className="relative h-20 w-20">
+                <div className="h-full w-full cursor-pointer overflow-hidden rounded-full border border-white/10 bg-gradient-to-br from-primary/30 to-accent/30" onClick={() => avatarInput.current?.click()}>
+                  {(avatarPreview || avatarUrl) ? <SignedImg src={avatarPreview || avatarUrl} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full w-full place-items-center text-xl font-black text-foreground/30">{initials || "?"}</div>}
+                </div>
+                <button type="button" aria-label="Change profile photo" onClick={() => avatarInput.current?.click()} className="absolute -top-1 -right-1 grid h-7 w-7 place-items-center rounded-full border border-background bg-accent text-foreground shadow-blood"><Camera className="h-3.5 w-3.5" /></button>
               </div>
               <button onClick={() => avatarInput.current?.click()} className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm hover:bg-white/10"><Upload className="h-4 w-4" /> Upload New Photo</button>
               <div className="text-xs text-foreground/40">JPG, PNG or WEBP. Max 5MB.</div>
@@ -285,7 +287,7 @@ function ProfileSettingsPage() {
           <Field title="Banner Image" hint="This image appears at the top of your profile">
             <div className="relative aspect-[24/6] w-full overflow-hidden rounded-xl border border-white/10 bg-white/5">
               {(bannerPreview || bannerUrl) ? <img src={bannerPreview || bannerUrl} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full w-full place-items-center text-foreground/30"><ImageIcon className="h-6 w-6" /></div>}
-              <button onClick={() => bannerInput.current?.click()} className="absolute bottom-3 right-3 grid h-8 w-8 place-items-center rounded-md bg-black/60 text-foreground hover:bg-black/80"><Camera className="h-4 w-4" /></button>
+              <button onClick={() => bannerInput.current?.click()} className="absolute top-3 right-3 grid h-8 w-8 place-items-center rounded-md bg-black/60 text-foreground hover:bg-black/80"><Camera className="h-4 w-4" /></button>
             </div>
             <button onClick={() => bannerInput.current?.click()} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm hover:bg-white/10"><Upload className="h-4 w-4" /> Upload New Banner</button>
             <span className="ml-3 text-xs text-foreground/40">Recommended 2400×600px. Max 5MB.</span>
