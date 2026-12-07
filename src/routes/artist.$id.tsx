@@ -61,6 +61,8 @@ function ProfileVideoCard({ v }: { v: { id: string; title: string; thumbnail_pat
 }
 import { useLiveStageFeed } from "@/lib/use-live-stage-navigation";
 import { profileLiveSession } from "@/lib/profile-live";
+import { listLiveStreams } from "@/lib/live-broadcast.functions";
+import { artistLivePreview, livePreviewImage } from "@/lib/live-card/preview";
 
 const artistMetaOptions = (id: string) =>
   queryOptions({
@@ -69,11 +71,18 @@ const artistMetaOptions = (id: string) =>
   });
 
 export const Route = createFileRoute("/artist/$id")({
-  loader: ({ params }) => getArtistMeta({ data: { id: params.id } }),
+  loader: async ({ params }) => {
+    const [artist, directory] = await Promise.all([
+      getArtistMeta({ data: { id: params.id } }),
+      listLiveStreams({ data: {} }).catch(() => ({ streams: [] })),
+    ]);
+    return { ...artist, livePreview: artistLivePreview(directory.streams, artist.artistId) };
+  },
   head: ({ params, loaderData }) => {
     const name = loaderData?.name?.trim() || "Artist Profile";
-    const title = `${name} — TUNEVIO`;
-    const desc = `Stream ${name}'s music, watch live sessions, support with tips, and join the community on TUNEVIO — the creator-powered entertainment platform.`;
+    const live = loaderData?.livePreview ?? null;
+    const title = live ? `${name} is live — ${live.title} | TUNEVIO` : `${name} — TUNEVIO`;
+    const desc = live ? `Join ${name} live on TUNEVIO. ${live.title}. Watch, connect and grow.` : `Stream ${name}'s music, watch live sessions, support with tips, and join the community on TUNEVIO — the creator-powered entertainment platform.`;
     const url = `https://tunevio.com/artist/${params.id}`;
     const meta: Array<Record<string, string>> = [
       { title },
@@ -84,9 +93,13 @@ export const Route = createFileRoute("/artist/$id")({
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: url },
     ];
-    if (loaderData?.photo?.startsWith("https://")) {
-      meta.push({ property: "og:image", content: loaderData.photo });
-      meta.push({ name: "twitter:image", content: loaderData.photo });
+    const shareImage = livePreviewImage(loaderData?.artistId ?? params.id, live) ?? (loaderData?.photo?.startsWith("https://") ? loaderData.photo : null);
+    if (shareImage) {
+      meta.push({ property: "og:image", content: shareImage });
+      meta.push({ name: "twitter:image", content: shareImage });
+      if (live) {
+        meta.push({ property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" }, { property: "og:image:type", content: "image/png" }, { property: "og:image:alt", content: `${name} — ${live.title} — TUNEVIO live card` });
+      }
     }
     return {
       meta,

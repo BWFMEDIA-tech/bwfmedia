@@ -1,3 +1,8 @@
+## Live profile link previews
+- [x] Generate branded public card images from existing profile artwork and confirmed live sessions.
+- [x] Point live artist profile metadata at the session-versioned image; preserve offline profiles and existing share actions.
+- [x] Verify signed-out 1200×630 PNG responses during a real test broadcast, profile metadata, mobile/desktop share dialogs, offline recovery, and focused safety tests; test broadcast ended. Live-domain/iMessage delivery requires publishing.
+
 # Roadmap
 
 ## Live profile sharing card

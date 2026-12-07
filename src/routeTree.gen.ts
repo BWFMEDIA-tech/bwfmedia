@@ -175,6 +175,7 @@ import { Route as ApiOauthPlatformCallbackRouteImport } from './routes/api/oauth
 import { Route as ApiPublicHooksProcessPayoutsRouteImport } from './routes/api/public/hooks/process-payouts'
 import { Route as ApiPublicHooksPushNotificationRouteImport } from './routes/api/public/hooks/push-notification'
 import { Route as ApiPublicHooksRevenuecatWebhookRouteImport } from './routes/api/public/hooks/revenuecat-webhook'
+import { Route as ApiPublicLiveCardIdRouteImport } from './routes/api/public/live-card/$id'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -1023,6 +1024,11 @@ const ApiPublicHooksRevenuecatWebhookRoute =
     path: '/api/public/hooks/revenuecat-webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicLiveCardIdRoute = ApiPublicLiveCardIdRouteImport.update({
+  id: '/api/public/live-card/$id',
+  path: '/api/public/live-card/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -1213,6 +1219,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/process-payouts': typeof ApiPublicHooksProcessPayoutsRoute
   '/api/public/hooks/push-notification': typeof ApiPublicHooksPushNotificationRoute
   '/api/public/hooks/revenuecat-webhook': typeof ApiPublicHooksRevenuecatWebhookRoute
+  '/api/public/live-card/$id': typeof ApiPublicLiveCardIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -1382,6 +1389,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/process-payouts': typeof ApiPublicHooksProcessPayoutsRoute
   '/api/public/hooks/push-notification': typeof ApiPublicHooksPushNotificationRoute
   '/api/public/hooks/revenuecat-webhook': typeof ApiPublicHooksRevenuecatWebhookRoute
+  '/api/public/live-card/$id': typeof ApiPublicLiveCardIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -1555,6 +1563,7 @@ export interface FileRoutesById {
   '/api/public/hooks/process-payouts': typeof ApiPublicHooksProcessPayoutsRoute
   '/api/public/hooks/push-notification': typeof ApiPublicHooksPushNotificationRoute
   '/api/public/hooks/revenuecat-webhook': typeof ApiPublicHooksRevenuecatWebhookRoute
+  '/api/public/live-card/$id': typeof ApiPublicLiveCardIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -1729,6 +1738,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/process-payouts'
     | '/api/public/hooks/push-notification'
     | '/api/public/hooks/revenuecat-webhook'
+    | '/api/public/live-card/$id'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -1898,6 +1908,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/process-payouts'
     | '/api/public/hooks/push-notification'
     | '/api/public/hooks/revenuecat-webhook'
+    | '/api/public/live-card/$id'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -2070,6 +2081,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/process-payouts'
     | '/api/public/hooks/push-notification'
     | '/api/public/hooks/revenuecat-webhook'
+    | '/api/public/live-card/$id'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -2185,6 +2197,7 @@ export interface RootRouteChildren {
   ApiPublicHooksProcessPayoutsRoute: typeof ApiPublicHooksProcessPayoutsRoute
   ApiPublicHooksPushNotificationRoute: typeof ApiPublicHooksPushNotificationRoute
   ApiPublicHooksRevenuecatWebhookRoute: typeof ApiPublicHooksRevenuecatWebhookRoute
+  ApiPublicLiveCardIdRoute: typeof ApiPublicLiveCardIdRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -3355,6 +3368,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksRevenuecatWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/live-card/$id': {
+      id: '/api/public/live-card/$id'
+      path: '/api/public/live-card/$id'
+      fullPath: '/api/public/live-card/$id'
+      preLoaderRoute: typeof ApiPublicLiveCardIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -3662,6 +3682,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksProcessPayoutsRoute: ApiPublicHooksProcessPayoutsRoute,
   ApiPublicHooksPushNotificationRoute: ApiPublicHooksPushNotificationRoute,
   ApiPublicHooksRevenuecatWebhookRoute: ApiPublicHooksRevenuecatWebhookRoute,
+  ApiPublicLiveCardIdRoute: ApiPublicLiveCardIdRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

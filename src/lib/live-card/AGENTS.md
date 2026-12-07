@@ -1,0 +1,2 @@
+- Render link-preview PNGs with the existing card artwork and Worker-compatible WASM; use only public profile fields and the shared confirmed live directory, because previews must not expose private data or invent live status.
+- Keep session-versioned image URLs and short caching, with no new database or file records, because ended sessions and existing sharing actions must remain safe.
