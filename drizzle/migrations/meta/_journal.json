@@ -764,6 +764,13 @@
       "when": 1796607247165,
       "tag": "0108_harden_play_counts_releases_merch_freestyle",
       "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1796607858056,
+      "tag": "0109_videos_visibility_rls",
+      "breakpoints": true
     }
   ]
 }

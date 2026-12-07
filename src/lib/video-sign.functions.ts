@@ -59,8 +59,8 @@ export const signPublicVideoPaths = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Parameterised .in() filters: path strings can never inject filter syntax.
     const [a, b] = await Promise.all([
-      supabaseAdmin.from("videos").select("storage_path, thumbnail_path").in("storage_path", paths),
-      supabaseAdmin.from("videos").select("storage_path, thumbnail_path").in("thumbnail_path", paths),
+      supabaseAdmin.from("videos").select("storage_path, thumbnail_path").eq("is_published", true).in("storage_path", paths),
+      supabaseAdmin.from("videos").select("storage_path, thumbnail_path").eq("is_published", true).in("thumbnail_path", paths),
     ]);
     const rows = [...(a.data ?? []), ...(b.data ?? [])];
     const allowed = new Set<string>();

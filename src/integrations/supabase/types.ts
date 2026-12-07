@@ -7405,6 +7405,7 @@ export type Database = {
           external_url: string | null
           genre: string | null
           id: string
+          is_published: boolean
           storage_path: string
           thumbnail_path: string | null
           title: string
@@ -7419,6 +7420,7 @@ export type Database = {
           external_url?: string | null
           genre?: string | null
           id?: string
+          is_published?: boolean
           storage_path: string
           thumbnail_path?: string | null
           title: string
@@ -7432,6 +7434,7 @@ export type Database = {
           external_url?: string | null
           genre?: string | null
           id?: string
+          is_published?: boolean
           storage_path?: string
           thumbnail_path?: string | null
           title?: string
