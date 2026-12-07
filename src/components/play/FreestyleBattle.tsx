@@ -1,3 +1,4 @@
+import { CAMERA_BUSY_MESSAGE, enableCameraWithFallback, isCameraBusyError } from "@/lib/camera-start";
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -235,7 +236,7 @@ function LocalCameraControl({ streamId, artistA, artistB }: LocalCameraControlPr
         await room.connect(fresh.wsUrl, fresh.token);
       }
       if (room.localParticipant.permissions?.canPublish !== true) throw new Error('The host must select your accepted matchup before you can join this box.');
-      await room.localParticipant.setCameraEnabled(true);
+      await enableCameraWithFallback(room.localParticipant);
       const mute = await supabase.from('stage_participants').select('muted_until').eq('stream_id', streamId).eq('user_id', room.localParticipant.identity).maybeSingle();
       if (mute.error) throw new Error('Your camera is connected. Microphone approval could not be checked; please retry.');
       if (!mute.data?.muted_until || Date.parse(mute.data.muted_until) <= Date.now()) await room.localParticipant.setMicrophoneEnabled(true);
@@ -246,7 +247,7 @@ function LocalCameraControl({ streamId, artistA, artistB }: LocalCameraControlPr
   };
   return <div className="min-w-0 space-y-2 border-y border-border px-3 py-3">
     {!joined && <><p className="text-center text-sm font-semibold">You’re Artist {side}</p><Button className="h-auto min-h-10 w-full whitespace-normal" disabled={joining} onClick={() => void joinBox()}><Camera className="shrink-0" />{joining ? 'Connecting camera…' : `Join Artist ${side} video box`}</Button></>}
-    {joined && <><p role="status" className="text-center text-xs text-muted-foreground">Artist {side} · {isCameraEnabled ? 'Camera live' : 'Camera off'} · {isMicrophoneEnabled ? 'Mic on' : 'Mic muted'}</p><div className="flex flex-wrap justify-center gap-2"><SelfMicrophoneButton /><Button size="sm" variant="outline" onClick={async () => { try { await localParticipant.setCameraEnabled(!isCameraEnabled); } catch { setError('Allow camera access, then try again.'); } }}>{isCameraEnabled ? <CameraOff /> : <Camera />}{isCameraEnabled ? 'Camera off' : 'Camera on'}</Button></div></>}
+    {joined && <><p role="status" className="text-center text-xs text-muted-foreground">Artist {side} · {isCameraEnabled ? 'Camera live' : 'Camera off'} · {isMicrophoneEnabled ? 'Mic on' : 'Mic muted'}</p><div className="flex flex-wrap justify-center gap-2"><SelfMicrophoneButton /><Button size="sm" variant="outline" onClick={async () => { try { if (isCameraEnabled) await localParticipant.setCameraEnabled(false); else await enableCameraWithFallback(localParticipant); } catch (e) { setError(isCameraBusyError(e) ? CAMERA_BUSY_MESSAGE : 'Allow camera access, then try again.'); } }}>{isCameraEnabled ? <CameraOff /> : <Camera />}{isCameraEnabled ? 'Camera off' : 'Camera on'}</Button></div></>}
     {error && <p role="alert" className="break-words text-center text-sm text-destructive">{error}</p>}
   </div>;
 }

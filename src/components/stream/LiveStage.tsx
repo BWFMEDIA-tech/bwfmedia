@@ -1,3 +1,4 @@
+import { CAMERA_BUSY_MESSAGE, enableCameraWithFallback, isCameraBusyError } from "@/lib/camera-start";
 import {
   LiveKitRoom,
   useTracks,
@@ -279,7 +280,7 @@ function useResilientLocalMediaPublish({
             localParticipant
               .setCameraEnabled(false)
               .catch(() => undefined)
-              .then(() => localParticipant.setCameraEnabled(true))
+              .then(() => enableCameraWithFallback(localParticipant))
               .then(() => undefined),
           );
         }
@@ -382,6 +383,7 @@ function isRetryableDeviceError(error: unknown) {
 function friendlyDeviceError(error: unknown) {
   const message = error instanceof Error ? error.message : String(error ?? "");
   const name = error instanceof Error ? error.name : "";
+  if (isCameraBusyError(error)) return CAMERA_BUSY_MESSAGE;
   if (/notfound|requested device not found|no device/i.test(`${name} ${message}`)) {
     return "No camera or microphone was found. You can still stay live and connect a device anytime.";
   }
@@ -628,7 +630,7 @@ function ProfileMediaControls({ streamId, owner, onEnd, onInvite }: { streamId?:
   const toggle = async (kind: "mic" | "cam" | "screen") => {
     try {
       if (kind === "mic") await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
-      if (kind === "cam") await localParticipant.setCameraEnabled(!isCameraEnabled);
+      if (kind === "cam") { if (isCameraEnabled) await localParticipant.setCameraEnabled(false); else await enableCameraWithFallback(localParticipant); }
       if (kind === "screen") await localParticipant.setScreenShareEnabled(!isScreenShareEnabled);
     } catch (error) { toast.error(friendlyDeviceError(error)); }
   };
@@ -792,8 +794,11 @@ function StreamControlBar({ onEnd, onInvite, streamId }: { onEnd: () => void; on
   };
   const toggleCam = async () => {
     const next = !camOn;
-    await localParticipant.setCameraEnabled(next);
-    setCamOn(next);
+    try {
+      if (next) await enableCameraWithFallback(localParticipant);
+      else await localParticipant.setCameraEnabled(false);
+      setCamOn(next);
+    } catch (error) { toast.error(friendlyDeviceError(error)); }
   };
   const toggleShare = async () => {
     const next = !sharing;
