@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Copy, Download, Mail, MessageCircle, Radio, Share2, Users, Music2, Loader2, Lock } from "lucide-react";
+import { BadgeCheck, Copy, Download, Mail, MessageCircle, Radio, Share2, Users, Music2, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
-import template from "@/assets/tunevio-live-card-logo-background.png.asset.json";
+import template from "@/assets/tunevio-live-card-single-label.png.asset.json";
 import logo from "@/assets/tunevio-live-share-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -109,7 +109,7 @@ export function LiveShareCard({ open, onOpenChange, artistId, name, photo, title
           <div className="live-share-avatar">
             {photo && !photoFailed ? <SignedImg key={photo} src={photo} alt={name} loading="eager" displayWidth={360} onError={() => setPhotoFailed(true)} /> : <Radio className="h-14 w-14 text-primary" />}
           </div>
-          <p className="live-share-name">{handle || name}</p>
+          <p className="live-share-name"><span>{name}</span><BadgeCheck className="live-share-artist-check" aria-label="Artist" /></p>
         </div>
         <div className="live-share-session">
           <span className="live-share-badge"><span /> LIVE NOW</span>
