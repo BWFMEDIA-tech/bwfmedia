@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Copy, Download, Mail, MessageCircle, Radio, Share2, Users, Music2, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
-import template from "@/assets/tunevio-live-card-reference.png.asset.json";
+import template from "@/assets/tunevio-live-card-logo-background.png.asset.json";
+import logo from "@/assets/tunevio-live-share-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { SignedImg } from "@/components/ui/signed-img";
@@ -103,6 +104,7 @@ export function LiveShareCard({ open, onOpenChange, artistId, name, photo, title
       <div ref={preview} className="live-share-preview">
       <div ref={card} className="live-share-card" style={{ transform: `scale(${previewScale})` }} aria-label="Live profile sharing card">
         <img className="live-share-template" src={template.url} alt="" />
+        <img className="live-share-logo" src={logo.url} alt="TUNEVIO — Music, Culture, Community, Live" />
         <div className="live-share-identity">
           <div className="live-share-avatar">
             {photo && !photoFailed ? <SignedImg key={photo} src={photo} alt={name} loading="eager" displayWidth={360} onError={() => setPhotoFailed(true)} /> : <Radio className="h-14 w-14 text-primary" />}
@@ -123,7 +125,7 @@ export function LiveShareCard({ open, onOpenChange, artistId, name, photo, title
           <p>Watch, Connect & Grow on Tunevio</p>
           <p className="live-share-address"><Lock />{details.url.replace("https://", "")}</p>
         </div>
-        <span className="sr-only">TUNEVIO — LIVE. CONNECT. GROW. — JOIN LIVE</span>
+        <span className="sr-only">JOIN LIVE</span>
       </div>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
