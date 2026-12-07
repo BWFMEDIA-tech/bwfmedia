@@ -4,6 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ExternalLink, FileText, Paperclip, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { openContractFile } from "@/lib/open-contract-file";
 import {
   CONTRACT_KINDS, CONTRACT_STATUSES, CONTRACT_STATUS_META,
   attachLabelContractFile, createLabelContract, deleteLabelContract,
@@ -188,6 +190,7 @@ export function LabelContracts({ context }: { context: LabelContext }) {
   const runDelete = useServerFn(deleteLabelContract);
   const runFileUrl = useServerFn(getLabelContractFileUrl);
   const [open, setOpen] = useState(false);
+  const [openingFileId, setOpeningFileId] = useState<string | null>(null);
 
   const q = useQuery({
     queryKey: ["label-contracts", context.label.id],
@@ -216,11 +219,16 @@ export function LabelContracts({ context }: { context: LabelContext }) {
     onError: (e: any) => toast.error(e?.message ?? "Could not delete the contract"),
   });
 
-  const openFile = useMutation({
-    mutationFn: (id: string) => runFileUrl({ data: { id } }),
-    onSuccess: (res) => { window.open(res.url, "_blank", "noopener"); },
-    onError: (e: any) => toast.error(e?.message ?? "Could not open this contract"),
-  });
+  async function openFile(id: string) {
+    setOpeningFileId(id);
+    try {
+      await openContractFile(() => runFileUrl({ data: { id } }));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not open this contract");
+    } finally {
+      setOpeningFileId(null);
+    }
+  }
 
   const canManage = context.can.editLabel;
 
@@ -304,13 +312,18 @@ export function LabelContracts({ context }: { context: LabelContext }) {
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {c.file_path ? (
-                      <button
+                      <Button
                         type="button"
-                        onClick={() => openFile.mutate(c.id)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 px-2.5 py-1.5 text-[11px] font-semibold text-bone/75 hover:border-brand-cyan/40 hover:text-bone"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void openFile(c.id)}
+                        disabled={openingFileId !== null}
+                        aria-label={`Open contract file: ${c.file_name ?? c.title}`}
+                        className="max-w-full text-bone/75"
                       >
-                        <Paperclip className="h-3 w-3" /> {c.file_name ?? "Open file"}
-                      </button>
+                        <Paperclip className="h-3 w-3" />
+                        <span className="truncate">{openingFileId === c.id ? "Opening…" : c.file_name ?? "Open file"}</span>
+                      </Button>
                     ) : (
                       <span className="text-[11px] text-bone/30">No file attached</span>
                     )}

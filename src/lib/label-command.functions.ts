@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PLAN_PERKS, subscriptionIsCurrent, type SubRow } from "@/lib/entitlements";
@@ -795,6 +796,7 @@ export const getLabelContractFileUrl = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
     const { data: row } = await context.supabase
       .from("label_contracts")
       .select("label_id, artist_id, file_path, file_name")
@@ -809,7 +811,7 @@ export const getLabelContractFileUrl = createServerFn({ method: "GET" })
     }
     const { data: signed, error } = await (await adminRpc()).storage
       .from("label-contracts")
-      .createSignedUrl(row.file_path, 300, row.file_name ? { download: row.file_name } : undefined);
+      .createSignedUrl(row.file_path, 300);
     if (error || !signed?.signedUrl) throw new Error("Could not open this contract");
     return { url: signed.signedUrl };
   });
