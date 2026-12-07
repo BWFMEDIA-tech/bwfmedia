@@ -757,6 +757,13 @@
       "when": 1796369238143,
       "tag": "0107_require_r2_verified_byte_count",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1796607247165,
+      "tag": "0108_harden_play_counts_releases_merch_freestyle",
+      "breakpoints": true
     }
   ]
 }

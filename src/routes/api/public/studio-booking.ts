@@ -47,11 +47,11 @@ export const Route = createFileRoute('/api/public/studio-booking')({
           userId = studioRequestOwner({ id: identity.user.id, email: identity.user.email ?? null, emailConfirmed: !!identity.user.email_confirmed_at }, data.email)
         }
 
-        // Rate limit public submissions: 3/hour per IP and 2/day per email.
+        // Rate limit public submissions: 3/hour per IP and 2/day per account (or per IP when signed out); never keyed by a typed email, so nobody can lock out someone else.
         const ip = request.headers.get('cf-connecting-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
         const [rlIp, rlEmail] = await Promise.all([
           supabase.rpc('check_rate_limit', { _bucket_key: `ip:${ip}`, _action: 'studio_booking', _max_hits: 3, _window_secs: 3600 }),
-          supabase.rpc('check_rate_limit', { _bucket_key: `email:${data.email.toLowerCase()}`, _action: 'studio_booking_email', _max_hits: 2, _window_secs: 86400 }),
+          supabase.rpc('check_rate_limit', { _bucket_key: userId ? `user:${userId}` : `ipday:${ip}`, _action: 'studio_booking_email', _max_hits: 2, _window_secs: 86400 }),
         ])
         const allowed = (r: { data: unknown; error: unknown }) =>
           !r.error && Array.isArray(r.data) && (r.data[0] as { allowed?: boolean } | undefined)?.allowed === true

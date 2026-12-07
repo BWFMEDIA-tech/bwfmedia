@@ -57,7 +57,7 @@ export const getLiveKitToken = createServerFn({ method: "POST" })
         at.addGrant(previewGrant(data.roomName));
         return { token: await at.toJwt(), wsUrl, identity };
       }
-      const at = new AccessToken(apiKey, apiSecret, { identity: userId, name: profile?.display_name || "Listener", ttl: 60 * 60 * 6 });
+      const at = new AccessToken(apiKey, apiSecret, { identity: userId, name: profile?.display_name || "Listener", ttl: 60 * 10 });
       at.addGrant({ room: data.roomName, roomJoin: true, canSubscribe: true, canPublishData: true,
         canPublish: access.canPublish, roomAdmin: access.isHost, roomCreate: access.isHost,
         canPublishSources: [TrackSource.MICROPHONE, TrackSource.CAMERA, TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO] });
@@ -115,7 +115,7 @@ export const getLiveKitToken = createServerFn({ method: "POST" })
     const at = new AccessToken(apiKey, apiSecret, {
       identity: userId,
       name: profile?.display_name || "Guest",
-      ttl: 60 * 60 * 6,
+      ttl: 60 * 10,
     });
     at.addGrant({
       room: data.roomName,
@@ -198,7 +198,7 @@ export const getGuestLiveKitToken = createServerFn({ method: "POST" })
     const at = new AccessToken(apiKey, apiSecret, {
       identity,
       name: data.displayName,
-      ttl: 60 * 60 * 3,
+      ttl: 60 * 10,
     });
     at.addGrant({
       room: data.roomName,

@@ -87,6 +87,11 @@ export const getMyPwywStore = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const sb = context.supabase as any;
+    const gate = await sb.rpc("has_entitlement", { _user_id: context.userId, _perk: "pwyw_store" });
+    if (gate.error || !gate.data) {
+      // No paid store plan: return nothing beyond the locked state.
+      return { canSell: false, catalog: [], products: [], sales: [], earnings: [] };
+    }
     const [entitlement, productResult, catalogResult, salesResult, earningsResult] = await Promise.all([
       sb.rpc("has_entitlement", { _user_id: context.userId, _perk: "pwyw_store" }),
       sb.from("pwyw_products").select("*").eq("artist_user_id", context.userId).order("created_at", { ascending: false }),

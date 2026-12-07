@@ -12,7 +12,9 @@ export const getFreestyleState = createServerFn({ method: 'POST' })
     if (error) throw new Error(error.message);
     if (!initial) return { battle: null, artists: [], myVote: null, serverTime: Date.now() };
     if (initial.status === 'live' && Date.parse(initial.ends_at) <= Date.now()) {
-      const { error: finishError } = await supabase.rpc('finalize_freestyle_battle', { _id: initial.id });
+      // Finalizing is server-only; the database only completes battles whose deadline has passed.
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      const { error: finishError } = await supabaseAdmin.rpc('finalize_freestyle_battle', { _id: initial.id });
       if (finishError) throw new Error(finishError.message);
     }
     const [battleResult, profiles, vote] = await Promise.all([
