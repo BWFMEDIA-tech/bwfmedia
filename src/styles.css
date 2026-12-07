@@ -1115,13 +1115,11 @@
 
 /* Artwork-first music views share the existing player, never the live Arena engine. */
 :root {
-  --music-shade: linear-gradient(180deg, color-mix(in srgb, var(--background) 45%, transparent), color-mix(in srgb, var(--background) 90%, transparent) 55%, var(--background));
   --music-shadow: 0 16px 60px color-mix(in srgb, var(--background) 65%, transparent);
 }
 .music-detail-dialog { inset: 0; translate: none; transform: none; animation: none !important; width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; overflow-x: hidden; border: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); border-radius: 0; background: var(--background); isolation: isolate; }
 .music-detail-dialog > button:last-child { display: none; }
 .music-detail-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(60px); opacity: .6; z-index: -2; pointer-events: none; }
-.music-detail-shade { position: absolute; inset: 0; background: var(--music-shade); z-index: -1; pointer-events: none; }
 .music-detail-art { width: min(100%, 360px); box-shadow: var(--music-shadow); }
 .music-mini-player { bottom: calc(var(--bwf-mobile-nav-h, env(safe-area-inset-bottom)) + 2px); box-shadow: var(--music-shadow); }
 .music-mini-progress { -webkit-appearance: none; appearance: none; height: 3px; margin: 0; padding: 0; background: color-mix(in oklab, var(--muted-foreground) 30%, transparent); cursor: pointer; z-index: 1; }
@@ -1148,7 +1146,6 @@ html[data-music-player] { --tunevio-launcher-bottom: calc(var(--bwf-mobile-nav-h
 :root {
   --music-progress-track: color-mix(in oklab, var(--muted-foreground) 30%, var(--background));
   --music-player-fill: color-mix(in oklab, var(--brand-silver) 12%, var(--background));
-  --music-detail-wash: linear-gradient(180deg, color-mix(in oklab, var(--brand-silver) 8%, transparent), color-mix(in oklab, var(--background) 75%, transparent) 65%, var(--background));
 }
 .swara-home { font-family: var(--font-body); letter-spacing: 0; }
 .swara-home > div { gap: 32px; }
@@ -1175,7 +1172,6 @@ html[data-music-player] { --tunevio-launcher-bottom: calc(var(--bwf-mobile-nav-h
 .tunevio-phone-navigation a[aria-current="page"] { font-weight: 700; }
 .swara-music-detail { font-family: var(--font-body); --music-shadow: none; }
 .swara-music-detail .music-detail-backdrop { opacity: .7; }
-.swara-music-detail .music-detail-shade { background: var(--music-detail-wash); }
 .swara-music-detail .music-detail-content { max-width: 540px; padding-top: 20px; }
 .swara-music-detail .music-detail-art { width: 100%; max-width: 440px; border-radius: 8px; }
 .swara-music-detail header { margin-bottom: 28px; }

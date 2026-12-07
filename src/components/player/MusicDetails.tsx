@@ -65,7 +65,6 @@ export function MusicDetails({ nowPlaying, onClose }: { nowPlaying: boolean; onC
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="swara-music-detail music-detail-dialog left-0 top-0 block translate-x-0 translate-y-0 overflow-y-auto p-0">
         {track.coverUrl && <SignedImg displayWidth={640} loading="eager" src={track.coverUrl} alt="" aria-hidden className="music-detail-backdrop" />}
-        <div className="music-detail-shade" aria-hidden />
         <div className="music-detail-content relative mx-auto max-w-2xl px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-10 sm:pb-8">
           <header className="mb-3 grid sm:mb-6 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-3">
             <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full" aria-label="Back to music" onClick={onClose}>{nowPlaying ? <ChevronDown /> : <ArrowLeft />}</Button>
