@@ -1,3 +1,5 @@
+import { LocalCameraControls } from "@/components/stream/LocalCameraControls";
+import { useCameraView } from "@/lib/camera/camera-view-store";
 import { CAMERA_BUSY_MESSAGE, enableCameraWithFallback, isCameraBusyError } from "@/lib/camera-start";
 import {
   LiveKitRoom,
@@ -592,6 +594,7 @@ export function ProfileStage({ host, streamId, showHostTools, publish, onEnd, on
   const featured = spotlight.artist ? guests.find(p => p.identity === spotlight.artist) : undefined;
   const cohost = spotlight.cohost ? guests.find(p => p.identity === spotlight.cohost) : undefined;
   const guest = spotlight.guest ? guests.find(p => p.identity === spotlight.guest) : undefined;
+  const camView = useCameraView();
   const slots = [
     { label: "Host", icon: Crown, identity: host.id, name: host.name, photo: host.photo },
     ...(featured ? [{ label: "Artist", icon: Music2, identity: featured.identity, name: featured.name, photo: null }] : []),
@@ -614,7 +617,11 @@ export function ProfileStage({ host, streamId, showHostTools, publish, onEnd, on
         const profile = identity ? profiles[identity] : undefined;
         const avatar = profile?.avatar_url ?? photo;
         const displayName = profile?.display_name ?? name;
-        return <div key={label} className="profile-video-tile">
+        const isLocalCam = !!(track && publication && !publication.isMuted && track.participant.isLocal);
+        const dims = publication && "dimensions" in publication ? (publication as any).dimensions as { width: number; height: number } | undefined : undefined;
+        const landscape = isLocalCam ? camView.orientation === "landscape" : !!(dims && dims.width > dims.height);
+        return <div key={label} className={cn("profile-video-tile", landscape && "is-landscape")}>
+          {isLocalCam && publish && <LocalCameraControls />}
           {track && publication && !publication.isMuted ? <TrackRefContext.Provider value={track}><ParticipantTile className="!h-full !w-full" /></TrackRefContext.Provider> : avatar ? <SignedImg src={avatar} alt={displayName ?? label} className="h-full w-full object-cover" /> : <div className="profile-video-empty"><Icon className="h-10 w-10" /><span>{identity ? "Camera off" : `Waiting for ${label.toLowerCase()}`}</span></div>}
           <span className="profile-video-badge"><Icon className="h-4 w-4" />{label}</span>
           {displayName && <div className="profile-video-identity">{avatar && <div className="relative shrink-0"><SignedImg src={avatar} alt="" className="h-9 w-9 rounded-full object-cover" />{profile && <ArtistStatusBeacon userId={profile.id} />}</div>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{displayName}</p><p className="text-xs text-muted-foreground">{label === "Host" ? "Live host" : "On stage"}</p></div><AudioLines className={cn("h-6 w-6 text-primary", track?.participant.isSpeaking ? "opacity-100" : "opacity-30")} /></div>}

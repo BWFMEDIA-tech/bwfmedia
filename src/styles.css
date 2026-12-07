@@ -1825,3 +1825,13 @@ img.object-cover.rounded-full {
 .cert-gold { color: var(--cert-gold); }
 .cert-bar { background: linear-gradient(90deg, #c98a12, var(--cert-gold-soft)); }
 .cert-next { border-color: var(--cert-gold) !important; box-shadow: 0 0 24px rgba(240,180,41,.35); }
+
+/* Live camera rotate + zoom (host's own tile) */
+.profile-video-tile.is-landscape { aspect-ratio: 16 / 9; grid-column: 1 / -1; width: 100%; }
+.profile-video-tile.is-portrait-feed { aspect-ratio: 9 / 16; }
+.live-camera-gesture { position: absolute; inset: 0; z-index: 2; touch-action: none; overscroll-behavior: contain; }
+.live-camera-zoom-level { position: absolute; top: .6rem; right: .6rem; z-index: 3; padding: .2rem .55rem; border-radius: 999px; border: 1px solid var(--brand-cyan); background: hsl(0 0% 0% / .65); color: var(--brand-cyan); font-size: .75rem; font-weight: 700; }
+.live-camera-tools { position: absolute; left: 50%; bottom: 4.6rem; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: .4rem; padding: .3rem .45rem; border-radius: 999px; border: 1px solid var(--brand-blue); background: hsl(0 0% 0% / .7); box-shadow: var(--live-glow); max-width: calc(100% - 1rem); }
+.live-camera-tools button { display: inline-flex; align-items: center; gap: .3rem; min-height: 36px; min-width: 36px; justify-content: center; padding: 0 .55rem; border-radius: 999px; color: var(--brand-cyan); font-size: .75rem; font-weight: 700; }
+.live-camera-tools button:disabled { opacity: .5; }
+.live-camera-tools input[type=range] { width: 6.5rem; accent-color: var(--brand-cyan); }
