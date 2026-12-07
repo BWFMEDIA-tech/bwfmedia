@@ -230,7 +230,6 @@ function SignupPage() {
         )}
 
         {!confirmationPending && <div className="mb-5">
-          <div className="mb-4 flex items-start gap-3"><Checkbox id="signup-safety-agreement" checked={safetyAccepted} onCheckedChange={value => setSafetyAccepted(value === true)} className="mt-1" /><label htmlFor="signup-safety-agreement" className="text-xs leading-relaxed text-foreground">I agree to the <Link to="/terms" className="text-primary underline">Terms of Service</Link> and <Link to="/privacy" className="text-primary underline">Privacy Policy</Link>. TUNEVIO has zero tolerance for objectionable content or abusive users.</label></div>
           <Button type="button" variant="outline" className="h-11 w-full" onClick={() => onSocial("google")} disabled={loading || !!socialLoading}>
             {socialLoading === "google" ? "Connecting…" : "Continue with Google"}
           </Button>
@@ -281,6 +280,11 @@ function SignupPage() {
         <div className="mt-5 text-xs text-bone/60 text-center">
           Already have an account? <Link to="/login" className="text-blood hover:text-blood-glow transition-colors">Sign in</Link>
         </div>
+
+        {!confirmationPending && <div className="mt-4 flex items-start gap-3 border-t border-white/10 pt-4">
+          <Checkbox id="signup-safety-agreement" checked={safetyAccepted} onCheckedChange={value => setSafetyAccepted(value === true)} className="mt-1" />
+          <label htmlFor="signup-safety-agreement" className="text-xs leading-relaxed text-foreground">I agree to the <Link to="/terms" className="text-primary underline">Terms of Service</Link> and <Link to="/privacy" className="text-primary underline">Privacy Policy</Link>. TUNEVIO has zero tolerance for objectionable content or abusive users.</label>
+        </div>}
       </div>
     </div>
   );
