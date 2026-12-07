@@ -1835,3 +1835,25 @@ img.object-cover.rounded-full {
 .live-camera-tools button { display: inline-flex; align-items: center; gap: .3rem; min-height: 36px; min-width: 36px; justify-content: center; padding: 0 .55rem; border-radius: 999px; color: var(--brand-cyan); font-size: .75rem; font-weight: 700; }
 .live-camera-tools button:disabled { opacity: .5; }
 .live-camera-tools input[type=range] { width: 6.5rem; accent-color: var(--brand-cyan); }
+
+/* Branded Tunevio backdrop for Go Live and Stage Room */
+.tunevio-branded-bg {
+  min-height: 100dvh;
+  background:
+    radial-gradient(70% 45% at 15% 0%, color-mix(in oklab, var(--brand-blue) 22%, transparent), transparent 70%),
+    radial-gradient(55% 40% at 90% 15%, color-mix(in oklab, var(--brand-cyan) 12%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--tv-surface), var(--brand-ink));
+}
+.tunevio-stage-card {
+  border-color: color-mix(in oklab, var(--brand-silver) 16%, transparent);
+  background:
+    radial-gradient(60% 55% at 10% 0%, color-mix(in oklab, var(--brand-blue) 20%, transparent), transparent 70%),
+    radial-gradient(45% 50% at 100% 100%, color-mix(in oklab, var(--brand-cyan) 10%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--tv-card), var(--brand-ink));
+  box-shadow: 0 0 70px -24px color-mix(in oklab, var(--brand-blue) 60%, transparent), inset 0 1px 0 color-mix(in oklab, var(--brand-silver) 14%, transparent);
+}
+.tunevio-stage-grid {
+  opacity: .04;
+  background-image: linear-gradient(var(--brand-silver) 1px, transparent 1px), linear-gradient(90deg, var(--brand-silver) 1px, transparent 1px);
+  background-size: 44px 44px;
+}

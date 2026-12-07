@@ -225,7 +225,7 @@ function GoLivePage() {
 
   if (auth.loading || !auth.isAuthenticated) {
     return (
-      <div className="min-h-screen grid place-items-center bg-[#050509] text-sm text-white/60">Loading…</div>
+      <div className="min-h-screen grid place-items-center tunevio-branded-bg text-sm text-muted-foreground">Loading…</div>
     );
   }
 
@@ -242,7 +242,7 @@ function GoLivePage() {
 
   if (stream && lk && auth.user) {
     return (
-      <main className="artist-live-room mx-auto w-full max-w-5xl px-3 pb-24 pt-4 text-foreground md:px-4">
+      <main className="artist-live-room tunevio-branded-bg mx-auto w-full max-w-5xl px-3 pb-24 pt-4 text-foreground md:px-4">
           <header className="live-header mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-border p-3">
             <div className="flex min-w-0 flex-auto items-center gap-3">
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-trust px-3 py-1.5 text-xs font-bold text-accent-foreground">

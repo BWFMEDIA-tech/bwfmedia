@@ -354,20 +354,11 @@ const AUDIENCE_ROLES = ["listener", "green_room"];
 
   return (
     <div
-      className="relative rounded-3xl border border-white/10 p-3 sm:p-6 shadow-[0_0_80px_-20px_rgba(0,0,255,0.55)] [font-family:'Space_Grotesk',ui-sans-serif,system-ui]"
-      style={{
-        background:
-          "radial-gradient(60% 60% at 12% 0%, rgba(0,0,255,0.28), transparent 70%), radial-gradient(50% 60% at 100% 100%, rgba(0,0,255,0.30), transparent 70%), radial-gradient(40% 50% at 85% 10%, rgba(0,230,255,0.18), transparent 70%), #05050b",
-      }}
+      className="tunevio-stage-card relative rounded-3xl border p-3 sm:p-6 [font-family:'Space_Grotesk',ui-sans-serif,system-ui]"
     >
       {/* subtle grid overlay */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.05]"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
-          backgroundSize: "44px 44px, 44px 44px",
-        }}
+        className="pointer-events-none absolute inset-0 tunevio-stage-grid"
       />
       <div className="relative mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
