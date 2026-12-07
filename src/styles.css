@@ -1894,19 +1894,25 @@ img.object-cover.rounded-full {
 }
 
 .profile-badge-progress {
-  clip-path: inset(0 calc(100% - var(--badge-progress)) 0 0);
-  opacity: .6;
-  transition: clip-path .6s ease;
+  --badge-feather: 14%;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--badge-progress) - var(--badge-feather)), transparent calc(var(--badge-progress) + 2%));
+  mask-image: linear-gradient(90deg, #000 calc(var(--badge-progress) - var(--badge-feather)), transparent calc(var(--badge-progress) + 2%));
+  opacity: .5;
+  filter: saturate(.85) drop-shadow(0 0 6px color-mix(in srgb, var(--brand-cyan) 30%, transparent));
 }
 .profile-badge-progress-track {
-  background: color-mix(in srgb, var(--brand-silver) 18%, transparent);
+  height: 3px;
+  background: color-mix(in srgb, var(--brand-silver) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-silver) 6%, transparent);
 }
 .profile-badge-progress-fill {
-  background: linear-gradient(90deg, var(--brand-blue), var(--brand-cyan));
-  transition: width .6s ease;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--brand-blue) 80%, transparent), var(--brand-cyan));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--brand-cyan) 45%, transparent);
+  transition: width .8s cubic-bezier(.22,1,.36,1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .profile-badge-progress, .profile-badge-progress-fill { transition: none; }
+  .profile-badge-progress-fill { transition: none; }
 }
 
 /* Travelling neon light around the selected sign-up persona card. */

@@ -93,11 +93,11 @@ export function RankBadgeCollection({ userId }: { userId: string }) {
               <span className={cn("mt-3 min-h-8 text-xs font-medium leading-4", active ? "text-foreground" : "text-muted-foreground")}>{rank.name}</span>
               <span className={cn("mt-1 min-h-4 text-[10px] font-semibold uppercase", active ? "text-brand-cyan" : upcoming ? "text-muted-foreground" : "invisible")}>{upcoming ? "Next" : "Current"}</span>
               {upcoming && progress && (
-                <div className="mt-2 w-[88px]">
-                  <div role="progressbar" aria-label={`Progress toward ${rank.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress.percent)} className="profile-badge-progress-track h-1 overflow-hidden rounded-full">
+                <div className="mt-1.5 w-16">
+                  <div role="progressbar" aria-label={`Progress toward ${rank.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress.percent)} className="profile-badge-progress-track overflow-hidden rounded-full">
                     <div className="profile-badge-progress-fill h-full" style={{ width: `${progress.percent}%` }} />
                   </div>
-                  <span className="mt-1 block text-[10px] tabular-nums text-muted-foreground">{Math.round(progress.percent)}%</span>
+                  <span className="mt-1 block text-[10px] font-medium tabular-nums tracking-wide text-brand-cyan/70">{Math.round(progress.percent)}%</span>
                 </div>
               )}
             </li>
