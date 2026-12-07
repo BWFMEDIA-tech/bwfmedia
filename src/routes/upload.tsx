@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, Clapperboard, Loader2, Mic, Music2, Package, Radio, Swords } from "lucide-react";
+import { ArrowLeft, ChevronRight, Clapperboard, Loader2, Mic, Music2, Package, Radio, Swords } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { hasArtistTools } from "@/lib/artist-navigation";
 import { ActivateArtistButton } from "@/components/artist/ActivateArtistButton";
@@ -74,6 +74,7 @@ function UploadHub() {
   }
   return (
     <div className="mx-auto max-w-md px-4 pb-24 pt-6 md:max-w-2xl md:pt-10">
+      <button type="button" onClick={() => (window.history.length > 1 ? window.history.back() : window.location.assign("/home"))} aria-label="Go back" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-5 w-5" /> Back</button>
       <h1 className="text-3xl font-black text-foreground">Upload</h1>
       <p className="mt-1 text-sm text-muted-foreground">What do you want to share today?</p>
       <div className="mt-6 grid gap-5">
