@@ -323,6 +323,12 @@ async function markTagOrderClosed(match: { session?: string; intent?: string }, 
 }
 
 function routeSessionPaid(session: any) {
+  // Only fulfil settled checkouts; delayed methods arrive later via
+  // checkout.session.async_payment_succeeded with payment_status 'paid'.
+  if (session?.payment_status !== 'paid') {
+    console.log('Webhook: session not paid yet, skipping fulfilment', session?.id);
+    return Promise.resolve();
+  }
   const meta = session.metadata || {};
   if (meta.kind === 'tip') return recordTip(session);
   if (meta.kind === 'play_boost') return grantPlayBoost(session);
