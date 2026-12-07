@@ -3,6 +3,11 @@ import { useEffect, useState } from "react";
 import { readHostReferral, saveHostReferral } from "@/lib/host-referral";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import avatarArtist from "@/assets/signup-avatar-artist.gif.asset.json";
+import avatarDj from "@/assets/signup-avatar-dj.gif.asset.json";
+import avatarHost from "@/assets/signup-avatar-host.gif.asset.json";
+import avatarLabel from "@/assets/signup-avatar-label.gif.asset.json";
+import avatarListener from "@/assets/signup-avatar-listener.gif.asset.json";
 import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
 import { accountErrorMessage } from "@/lib/account-access";
 import { useAuth } from "@/lib/auth-context";
@@ -13,6 +18,15 @@ import { lovable } from "@/integrations/lovable/index";
 import { finishAccountOAuth } from "@/lib/account-social";
 import { requireSafetyAgreement } from "@/lib/content-safety";
 import { Checkbox } from "@/components/ui/checkbox";
+
+type SignupPersona = "artist" | "dj" | "host" | "label" | "listener";
+const SIGNUP_PERSONAS: { key: SignupPersona; role: "artist" | "listener" | "host"; title: string; tagline: string; src: string }[] = [
+  { key: "artist", role: "artist", title: "Music Artist", tagline: "Create, release and perform", src: avatarArtist.url },
+  { key: "dj", role: "artist", title: "DJ", tagline: "Mix, spin and go live", src: avatarDj.url },
+  { key: "host", role: "host", title: "Live Host", tagline: "Host rooms and battles, and earn", src: avatarHost.url },
+  { key: "label", role: "artist", title: "Record Label", tagline: "Grow and manage your roster", src: avatarLabel.url },
+  { key: "listener", role: "listener", title: "Listener", tagline: "Watch, listen and engage", src: avatarListener.url },
+];
 
 export const Route = createFileRoute("/signup")({
   head: () => ({ meta: [
@@ -31,6 +45,7 @@ function SignupPage() {
   const nav = useNavigate();
   const [step, setStep] = useState<"role" | "details">("role");
   const [role, setRole] = useState<"artist" | "listener" | "host" | null>(null);
+  const [persona, setPersona] = useState<SignupPersona | null>(null);
   const [artistEntry, setArtistEntry] = useState(false);
   useEffect(() => {
     const qs = new URLSearchParams(window.location.search);
@@ -39,6 +54,7 @@ function SignupPage() {
     const as = qs.get("as");
     if (as === "artist" || as === "listener" || as === "host") {
       setRole(as);
+      setPersona(as);
       if (as === "artist") setArtistEntry(true);
     }
   }, []);
@@ -194,31 +210,26 @@ function SignupPage() {
         {!confirmationPending && step === "role" && (
           <>
             <p className="font-cond tracking-[0.3em] text-[10px] uppercase text-blood font-bold mb-3">I'm joining as a…</p>
-            <div className="grid grid-cols-1 gap-3 mb-5">
-              <button
-                type="button"
-                onClick={() => setRole("artist")}
-                className={`text-left rounded-xl border p-4 transition-colors ${role === "artist" ? "border-blood bg-blood/10" : "border-white/10 bg-black/40 hover:border-blood/40"}`}
-              >
-                <div className="font-display text-lg uppercase text-bone">🎤 Artist</div>
-                <div className="text-xs text-bone/60 mt-1">I create content, music, or perform</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole("listener")}
-                className={`text-left rounded-xl border p-4 transition-colors ${role === "listener" ? "border-blood bg-blood/10" : "border-white/10 bg-black/40 hover:border-blood/40"}`}
-              >
-                <div className="font-display text-lg uppercase text-bone">🎧 Listener</div>
-                <div className="text-xs text-bone/60 mt-1">I watch, listen, and engage</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole("host")}
-                className={`text-left rounded-xl border p-4 transition-colors ${role === "host" ? "border-blood bg-blood/10" : "border-white/10 bg-black/40 hover:border-blood/40"}`}
-              >
-                <div className="font-display text-lg uppercase text-bone">🎙️ Host</div>
-                <div className="text-xs text-bone/60 mt-1">I host live rooms and battles, and earn from it</div>
-              </button>
+            <div className="-mx-6 mb-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-2" role="radiogroup" aria-label="Account type">
+              {SIGNUP_PERSONAS.map((p) => {
+                const active = persona === p.key;
+                return (
+                  <button
+                    key={p.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => { setPersona(p.key); setRole(p.role); }}
+                    className={`relative w-[62%] max-w-[220px] shrink-0 snap-center overflow-hidden rounded-2xl border text-left transition-all duration-300 ${active ? "scale-[1.04] border-primary shadow-[0_0_24px_var(--brand-blue)]" : "border-white/10 opacity-80"}`}
+                  >
+                    <img src={p.src} alt={`${p.title} avatar`} loading="lazy" className="aspect-[3/4] w-full object-cover" />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent p-3">
+                      <div className="font-display text-lg uppercase text-bone">{p.title}</div>
+                      <div className="text-[11px] text-bone/70">{p.tagline}</div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
             <button
               type="button"
