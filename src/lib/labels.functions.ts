@@ -29,7 +29,7 @@ export function labelCan(role: LabelRole | null | undefined, action: keyof typeo
 
 const uuid = z.object({ id: z.string().uuid() });
 
-async function roleFor(context: any, labelId: string): Promise<LabelRole | null> {
+export async function roleFor(context: any, labelId: string): Promise<LabelRole | null> {
   const { data, error } = await context.supabase
     .from("label_members")
     .select("role")
@@ -46,7 +46,7 @@ async function requireRole(context: any, labelId: string, action: keyof typeof L
   return role as LabelRole;
 }
 
-async function profileMap(context: any, ids: string[]) {
+export async function profileMap(context: any, ids: string[]): Promise<Map<string, { id: string; display_name: string | null; avatar_url: string | null }>> {
   const unique = Array.from(new Set(ids.filter(Boolean)));
   if (!unique.length) return new Map<string, { id: string; display_name: string | null; avatar_url: string | null }>();
   const { data } = await context.supabase

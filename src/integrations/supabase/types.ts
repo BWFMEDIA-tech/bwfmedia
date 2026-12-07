@@ -3129,6 +3129,78 @@ export type Database = {
           },
         ]
       }
+      label_contracts: {
+        Row: {
+          artist_id: string | null
+          artist_signed_at: string | null
+          created_at: string
+          created_by: string
+          effective_date: string | null
+          expiry_date: string | null
+          file_name: string | null
+          file_path: string | null
+          file_size: number | null
+          id: string
+          kind: string
+          label_id: string
+          label_signed_at: string | null
+          notes: string | null
+          renewal_date: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          artist_id?: string | null
+          artist_signed_at?: string | null
+          created_at?: string
+          created_by: string
+          effective_date?: string | null
+          expiry_date?: string | null
+          file_name?: string | null
+          file_path?: string | null
+          file_size?: number | null
+          id?: string
+          kind?: string
+          label_id: string
+          label_signed_at?: string | null
+          notes?: string | null
+          renewal_date?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          artist_id?: string | null
+          artist_signed_at?: string | null
+          created_at?: string
+          created_by?: string
+          effective_date?: string | null
+          expiry_date?: string | null
+          file_name?: string | null
+          file_path?: string | null
+          file_size?: number | null
+          id?: string
+          kind?: string
+          label_id?: string
+          label_signed_at?: string | null
+          notes?: string | null
+          renewal_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "label_contracts_label_id_fkey"
+            columns: ["label_id"]
+            isOneToOne: false
+            referencedRelation: "labels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       label_invites: {
         Row: {
           accepted_by: string | null
@@ -8030,6 +8102,31 @@ export type Database = {
           total_streams: number
         }[]
       }
+      get_label_royalty_by_artist: {
+        Args: { _label_id: string }
+        Returns: {
+          artist_id: string
+          months: number
+          paid_cents: number
+          pending_cents: number
+          total_cents: number
+          total_streams: number
+        }[]
+      }
+      get_label_royalty_history: {
+        Args: { _label_id: string }
+        Returns: {
+          month: string
+          paid_cents: number
+          pending_cents: number
+          streams: number
+          total_cents: number
+        }[]
+      }
+      get_label_stream_stats: {
+        Args: { _days?: number; _label_id: string }
+        Returns: Json
+      }
       get_my_artist_dashboard: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -8175,6 +8272,7 @@ export type Database = {
         Returns: boolean
       }
       is_valid_battle_genre: { Args: { _g: string }; Returns: boolean }
+      label_contract_folder_owner: { Args: { _path: string }; Returns: string }
       label_manages_artist: {
         Args: { _artist_id: string; _roles: string[]; _user_id: string }
         Returns: boolean

@@ -778,6 +778,27 @@
       "when": 1796681366433,
       "tag": "0110_account_applications",
       "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1796683890062,
+      "tag": "0111_label_command_center",
+      "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1796683931884,
+      "tag": "0112_label_stream_stats_release_totals",
+      "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1796683952070,
+      "tag": "0113_label_royalty_by_artist",
+      "breakpoints": true
     }
   ]
 }
