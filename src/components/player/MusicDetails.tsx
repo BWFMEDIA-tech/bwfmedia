@@ -70,7 +70,7 @@ export function MusicDetails({ nowPlaying, onClose }: { nowPlaying: boolean; onC
             <ContentSafetyMenu target={{ targetType: 'track', targetId: track.id }} label={track.title} extraItems={<><DropdownMenuItem onSelect={() => void shareMusic(track)}><Share2 /> Share music</DropdownMenuItem><DropdownMenuItem onSelect={() => setCredits(true)}><Info /> Credits</DropdownMenuItem></>} />
           </header>
           <div className="music-detail-art mx-auto aspect-square overflow-hidden rounded-lg bg-secondary">
-            {track.coverUrl && failedCover !== track.coverUrl ? <SignedImg displayWidth={640} loading="eager" src={track.coverUrl} alt={`${track.title} artwork`} onError={() => setFailedCover(track.coverUrl ?? null)} className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center"><Mic2 className="h-16 w-16 text-muted-foreground" /></div>}
+            {track.coverUrl && failedCover !== track.coverUrl ? <SignedImg displayWidth={640} loading="eager" src={track.coverUrl} alt={`${track.title} artwork`} onError={() => setFailedCover(track.coverUrl ?? null)} data-crop="cover" className="tv-square-artwork h-full w-full object-cover object-center" /> : <div className="grid h-full place-items-center"><Mic2 className="h-16 w-16 text-muted-foreground" /></div>}
           </div>
           <div className={nowPlaying ? "mt-4 flex items-center justify-between gap-3 sm:mt-10" : "mt-7 text-center"}>
             <div className="min-w-0">
