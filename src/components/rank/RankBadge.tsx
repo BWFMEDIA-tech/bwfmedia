@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
-import { getRankFromXp, RANKS, type RankDef } from "@/lib/ranks";
+import { getRankFromXp, getRankProgress, RANKS, type RankDef } from "@/lib/ranks";
+import type { CSSProperties } from "react";
 
 const SIZE_MAP = {
   xs: 14,
@@ -69,6 +70,7 @@ export function RankBadgeCollection({ userId }: { userId: string }) {
     },
   });
   const current = xp == null || isError ? null : getRankFromXp(xp);
+  const progress = current && xp != null ? getRankProgress(xp) : null;
 
   return (
     <section aria-label="Artist badges" className="border-y border-border py-5">
@@ -81,11 +83,23 @@ export function RankBadgeCollection({ userId }: { userId: string }) {
       <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 xl:grid-cols-7">
         {RANKS.map((rank) => {
           const active = rank.key === current?.key;
+          const upcoming = rank.key === progress?.next?.key;
           return (
             <li key={rank.key} aria-current={active ? "true" : undefined} className="flex min-w-0 flex-col items-center text-center">
-              <img src={rank.image} alt={rank.name} width={88} height={88} loading="lazy" draggable={false} className={cn("h-[88px] w-[88px] object-contain", active ? "profile-badge-current" : "grayscale opacity-30")} />
+              <div className="relative h-[88px] w-[88px]">
+                <img src={rank.image} alt={rank.name} width={88} height={88} loading="lazy" draggable={false} className={cn("h-[88px] w-[88px] object-contain", active ? "profile-badge-current" : "grayscale opacity-30")} />
+                {upcoming && progress && <img src={rank.image} alt="" aria-hidden="true" width={88} height={88} loading="lazy" draggable={false} className="profile-badge-progress absolute inset-0 h-[88px] w-[88px] object-contain" style={{ "--badge-progress": `${progress.percent}%` } as CSSProperties} />}
+              </div>
               <span className={cn("mt-3 min-h-8 text-xs font-medium leading-4", active ? "text-foreground" : "text-muted-foreground")}>{rank.name}</span>
-              <span className={cn("mt-1 min-h-4 text-[10px] font-semibold uppercase", active ? "text-brand-cyan" : "invisible")}>Current</span>
+              <span className={cn("mt-1 min-h-4 text-[10px] font-semibold uppercase", active ? "text-brand-cyan" : upcoming ? "text-muted-foreground" : "invisible")}>{upcoming ? "Next" : "Current"}</span>
+              {upcoming && progress && (
+                <div className="mt-2 w-[88px]">
+                  <div role="progressbar" aria-label={`Progress toward ${rank.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress.percent)} className="profile-badge-progress-track h-1 overflow-hidden rounded-full">
+                    <div className="profile-badge-progress-fill h-full" style={{ width: `${progress.percent}%` }} />
+                  </div>
+                  <span className="mt-1 block text-[10px] tabular-nums text-muted-foreground">{Math.round(progress.percent)}%</span>
+                </div>
+              )}
             </li>
           );
         })}

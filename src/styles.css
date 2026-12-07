@@ -1893,6 +1893,22 @@ img.object-cover.rounded-full {
   filter: var(--profile-badge-glow);
 }
 
+.profile-badge-progress {
+  clip-path: inset(0 calc(100% - var(--badge-progress)) 0 0);
+  opacity: .6;
+  transition: clip-path .6s ease;
+}
+.profile-badge-progress-track {
+  background: color-mix(in srgb, var(--brand-silver) 18%, transparent);
+}
+.profile-badge-progress-fill {
+  background: linear-gradient(90deg, var(--brand-blue), var(--brand-cyan));
+  transition: width .6s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-badge-progress, .profile-badge-progress-fill { transition: none; }
+}
+
 /* Travelling neon light around the selected sign-up persona card. */
 @property --signup-ring-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .signup-persona-card { isolation: isolate; }

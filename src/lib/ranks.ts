@@ -36,3 +36,12 @@ export function getRankFromXp(xp: number | null | undefined): RankDef {
   }
   return current;
 }
+
+export function getRankProgress(xp: number) {
+  const current = getRankFromXp(xp);
+  const next = RANKS.find((rank) => rank.floor > current.floor) ?? null;
+  const percent = next
+    ? Math.min(100, Math.max(0, ((xp - current.floor) / (next.floor - current.floor)) * 100))
+    : 100;
+  return { next, percent };
+}
