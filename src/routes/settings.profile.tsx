@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Loader2, MapPin, Upload, X, Image as ImageIcon, Music, Video as VideoIcon, CheckCircle2, Sparkles, BookText, Share2, Music2, Calendar, Plus, Pencil, Trash2, ShoppingBag } from "lucide-react";
+import { Camera, Loader2, MapPin, X, Image as ImageIcon, Music, Video as VideoIcon, CheckCircle2, Sparkles, BookText, Share2, Music2, Calendar, Plus, Pencil, Trash2, ShoppingBag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
@@ -288,7 +288,6 @@ function ProfileSettingsPage() {
               {(bannerPreview || bannerUrl) ? <img src={bannerPreview || bannerUrl} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full w-full place-items-center text-foreground/30"><ImageIcon className="h-6 w-6" /></div>}
               <button onClick={() => bannerInput.current?.click()} className="absolute top-3 right-3 grid h-8 w-8 place-items-center rounded-md bg-black/60 text-foreground hover:bg-black/80"><Camera className="h-4 w-4" /></button>
             </div>
-            <button onClick={() => bannerInput.current?.click()} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm hover:bg-white/10"><Upload className="h-4 w-4" /> Upload New Banner</button>
             <span className="ml-3 text-xs text-foreground/40">Recommended 2400×600px. Max 5MB.</span>
             <input ref={bannerInput} type="file" accept="image/*" className="hidden" onChange={(e) => handleFile(e, "banner")} />
           </Field>
