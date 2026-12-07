@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Copy, Download, Mail, MessageCircle, Radio, Share2, Users, Music2, Loader2 } from "lucide-react";
+import { Copy, Download, Mail, MessageCircle, Radio, Share2, Users, Music2, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
-import logo from "@/assets/tunevio-logo.png.asset.json";
+import template from "@/assets/tunevio-live-card-reference.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { SignedImg } from "@/components/ui/signed-img";
@@ -21,6 +21,8 @@ type Props = {
 
 export function LiveShareCard({ open, onOpenChange, artistId, name, photo, title, handle, genre, viewers }: Props) {
   const card = useRef<HTMLDivElement>(null);
+  const preview = useRef<HTMLDivElement>(null);
+  const [previewScale, setPreviewScale] = useState(1);
   const [busy, setBusy] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
   const [preparedFile, setPreparedFile] = useState<File | null>(null);
@@ -35,11 +37,23 @@ export function LiveShareCard({ open, onOpenChange, artistId, name, photo, title
       if (!image.naturalWidth) throw new Error("Photo not ready");
     }));
     const { toBlob } = await import("html-to-image");
-    const blob = await toBlob(node, { pixelRatio: 3, cacheBust: false });
+    const blob = await toBlob(node, { pixelRatio: 1, cacheBust: false, width: 1144, height: 568, style: { transform: "none" } });
     if (!blob) throw new Error("Image unavailable");
     return new File([blob], "tunevio-live.png", { type: "image/png" });
   };
   useEffect(() => { setPhotoFailed(false); }, [photo]);
+  useEffect(() => {
+    if (!open) return;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) setPreviewScale(entry.contentRect.width / 1144);
+    });
+    const timer = setTimeout(() => {
+      const node = preview.current;
+      if (node) { setPreviewScale(node.clientWidth / 1144); observer.observe(node); }
+    }, 0);
+    return () => { clearTimeout(timer); observer.disconnect(); };
+  }, [open]);
   useEffect(() => {
     setPreparedFile(null);
     if (!open) return;
@@ -83,30 +97,34 @@ export function LiveShareCard({ open, onOpenChange, artistId, name, photo, title
   };
 
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="live-share-dialog max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-3xl overflow-y-auto rounded-lg p-4 sm:p-6">
+    <DialogContent className="live-share-dialog max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-6xl overflow-y-auto rounded-lg p-4 sm:p-6">
       <DialogTitle>Share Broadcast</DialogTitle>
       <DialogDescription className="sr-only">{name} — {title}</DialogDescription>
-      <div ref={card} className="live-share-card" aria-label="Live profile sharing card">
+      <div ref={preview} className="live-share-preview">
+      <div ref={card} className="live-share-card" style={{ transform: `scale(${previewScale})` }} aria-label="Live profile sharing card">
+        <img className="live-share-template" src={template.url} alt="" />
         <div className="live-share-identity">
           <div className="live-share-avatar">
             {photo && !photoFailed ? <SignedImg key={photo} src={photo} alt={name} loading="eager" displayWidth={360} onError={() => setPhotoFailed(true)} /> : <Radio className="h-14 w-14 text-primary" />}
           </div>
-          <p className="live-share-name">{name}</p>
-          {handle && <p className="text-xs text-brand-silver break-all">{handle}</p>}
+          <p className="live-share-name">{handle || name}</p>
         </div>
         <div className="live-share-session">
-          <span className="live-share-badge"><Radio className="h-4 w-4" /> LIVE NOW</span>
-          <h2>{title}</h2>
-          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-brand-silver">
-            {genre && <span className="inline-flex items-center gap-1"><Music2 className="h-4 w-4 text-primary" />{genre}</span>}
-            <span className="inline-flex items-center gap-1"><Users className="h-4 w-4 text-primary" />{viewers.toLocaleString()} watching</span>
+          <span className="live-share-badge"><span /> LIVE NOW</span>
+          <h2 className={title.length > 24 ? "live-share-long-title" : undefined}>{title} <Music2 className="live-share-title-icon" /></h2>
+          <p className="live-share-invitation">Pull up and vibe with me.<br />New music. Real conversations.</p>
+          <div className="live-share-meta">
+            {genre && <span><Music2 /><span>{genre}<small>Genre</small></span></span>}
+            <span><Radio /><span>Live<small>Session</small></span></span>
+            <span><Users /><span>{viewers.toLocaleString()}<small>Watching</small></span></span>
           </div>
         </div>
-        <img className="live-share-logo" src={logo.url} alt="TUNEVIO" />
         <div className="live-share-footer">
-          <div className="min-w-0"><p className="text-sm font-semibold text-primary">Watch, Connect & Grow on Tunevio</p><p className="mt-1 break-all text-xs text-brand-silver">{details.url.replace("https://", "")}</p></div>
-          <span className="live-share-join"><Radio className="h-5 w-5" /> JOIN LIVE</span>
+          <p>Watch, Connect & Grow on Tunevio</p>
+          <p className="live-share-address"><Lock />{details.url.replace("https://", "")}</p>
         </div>
+        <span className="sr-only">TUNEVIO — LIVE. CONNECT. GROW. — JOIN LIVE</span>
+      </div>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Button asChild variant="outline"><a href={details.sms}><MessageCircle />Text</a></Button>

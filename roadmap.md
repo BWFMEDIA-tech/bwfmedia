@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Live profile sharing card
+- [x] Reuse the supplied image’s exact metallic frame, Tunevio emblem and luminous Join Live artwork in a landscape card with real artist information; phone/desktop previews and full-size 1144×568 PNG export verified during a temporary broadcast, with text/email/copy controls preserved and three invitation tests passing.
 - [x] Add one branded live card to Go Live and artist live rooms using real public profile information and the existing artist link.
 - [x] Add text/email invitations, copy link, native sharing and downloadable image without changing live access or storing recipients.
 - [x] Three invitation tests pass; a real temporary signed-in broadcast verified the copied production link, text/email destinations and saved PNG on phone/desktop; broadcast ended afterward. Existing profile metadata is retained, not replaced by a generated social image.
