@@ -1,9 +1,15 @@
 # Roadmap
 
+## Global premium music player
+- [x] Replace the separate song-detail and Now Playing layouts with one shared full-screen player for every existing entry point.
+- [x] Derive a readable dynamic background from each track's real artwork, with cached palettes and a branded fallback; preserve original media.
+- [x] Keep playback, seeking, queue, repeat, shuffle, likes, sharing, credits and navigation on the existing player system.
+- [x] Five palette tests pass; 20 public catalog plays across 12 artists loaded 20 covers and 20 sampled palettes without adding signed-in play counts or browser errors. Both player entry points match, queues open, and controls fit 375×667, 430×786 and 1280×900 with no overflow; preview build OK.
+
 ## Original covers kept and square artwork centered
 - [x] Restore Restyl504's "Psyched up" and Gwalla's "100" to their original cover photos; the generated covers are no longer referenced and both original files remain in storage.
 - [x] Center music artwork inside its square frame on artist profile track rows, charts, rights, music settings, audience player, PWYW store/library/sales and the immersive player.
-- [x] Confirm the player detail view centers the restored cover: "Psyched up" original portrait fills the 440px square with no black bars. Phone-sized screens not yet checked.
+- [x] Confirm restored covers center in the shared square player: "Psyched up" and the other catalog covers fill the phone-sized square with no black bars; compact and desktop layouts also pass.
 
 ## Square commercial music artwork
 - [x] Fill music-card and quick-access artwork edge to edge on a square canvas without changing full-image viewers or avatar focus.
