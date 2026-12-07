@@ -278,7 +278,6 @@ function ProfileSettingsPage() {
                 </div>
                 <button type="button" aria-label="Change profile photo" onClick={() => avatarInput.current?.click()} className="absolute -top-1 -right-1 grid h-7 w-7 place-items-center rounded-full border border-background bg-accent text-foreground shadow-blood"><Camera className="h-3.5 w-3.5" /></button>
               </div>
-              <button onClick={() => avatarInput.current?.click()} className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm hover:bg-white/10"><Upload className="h-4 w-4" /> Upload New Photo</button>
               <div className="text-xs text-foreground/40">JPG, PNG or WEBP. Max 5MB.</div>
               <input ref={avatarInput} type="file" accept="image/*" className="hidden" onChange={(e) => handleFile(e, "avatar")} />
             </div>
