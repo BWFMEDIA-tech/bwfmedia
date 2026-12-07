@@ -10,6 +10,8 @@ import { SignedImg } from "@/components/ui/signed-img";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MusicOptionsSheet } from "@/components/player/MusicOptionsSheet";
+import playIconAsset from "@/assets/tunevio-neon-play.png.asset.json";
 import { ContentSafetyMenu } from "@/components/safety/ContentSafetyMenu";
 
 export function formatPlayerTime(seconds: number) {
@@ -36,6 +38,7 @@ export function MusicDetails({ nowPlaying, onClose }: { nowPlaying: boolean; onC
   const [credits, setCredits] = useState(false);
   const [showQueue, setShowQueue] = useState(!nowPlaying);
   const [saving, setSaving] = useState(false);
+  const [options, setOptions] = useState(false);
   const [failedCover, setFailedCover] = useState<string | null>(null);
   const ids = queue.map((t) => t.id);
   const likes = useQuery({ queryKey: ["my-track-likes", ids], queryFn: () => getMyTrackLikes({ data: { trackIds: ids } }), enabled: !!auth.user && ids.length > 0 });
@@ -93,10 +96,20 @@ export function MusicDetails({ nowPlaying, onClose }: { nowPlaying: boolean; onC
               <Button variant="ghost" size="icon" aria-label="Track credits" onClick={() => setCredits((v) => !v)} className="h-11 w-11 [&_svg]:size-6"><Info /></Button>
               <div className="flex items-center gap-4">
                 <Button variant="ghost" size="icon" aria-label="Share music" onClick={() => void shareMusic(track)} className="h-11 w-11 [&_svg]:size-6"><Share /></Button>
+                <Button variant="ghost" size="icon" aria-label="More options" onClick={() => setOptions(true)} className="h-11 w-11 [&_svg]:size-6"><MoreHorizontal /></Button>
                 <Button variant="ghost" size="icon" aria-label="Up next" aria-expanded={showQueue} onClick={() => setShowQueue((v) => !v)} className={`h-11 w-11 [&_svg]:size-6 ${showQueue ? "text-primary" : ""}`}><ListMusic /></Button>
               </div>
             </div>
-          </> : <div className="mt-7 grid grid-cols-2 gap-3"><Button className="h-14 rounded-lg text-lg" disabled={!track.audioUrl} onClick={() => start(track)}>{current && p.isPlaying ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}{current && p.isPlaying ? "Pause" : "Play"}</Button><Button variant="secondary" className="h-14 rounded-lg text-lg" disabled={!queue.some((t) => t.audioUrl)} aria-pressed={p.shuffle} onClick={() => { if (!p.shuffle) p.toggleShuffle(); const playable = queue.filter((t) => !!t.audioUrl); const t = playable[Math.floor(Math.random() * playable.length)]; if (t) p.play(t, playable); }}><Shuffle /> Shuffle</Button></div>}
+          </> : <div className="mt-6 flex items-center gap-2">
+            <Button variant="ghost" size="icon" aria-label={liked ? "Remove from library" : "Add to library"} aria-pressed={liked} disabled={saving} onClick={() => void like(track)} className={`h-11 w-11 rounded-full [&_svg]:size-7 ${liked ? "text-primary" : "text-brand-silver"}`}>{liked ? <CheckCircle2 /> : <PlusCircle />}</Button>
+            <Button variant="ghost" size="icon" aria-label="More options" onClick={() => setOptions(true)} className="h-11 w-11 rounded-full text-brand-silver [&_svg]:size-7"><MoreHorizontal /></Button>
+            <div className="ml-auto flex items-center gap-3">
+              <Button variant="ghost" size="icon" aria-label="Shuffle play" aria-pressed={p.shuffle} disabled={!queue.some((t) => t.audioUrl)} onClick={() => { if (!p.shuffle) p.toggleShuffle(); const playable = queue.filter((t) => !!t.audioUrl); const t = playable[Math.floor(Math.random() * playable.length)]; if (t) p.play(t, playable); }} className={`h-12 w-12 rounded-full [&_svg]:size-7 ${p.shuffle ? "text-primary" : "text-brand-silver"}`}><Shuffle /></Button>
+              <button type="button" aria-label={current && p.isPlaying ? "Pause music" : "Play music"} disabled={!track.audioUrl} onClick={() => start(track)} className="grid h-16 w-16 place-items-center rounded-full bg-background/70 shadow-lg shadow-primary/30 transition-transform active:scale-95 disabled:opacity-50">
+                {current && p.isPlaying ? <Pause fill="currentColor" className="h-8 w-8 text-primary" /> : <img src={playIconAsset.url} alt="" aria-hidden draggable={false} className="h-full w-full object-contain" />}
+              </button>
+            </div>
+          </div>}
           {!nowPlaying && <div className="my-6 grid grid-cols-4 gap-1">
             <Button variant="ghost" className={`h-auto flex-col gap-2 px-1 py-3 text-xs ${liked ? "text-primary" : "text-brand-silver"}`} aria-pressed={liked} disabled={saving} onClick={() => void like(track)}><Heart fill={liked ? "currentColor" : "none"} className="!size-6" />{liked ? "Saved" : "Save"}</Button>
             <Button variant="ghost" className="h-auto flex-col gap-2 px-1 py-3 text-xs text-brand-silver" onClick={() => setCredits((v) => !v)}><Info className="!size-6" />Credits</Button>
@@ -107,6 +120,7 @@ export function MusicDetails({ nowPlaying, onClose }: { nowPlaying: boolean; onC
           {nowPlaying && showQueue && <Button variant="ghost" className="mb-2 w-full justify-start" onClick={() => setShowQueue((v) => !v)} aria-expanded={showQueue}><ListMusic /> Up next · {visibleQueue.length}</Button>}
           {showQueue && <ol className="divide-y divide-border/50">{visibleQueue.map((t, i) => <li key={`${t.id}:${i}`} className="grid grid-cols-[24px_minmax(0,1fr)_40px] items-center gap-3 py-3"><span className="text-sm tabular-nums text-muted-foreground">{p.track?.id === t.id && p.isPlaying ? <span className="text-primary">♫</span> : i + 1}</span><Button variant="ghost" className="h-auto min-w-0 justify-start whitespace-normal px-0 py-2 text-left hover:bg-transparent hover:text-primary" disabled={!t.audioUrl} onClick={() => start(t)}><span className="min-w-0"><span className={`block break-words text-base font-semibold ${p.track?.id === t.id ? "text-primary" : "text-foreground"}`}>{t.title}</span><span className="mt-1 block text-sm font-normal text-muted-foreground">{t.artist}</span></span></Button><DropdownMenu><DropdownMenuTrigger asChild><Button size="icon" variant="ghost" aria-label={`Options for ${t.title}`}><MoreHorizontal /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem disabled={!t.audioUrl} onSelect={() => start(t)}><Play /> Play / pause</DropdownMenuItem><DropdownMenuItem disabled={saving} onSelect={() => void like(t)}><Heart />{likes.data?.liked.includes(t.id) ? "Remove from saved" : "Save track"}</DropdownMenuItem><DropdownMenuItem onSelect={() => void shareMusic(t)}><Share2 /> Share</DropdownMenuItem></DropdownMenuContent></DropdownMenu></li>)}</ol>}
         </div>
+        <MusicOptionsSheet track={track} open={options} onOpenChange={setOptions} liked={liked} saving={saving} onLike={() => void like(track)} onShare={() => void shareMusic(track)} onCredits={() => setCredits(true)} onNavigate={onClose} />
       </DialogContent>
     </Dialog>
   );
