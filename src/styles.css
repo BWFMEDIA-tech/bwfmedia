@@ -1892,3 +1892,40 @@ img.object-cover.rounded-full {
 .profile-badge-current {
   filter: var(--profile-badge-glow);
 }
+
+/* Travelling neon light around the selected sign-up persona card. */
+@property --signup-ring-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.signup-persona-card { isolation: isolate; }
+.signup-persona-card[data-active="true"] { animation: signup-persona-glow 3.2s ease-in-out infinite; }
+.signup-persona-card[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 2.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--signup-ring-angle),
+    transparent 0deg,
+    color-mix(in srgb, var(--brand-blue) 65%, transparent) 42deg,
+    var(--brand-blue) 74deg,
+    color-mix(in srgb, var(--brand-cyan) 80%, #ffffff) 100deg,
+    var(--brand-cyan) 126deg,
+    transparent 196deg,
+    transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--brand-blue) 70%, transparent));
+  animation: signup-ring-travel 3.2s linear infinite;
+  pointer-events: none;
+}
+@keyframes signup-ring-travel { to { --signup-ring-angle: 360deg; } }
+@keyframes signup-persona-glow {
+  0%, 100% { box-shadow: 0 0 22px -6px color-mix(in srgb, var(--brand-blue) 70%, transparent); }
+  50% { box-shadow: 0 0 34px 0px color-mix(in srgb, var(--brand-cyan) 45%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signup-persona-card[data-active="true"],
+  .signup-persona-card[data-active="true"]::after { animation: none; }
+}

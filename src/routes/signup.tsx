@@ -220,7 +220,8 @@ function SignupPage() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => { setPersona(p.key); setRole(p.role); }}
-                    className={`relative w-[62%] max-w-[220px] shrink-0 snap-center overflow-hidden rounded-2xl text-left transition-all duration-300 ${active ? "scale-[1.04] shadow-[0_0_24px_var(--brand-blue)]" : "opacity-80"}`}
+                    className={`signup-persona-card relative w-[62%] max-w-[220px] shrink-0 snap-center overflow-hidden rounded-2xl text-left transition-all duration-300 ${active ? "scale-[1.04]" : "opacity-80"}`}
+                    data-active={active}
                   >
                     <img src={p.src} alt={`${p.title} avatar`} loading="lazy" data-crop className="aspect-[3/4] w-full object-cover" />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent p-3">
