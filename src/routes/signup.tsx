@@ -161,20 +161,20 @@ function SignupPage() {
   return (
     <div className="relative min-h-screen bg-black text-bone flex items-center justify-center p-4 sm:p-6 overflow-x-hidden">
       <video
-        className="absolute inset-0 w-full h-full object-cover opacity-40"
+        className="absolute inset-0 w-full h-full object-cover opacity-90 brightness-150 contrast-110 saturate-115"
         src={heroRapperVideo.url}
         autoPlay
         muted
         loop
         playsInline
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/80 to-black" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/10 to-black/35" />
       <div
-        className="absolute inset-0 opacity-40 pointer-events-none"
-        style={{ background: "radial-gradient(60% 50% at 50% 30%, rgba(225,29,42,0.35), transparent 70%)" }}
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: "radial-gradient(60% 50% at 50% 30%, rgba(0,230,255,0.14), transparent 70%)" }}
       />
 
-      <div className="relative z-10 w-full max-w-sm rounded-2xl bg-black/60 backdrop-blur-md p-4 sm:p-8">
+      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-white/10 bg-black/35 backdrop-blur-[3px] p-4 sm:p-8">
         <div className="inline-flex w-fit items-center gap-2 rounded-full bg-blood/90 px-3 py-1 mb-5">
           <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
           <span className="font-cond tracking-[0.3em] text-[10px] uppercase text-white font-bold">
@@ -191,11 +191,11 @@ function SignupPage() {
             {artistEntry ? "Sign Up." : "Stage."}
           </span>
         </h1>
-        <p className="mt-3 mb-6 text-sm text-bone/60">Your music. Your stage. Your audience.</p>
+        <p className="mt-3 mb-6 text-sm text-bone/85 [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">Your music. Your stage. Your audience.</p>
 
         {!confirmationPending && step === "role" && (
           <>
-            <p className="font-cond tracking-[0.3em] text-[10px] uppercase text-blood font-bold mb-3">I'm joining as a…</p>
+            <p className="font-cond tracking-[0.3em] text-[10px] uppercase text-blood font-bold mb-3 [text-shadow:0_1px_10px_rgba(0,0,0,0.9)]">I'm joining as a…</p>
             <div className="-mx-6 mt-1 mb-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 py-5" role="radiogroup" aria-label="Account type">
               {SIGNUP_PERSONAS.map((p) => {
                 const active = persona === p.key;
