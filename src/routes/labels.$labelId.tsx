@@ -444,7 +444,7 @@ function ReleasesTab({ releases, myRole }: any) {
         {releases.map((r: any) => (
           <div key={r.id} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/30 p-3">
             {r.artwork_url ? (
-              <img src={r.artwork_url} alt="" className="w-12 h-12 rounded-lg object-cover" />
+              <img src={r.artwork_url} alt="" data-crop="cover" className="tv-square-artwork w-12 h-12 rounded-lg object-cover" />
             ) : (
               <div className="w-12 h-12 rounded-lg bg-white/10" />
             )}

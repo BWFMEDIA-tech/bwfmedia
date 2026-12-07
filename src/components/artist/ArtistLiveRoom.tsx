@@ -178,7 +178,7 @@ export function ArtistLiveRoom({ stream, artist, followSlot, platformSlot, onEnd
         </div>
         {artist.featuredTrack && (
           <div className="flex min-w-0 max-w-full items-center gap-3 rounded-xl border border-border bg-background/40 p-2 pr-4">
-            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-md bg-card">{artist.featuredTrack.cover ? <SignedImg src={artist.featuredTrack.cover} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-primary"><Music2 className="h-4 w-4" /></div>}</div>
+            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-md bg-card">{artist.featuredTrack.cover ? <SignedImg src={artist.featuredTrack.cover} alt="" data-crop="cover" className="tv-square-artwork h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-primary"><Music2 className="h-4 w-4" /></div>}</div>
             <div className="min-w-0"><p className="text-[10px] uppercase tracking-wider text-primary">Top track</p><p className="truncate text-sm text-foreground">{artist.featuredTrack.title}</p></div>
           </div>
         )}

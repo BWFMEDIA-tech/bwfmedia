@@ -70,7 +70,7 @@ export function MicDropBookingStatus({ expanded = false }: { expanded?: boolean 
                       src={b.mic_drop_artwork}
                       alt={b.mic_drop_song_title ?? "Selected song"}
                       displayWidth={64}
-                      className="h-full w-full object-contain"
+                      data-crop="cover" className="tv-square-artwork h-full w-full object-cover"
                     />
                   ) : (
                     <Music2 className="text-muted-foreground" />

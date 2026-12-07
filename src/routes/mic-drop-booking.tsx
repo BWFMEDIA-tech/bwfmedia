@@ -313,7 +313,7 @@ function BookingContent() {
                         src={t.cover_url}
                         alt=""
                         displayWidth={40}
-                        className="h-full w-full object-contain"
+                        data-crop="cover" className="tv-square-artwork h-full w-full object-cover"
                       />
                     ) : (
                       <Music2 className="h-4 w-4 text-muted-foreground" />

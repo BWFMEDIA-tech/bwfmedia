@@ -83,7 +83,7 @@ export function ArtworkUploader({
           aria-label="Upload cover artwork"
         >
           {shown ? (
-            <img src={shown} alt="Cover artwork preview" className="h-full w-full object-cover" />
+            <img src={shown} alt="Cover artwork preview" data-crop="cover" className="tv-square-artwork h-full w-full object-cover" />
           ) : (
             <ImagePlus className="h-6 w-6" />
           )}
@@ -206,5 +206,5 @@ export function AudioUploader({
 export function ArtworkThumb({ value, className }: { value: string | null | undefined; className?: string }) {
   const url = useDistributionAsset(value);
   if (!url) return null;
-  return <img src={url} alt="" className={className ?? "h-12 w-12 rounded-lg object-cover"} />;
+  return <img src={url} alt="" data-crop="cover" className={`tv-square-artwork ${className ?? "h-12 w-12 rounded-lg object-cover"}`} />;
 }
