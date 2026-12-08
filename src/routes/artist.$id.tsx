@@ -4,7 +4,10 @@ import { ArtistMerchSection } from "@/components/merch/ArtistMerchSection";
 import { ArtistStatusBeacon } from "@/components/artist/ArtistStatusBeacon";
 import { ArtistStoreSection } from "@/components/store/ArtistStoreSection";
 import { ArtistEventsSection } from "@/components/artist/ArtistEventsSection";
-import { PwywStorefront } from "@/components/pwyw/PwywStorefront";
+import { PwywStorefront, PwywPriceDialog } from "@/components/pwyw/PwywStorefront";
+import { ProfilePwywPicker } from "@/components/pwyw/ProfilePwywPicker";
+import { listPwywProducts } from "@/lib/pwyw.functions";
+import { pwywProductForTrack } from "@/lib/pwyw-profile";
 import { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import {
   BadgeCheck, MapPin, Music2, Play, Pause, Heart, Share2, MoreHorizontal,
@@ -244,7 +247,7 @@ function ArtistProfilePage() {
             <>
               <StatsRow stats={meta?.stats ?? { songs: 0, videos: 0, likes: 0, tipsCents: 0, battleWins: 0, currentStreak: 0, bestStreak: 0 }} title={meta?.title ?? null} />
               <ProfileBattleCard artistId={id} />
-              <PopularTracks tracks={meta?.tracks ?? []} isOwner={isOwner} artistName={artist.name} isAuthenticated={isAuthenticated} />
+              <PopularTracks artistId={id} tracks={meta?.tracks ?? []} isOwner={isOwner} artistName={artist.name} isAuthenticated={isAuthenticated} />
               <MusicVideos videos={meta?.videos ?? []} isOwner={isOwner} />
               <PwywStorefront artistId={id} />
               <ArtistMerchSection userId={id} />
@@ -653,7 +656,7 @@ function TrackRowImpl({
   const dur = durationSec && durationSec > 0 ? durationSec : detectedDur;
 
   return (
-    <li className="grid grid-cols-[20px_36px_minmax(0,1fr)_140px] sm:grid-cols-[20px_36px_minmax(0,1fr)_140px_140px] gap-3 items-center py-2 text-sm group">
+    <div role="listitem" className="grid grid-cols-[20px_36px_minmax(0,1fr)_140px] sm:grid-cols-[20px_36px_minmax(0,1fr)_140px_140px] gap-3 items-center py-2 text-sm group">
       <span className="text-white/40 text-xs">{index}</span>
       <button
         type="button"
@@ -714,13 +717,16 @@ function TrackRowImpl({
           <span className="block h-3 w-3 bg-current rounded-[2px]" />
         </button>
       </div>
-    </li>
+    </div>
   );
 }
 
-function PopularTracks({ tracks, isOwner, artistName, isAuthenticated }: { tracks: Array<{ id: string; title: string; cover_url: string | null; like_count: number; play_count: number; duration_seconds: number | null; audio_url: string | null }>; isOwner: boolean; artistName: string; isAuthenticated: boolean }) {
+function PopularTracks({ artistId, tracks, isOwner, artistName, isAuthenticated }: { artistId: string; tracks: Array<{ id: string; title: string; cover_url: string | null; like_count: number; play_count: number; duration_seconds: number | null; audio_url: string | null }>; isOwner: boolean; artistName: string; isAuthenticated: boolean }) {
   const player = usePlayer();
   const preview = !isAuthenticated;
+  const pwywQuery = useQuery({ queryKey: ["pwyw-products", artistId], queryFn: () => listPwywProducts({ data: { artistId } }) });
+  const pwywProducts = (pwywQuery.data?.products ?? []) as any[];
+  const [buying, setBuying] = useState<any | null>(null);
   const [showSignInModal, setShowSignInModal] = useState(false);
   const playable = tracks.filter((t) => !!t.audio_url).map((t) => ({
     id: t.id,
@@ -785,6 +791,7 @@ function PopularTracks({ tracks, isOwner, artistName, isAuthenticated }: { track
     <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-base font-semibold">Tracks</h2>
+        {isOwner && tracks.length > 0 && <ProfilePwywPicker tracks={tracks} />}
       </div>
       {tracks.length === 0 ? (
         <div className="py-8 text-center text-sm text-white/50">
@@ -801,16 +808,17 @@ function PopularTracks({ tracks, isOwner, artistName, isAuthenticated }: { track
           )}
         </div>
       ) : (
-        <ul className="divide-y divide-white/5">
+        <div role="list" className="divide-y divide-white/5">
           {tracks.map((t, i) => {
             const override = likeOverrides[t.id];
             const liked = override ? override.liked : likedSet.has(t.id);
             const likeCount = override ? override.count : t.like_count;
             const isCurrent = player.track?.id === t.id;
             const isThisPlaying = isCurrent && player.isPlaying;
+            const product = pwywProductForTrack(pwywProducts, t.id);
             return (
+              <div key={t.id}>
               <TrackRow
-                key={t.id}
                 id={t.id}
                 index={i + 1}
                 title={t.title}
@@ -837,10 +845,19 @@ function PopularTracks({ tracks, isOwner, artistName, isAuthenticated }: { track
                   likeMutation.mutate(t.id);
                 }}
               />
+              {product && (
+                <div className="flex justify-end pb-2">
+                  <button type="button" onClick={() => setBuying(product)} aria-label={`Pay what you want for ${product.title}`} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-brand-cyan/50 px-3 text-xs font-semibold text-brand-cyan hover:bg-brand-cyan/10">
+                    $ Pay What You Want{product.product_type !== "single" ? ` · ${product.product_type === "ep" ? "EP" : "Album"}: ${product.title}` : ""}
+                  </button>
+                </div>
+              )}
+              </div>
             );
           })}
-        </ul>
+        </div>
       )}
+      {buying && <PwywPriceDialog product={buying} open={!!buying} onOpenChange={(o) => { if (!o) setBuying(null); }} />}
       <Dialog open={showSignInModal} onOpenChange={setShowSignInModal}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
