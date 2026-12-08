@@ -321,3 +321,8 @@
 ## Private revenue breakdown clarification
 - [x] Restore artist and Tunevio shares only in the existing authenticated, seller-scoped dashboard; retain fan-only checkout.
 - [x] Verified signed-in private revenue cards and signed-out fan checkout on mobile; 31 payment tests passed.
+
+## Admin User Management deletion
+- [x] Add admin-only confirmed deletion using the existing billing, file cleanup and seven-year financial retention process; block self-deletion and record an audit entry.
+- [x] Fourteen deletion safeguards and 189 security tests pass; two disposable accounts deleted through the mobile admin UI, removed from the list and Auth/profile records, with completed seven-year receipts and audit entries; ordinary member denied and self-delete disabled. Temporary admin grant/photo removed; preview build OK.
+- Safety limit: existing cleanup does not yet retain newer digital music purchase/earnings rows or purge R2 media; accounts with those records are blocked before billing or content changes rather than losing records/files. Updating those cleanup paths is a separate retention/media change.

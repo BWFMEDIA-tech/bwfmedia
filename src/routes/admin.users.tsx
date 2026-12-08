@@ -6,11 +6,21 @@ import { listUsers, assignRole, removeRole } from "@/lib/admin-users.functions";
 import { toast } from "sonner";
 import { Users, ArrowLeft, Plus, X, Search } from "lucide-react";
 import { SignedImg } from "@/components/ui/signed-img";
+import { deleteUserAccount } from "@/lib/admin-account-deletion.functions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Trash2, Loader2 } from "lucide-react";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/admin/users")({
   head: () => ({
     meta: [
-      { title: "User Management — Control Center" },
+      { title: "User Management — Tunevio Control Center" },
+      { name: "description", content: "Manage Tunevio accounts, roles and protected account deletion." },
+      { property: "og:title", content: "User Management — Tunevio Control Center" },
+      { property: "og:description", content: "Private Tunevio account administration." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -35,11 +45,30 @@ function AdminUsersPage() {
   const list = useServerFn(listUsers);
   const assign = useServerFn(assignRole);
   const remove = useServerFn(removeRole);
+  const deleteAccount = useServerFn(deleteUserAccount);
   const isAdmin = auth.roles.includes("admin");
 
   const [rows, setRows] = useState<UserRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<UserRow | null>(null);
+  const [confirmation, setConfirmation] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  const onDelete = async () => {
+    if (!deleteTarget || confirmation !== "DELETE" || deleting) return;
+    setDeleting(true);
+    try {
+      const result = await deleteAccount({ data: { userId: deleteTarget.id, confirmation: "DELETE" } });
+      if ("error" in result) { toast.error(result.error); return; }
+      setRows((current) => current.filter((row) => row.id !== deleteTarget.id));
+      setDeleteTarget(null);
+      setConfirmation("");
+      toast.success("Account deleted. Required financial records are retained.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Account deletion could not finish safely.");
+    } finally { setDeleting(false); }
+  };
 
   useEffect(() => {
     if (!auth.loading && !auth.rolesLoading && !isAdmin) navigate({ to: "/access-denied" });
@@ -146,7 +175,7 @@ function AdminUsersPage() {
                 <th className="px-4 py-3">User</th>
                 <th className="px-4 py-3">Roles</th>
                 <th className="px-4 py-3">Last sign-in</th>
-                <th className="px-4 py-3 text-right">Assign</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -218,12 +247,37 @@ function AdminUsersPage() {
                         <option key={r} value={r}>{r}</option>
                       ))}
                     </select>
+                    <Button
+                      variant="ghost" size="icon" className="ml-2 text-muted-foreground hover:text-destructive"
+                      aria-label={`Delete account: ${u.email || u.display_name || u.id}`}
+                      title={u.id === auth.user?.id ? "Delete your own account in Account Settings" : "Delete account"}
+                      disabled={u.id === auth.user?.id || deleting}
+                      onClick={() => { setDeleteTarget(u); setConfirmation(""); }}
+                    ><Trash2 /></Button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => { if (!open && !deleting) setDeleteTarget(null); }}>
+          <AlertDialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this account permanently?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {deleteTarget?.display_name || "Account"} ({deleteTarget?.email || deleteTarget?.id}). This removes sign-in access and personal content and cancels active subscriptions. Payment and earnings records are retained for seven years. This cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <label htmlFor="delete-account-confirmation" className="text-sm">Type DELETE to confirm</label>
+            <Input id="delete-account-confirmation" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} disabled={deleting} autoComplete="off" />
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+              <Button variant="destructive" disabled={confirmation !== "DELETE" || deleting} onClick={onDelete}>
+                {deleting ? <Loader2 className="animate-spin" /> : <Trash2 />}{deleting ? "Deleting…" : "Delete account"}
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </main>
   );
