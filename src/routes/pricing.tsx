@@ -103,7 +103,7 @@ function PricingPage() {
             Premium streaming for fans. Pro tools for artists and labels. Cancel anytime.
           </p>
           <div className="mt-5 mx-auto max-w-xl">
-            <p className="text-sm text-muted-foreground">Every Tunevio plan bills from day one — no free trials. Artist membership is $9.99/month with your payment approval. Cancel anytime.</p>
+            <p className="text-sm text-muted-foreground">Card required to start. Artist Pro and Label plans include a 30-day free trial; listener plans include a 7-day free trial. Billing starts automatically when the trial ends. Cancel anytime.</p>
           </div>
         </div>
 
