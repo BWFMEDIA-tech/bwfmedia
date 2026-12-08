@@ -1,4 +1,3 @@
-import tunevioLogo from "@/assets/tunevio-header-logo.png.asset.json";
 import defaultAvatar from "@/assets/default-artist-avatar.png.asset.json";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { ArtistMerchSection } from "@/components/merch/ArtistMerchSection";
@@ -291,7 +290,6 @@ function HeroBanner({
         <SignedImg src={artist.banner || artist.photo || defaultAvatar.url} alt="" data-crop
           displayWidth={1200} loading="eager" className="h-full w-full object-cover" />
         <div className="artist-cinematic-shade" />
-        <img src={tunevioLogo.url} alt="TUNEVIO" className="artist-header-logo" />
         {isOwner && <Button asChild variant="outline" size="icon" className="artist-cover-edit rounded-full">
           <Link to="/settings/profile" aria-label="Edit cover image" title="Edit cover image"><Camera className="h-5 w-5" /></Link>
         </Button>}

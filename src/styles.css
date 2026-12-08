@@ -136,7 +136,6 @@
 .artist-cinematic-cover { position: relative; height: 320px; background: var(--card); }
 .artist-cinematic-cover > img:first-child { object-position: center 35%; }
 .artist-cinematic-shade { position: absolute; inset: 0; background: var(--artist-cover-shade); }
-.artist-header-logo { position: absolute; top: 22px; left: 24px; height: 42px; width: 120px; object-fit: contain; }
 .artist-cover-edit { position: absolute; top: 22px; right: 24px; background: var(--card); }
 .artist-cinematic-identity { position: relative; display: flex; gap: 20px; align-items: flex-end; margin-top: -82px; padding: 0 24px; }
 .artist-header-portrait { width: 144px; height: 144px; }
