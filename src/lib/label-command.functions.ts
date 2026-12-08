@@ -162,6 +162,9 @@ export const getLabelContext = createServerFn({ method: "GET" })
     );
     const { data: ownerEntitled } = await (context.supabase as any)
       .rpc("has_entitlement", { _user_id: label.owner_id, _perk: "label_panel" });
+    // Platform admins get the label side free; plan checks already pass for them.
+    const { data: isAdmin } = await (context.supabase as any)
+      .rpc("has_role", { _user_id: context.userId, _role: "admin" });
 
     return {
       role,
@@ -170,7 +173,9 @@ export const getLabelContext = createServerFn({ method: "GET" })
       memberCount: membersRes.count ?? 0,
       pendingInvites: invitesRes.count ?? 0,
       can,
-      plan: labelSub ? { name: "Label Plan", renewsAt: labelSub.current_period_end ?? null } : null,
+      plan: labelSub
+        ? { name: "Label Plan", renewsAt: labelSub.current_period_end ?? null }
+        : isAdmin ? { name: "Admin access · Free", renewsAt: null } : null,
       ownerVerified: !!ownerEntitled,
     } satisfies LabelContext;
   });
