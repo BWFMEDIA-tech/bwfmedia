@@ -315,5 +315,9 @@
 
 ## Existing PWYW artwork and fan payments
 - [x] Reuse selected music covers in the product artwork preview and save payload, preserving custom replacements.
-- [x] Show fan payments only in PWYW checkout and reporting; preserve payment and payout rules.
+- [x] Show fan payments only in PWYW checkout; preserve private artist/platform revenue breakdowns and payment rules.
 - [x] Focused tests pass; signed-in song selection loads existing artwork, and a real published release shows a chosen $25 payment without splits. No product save or purchase submitted.
+
+## Private revenue breakdown clarification
+- [x] Restore artist and Tunevio shares only in the existing authenticated, seller-scoped dashboard; retain fan-only checkout.
+- [x] Verified signed-in private revenue cards and signed-out fan checkout on mobile; 31 payment tests passed.
