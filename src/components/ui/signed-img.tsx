@@ -40,6 +40,8 @@ export const SignedImg = React.forwardRef<HTMLImageElement, SignedImgProps>(
       // Round avatars keep faces in frame; artwork shows the whole image, letterboxed on black.
       style={style}
       {...props}
+      // Never flash the alt text on a black square while the link is being prepared.
+      alt={typeof src === "string" && !(converted ?? resolved) ? "" : props.alt}
     />
   );
 });

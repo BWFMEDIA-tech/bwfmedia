@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getSignedAudioUrl } from "@/lib/useSignedAudio";
+import { preloadSignedImage } from "@/lib/useSignedAvatar";
 import { supabase } from "@/integrations/supabase/client";
 import { incrementTrackPlayCount, updatePlaybackProgress } from "@/lib/play-counts.functions";
 
@@ -56,6 +57,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [detailTrack, setDetailTrack] = useState<PlayerTrack | null>(null);
   const [detailQueue, setDetailQueue] = useState<PlayerTrack[]>([]);
   const openDetails = useCallback((track: PlayerTrack, queue?: PlayerTrack[]) => {
+    preloadSignedImage(track.coverUrl, 960);
     setDetailTrack(track);
     setDetailQueue(queue ?? [track]);
   }, []);
@@ -217,6 +219,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const a = audioRef.current; if (!a) return;
     const s = stateRef.current; if (!s) return;
     const t = track ?? s.track; if (!t) return;
+    preloadSignedImage(t.coverUrl, 960);
     const nextQueue = queue ?? (s.queue.length ? s.queue : [t]);
     void playAudio(t);
     setState((p) => ({ ...p, track: t, queue: nextQueue, isPlaying: true, progress: 0 }));

@@ -326,3 +326,6 @@
 - [x] Add admin-only confirmed deletion using the existing billing, file cleanup and seven-year financial retention process; block self-deletion and record an audit entry.
 - [x] Fourteen deletion safeguards and 189 security tests pass; two disposable accounts deleted through the mobile admin UI, removed from the list and Auth/profile records, with completed seven-year receipts and audit entries; ordinary member denied and self-delete disabled. Temporary admin grant/photo removed; preview build OK.
 - Safety limit: existing cleanup does not yet retain newer digital music purchase/earnings rows or purge R2 media; accounts with those records are blocked before billing or content changes rather than losing records/files. Updating those cleanup paths is a separate retention/media change.
+
+- [x] Admin User Management search, multi-type filters, pagination
+- [x] Cover art shows instantly when a song is opened

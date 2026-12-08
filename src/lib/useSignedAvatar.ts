@@ -36,7 +36,7 @@ function saveStore() {
 }
 // Refresh ~5 min before expiry to avoid 403 on long-lived UIs.
 const REFRESH_BUFFER_MS = 5 * 60 * 1000;
-const BATCH_WINDOW_MS = 25;
+const BATCH_WINDOW_MS = 0;
 
 type Batch = { queue: string[]; timer: ReturnType<typeof setTimeout> | null; resolvers: Map<string, ((v: string | null) => void)[]> };
 const batches = new Map<number, Batch>();
@@ -141,6 +141,20 @@ export function preloadSignedImage(url: string | null | undefined, width = 0): v
   void fetchSigned(url, imageWidthBucket(width)).then(go);
 }
 
+/** Any still-valid signed copy of this image at any size, so artwork shows instantly. */
+function anyCachedUrl(url: string, width: number): string | undefined {
+  ensureStore();
+  const now = Date.now();
+  const exact = cache.get(keyFor(url, width));
+  if (exact && exact.expiresAt - REFRESH_BUFFER_MS > now) return exact.url;
+  const prefix = keyFor(url, 0).replace(/#0$/, "#");
+  let best: CacheEntry | undefined;
+  for (const [k, v] of cache) {
+    if (k.startsWith(prefix) && v.expiresAt - REFRESH_BUFFER_MS > now) { best = v; if (k.endsWith("#0")) break; }
+  }
+  return best?.url;
+}
+
 export function useSignedAvatarUrl(
   url: string | null | undefined,
   displayWidth?: number,
@@ -148,12 +162,7 @@ export function useSignedAvatarUrl(
   const width = imageWidthBucket(displayWidth);
   const cacheKey = (u: string) => keyFor(u, width);
   const isPrivate = isPrivateAvatarUrl(url);
-  const cached = isPrivate ? cache.get(cacheKey(url)) : null;
-  const initial = isPrivate
-    ? cached && cached.expiresAt - REFRESH_BUFFER_MS > Date.now()
-      ? cached.url
-      : undefined
-    : (url ?? undefined);
+  const initial = isPrivate ? anyCachedUrl(url, width) : (url ?? undefined);
 
   const [resolved, setResolved] = useState<string | undefined>(initial);
 
@@ -173,7 +182,8 @@ export function useSignedAvatarUrl(
       setResolved(hit.url);
       return;
     }
-    setResolved(undefined);
+    // Keep showing any smaller cached copy while the right size is signed.
+    setResolved(anyCachedUrl(url, width));
     fetchSigned(url, width).then((signed) => {
       if (!cancelled) setResolved(signed ?? undefined);
     });
