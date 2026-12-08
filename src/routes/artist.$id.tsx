@@ -1,3 +1,4 @@
+import tunevioLogo from "@/assets/tunevio-header-logo.png.asset.json";
 import defaultAvatar from "@/assets/default-artist-avatar.png.asset.json";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { ArtistMerchSection } from "@/components/merch/ArtistMerchSection";
@@ -15,7 +16,7 @@ import {
   ListMusic, ThumbsUp, Headphones, Settings,
   Upload, Image as ImageIcon, FileText, Music, Video as VideoIcon,
   DollarSign as Dollar, Trophy, Flame, Crown,
-  Download, Loader2,
+  Download, Loader2, Camera,
 } from "lucide-react";
 import { getArtistMeta } from "@/lib/artist-meta.functions";
 import { useSuspenseQuery, useQuery, useMutation, useQueryClient, queryOptions } from "@tanstack/react-query";
@@ -72,6 +73,7 @@ const artistMetaOptions = (id: string) =>
   queryOptions({
     queryKey: ["artist-meta", id],
     queryFn: () => getArtistMeta({ data: { id } }),
+    refetchInterval: 60_000,
   });
 
 export const Route = createFileRoute("/artist/$id")({
@@ -218,11 +220,12 @@ function ArtistProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#070708] text-white pb-28">
+    <div className="artist-profile-page min-h-screen bg-background text-foreground pb-28">
       <main className="mx-auto max-w-[1400px] px-4 md:px-6 py-6 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6 min-w-0">
           <HeroBanner
             artist={artist}
+            monthlyListeners={meta.monthlyListeners}
             initials={initials}
             location={meta?.location ?? null}
             genre={meta?.genre ?? null}
@@ -273,74 +276,60 @@ function ArtistProfilePage() {
 }
 
 function HeroBanner({
-  artist, initials, location, genre, memberSince, isOwner, canUseTools = true,
+  artist, initials, location, genre, memberSince, isOwner, monthlyListeners, canUseTools = true,
 }: {
   artist: ArtistView; initials: string; isOwner: boolean; canUseTools?: boolean;
+  monthlyListeners: number | null;
   location: string | null; genre: string | null; memberSince: string | null;
 }) {
   const memberSinceLabel = memberSince
     ? new Date(memberSince).toLocaleDateString(undefined, { month: "short", year: "numeric" })
     : null;
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#04151c] via-[#0e0e10] to-[#0a0a0c]">
-      {artist.banner ? (
-        <img src={artist.banner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />
-      ) : (
-        <div className="absolute inset-0 opacity-60" style={{ background: `radial-gradient(120% 80% at 70% 0%, ${RED}33, transparent 60%)` }} />
-      )}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_120%,#000_0%,transparent_50%)]" />
-      {isOwner && (
-        <Button asChild variant="ghost" size="icon" className="absolute right-3 top-3 z-10 bg-transparent hover:bg-transparent text-foreground hover:text-primary" >
-          <Link to="/settings" aria-label="Profile settings" title="Settings">
-            <Settings />
-          </Link>
-        </Button>
-      )}
-      <div className={`relative p-5 md:p-8 flex gap-6 sm:items-end${isOwner ? " pr-16 md:pr-20" : ""}`}>
-        <div className="flex min-w-0 flex-1 items-center gap-4 sm:items-end sm:gap-5">
-          <div className="relative shrink-0">
-            <div className="h-20 w-20 sm:h-28 sm:w-28 md:h-36 md:w-36 rounded-full overflow-hidden ring-4" style={{ borderColor: RED, boxShadow: `0 0 40px ${RED}55`, borderWidth: 0, outline: `3px solid ${RED}` }}>
-              {artist.photo ? (
-                <SignedImg src={artist.photo} alt={artist.name} className="h-full w-full object-cover" />
-              ) : (
-                <img src={defaultAvatar.url} alt={artist.name} className="h-full w-full object-cover" />
-              )}
-            </div>
-            <ArtistStatusBeacon userId={artist.id} className="bottom-2 right-2 h-4 w-4" />
+    <section className="artist-cinematic-header" aria-label="Artist profile header">
+      <div className="artist-cinematic-cover">
+        <SignedImg src={artist.banner || artist.photo || defaultAvatar.url} alt="" data-crop
+          displayWidth={1200} loading="eager" className="h-full w-full object-cover" />
+        <div className="artist-cinematic-shade" />
+        <img src={tunevioLogo.url} alt="TUNEVIO" className="artist-header-logo" />
+        {isOwner && <Button asChild variant="outline" size="icon" className="artist-cover-edit rounded-full">
+          <Link to="/settings/profile" aria-label="Edit cover image" title="Edit cover image"><Camera className="h-5 w-5" /></Link>
+        </Button>}
+      </div>
+      <div className="artist-cinematic-identity">
+        <div className="artist-header-portrait relative shrink-0">
+          <div className="h-full w-full overflow-hidden rounded-full bg-card ring-4 ring-background">
+            <SignedImg src={artist.photo || defaultAvatar.url} alt={artist.name} data-crop loading="eager"
+              displayWidth={320} className="h-full w-full object-cover" />
           </div>
-          <div className="min-w-0">
-            <div className="flex items-start gap-2">
-              <h1 className="font-anton text-2xl sm:text-4xl md:text-5xl uppercase tracking-tight leading-tight break-words line-clamp-2">{artist.name}</h1>
-              <RankBadge userId={artist.id} size="xl" />
-            </div>
-            {artist.handle && <div className="text-sm text-white/60 mt-1 truncate">{artist.handle}</div>}
-            <FollowCounts artistId={artist.id} />
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/70">
-              {location && (
-                <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" style={{ color: RED }} /> {location}</span>
-              )}
-              {genre && (
-                <span className="flex items-center gap-1"><Music2 className="h-3.5 w-3.5" style={{ color: RED }} /> {genre}</span>
-              )}
-              {memberSinceLabel && (
-                <span className="text-white/50">Member Since {memberSinceLabel}</span>
-              )}
-            </div>
+          <ArtistStatusBeacon userId={artist.id} className="bottom-2 right-2 h-4 w-4" />
+          {isOwner && <Button asChild variant="outline" size="icon" className="absolute -top-1 right-0 rounded-full bg-card">
+            <Link to="/settings/profile" aria-label="Edit profile photo" title="Edit profile photo"><Camera className="h-4 w-4" /></Link>
+          </Button>}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-brand-silver">
+            <Music2 className="h-3.5 w-3.5 text-brand-cyan" /> Artist
+          </div>
+          <div className="flex items-center gap-3">
+            <h1 className="artist-header-name">{artist.name}</h1>
+            <RankBadge userId={artist.id} size="xl" />
+          </div>
+          <p className="artist-header-listeners"><strong>{monthlyListeners === null ? "—" : monthlyListeners.toLocaleString()}</strong> <span>monthly listeners</span></p>
+          <FollowCounts artistId={artist.id} />
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            {genre && <span>{genre}</span>}
+            {location && <span>{location}</span>}
+            {memberSinceLabel && <span>Member since {memberSinceLabel}</span>}
           </div>
         </div>
       </div>
-      <div className="relative px-5 md:px-8 pb-5 md:pb-6 flex flex-wrap items-center gap-2">
-        {isOwner && !canUseTools ? (
-          <ActivateArtistButton>
-            Become an artist to go live
-          </ActivateArtistButton>
-        ) : isOwner ? null : (
-          <>
-            <FollowButton artistId={artist.id} />
-            <PillButton icon={Share2} label="Share" onClick={() => shareProfile(artist.name)} />
-            <ContentSafetyMenu target={{ targetType: 'profile', targetId: artist.id }} userId={artist.id} label={artist.name} />
-          </>
-        )}
+      <div className="artist-header-actions flex flex-wrap items-center gap-3">
+        {isOwner && !canUseTools ? <ActivateArtistButton>Become an artist to go live</ActivateArtistButton>
+          : !isOwner ? <FollowButton artistId={artist.id} /> : null}
+        <Button variant="outline" className="h-11 rounded-full border-brand-silver/40 px-5" onClick={() => shareProfile(artist.name)}><Share2 className="h-4 w-4" /> Share</Button>
+        {isOwner ? <Button asChild variant="ghost" size="icon"><Link to="/settings/profile" aria-label="Edit artist profile" title="Edit artist profile"><Settings className="h-5 w-5" /></Link></Button>
+          : <ContentSafetyMenu target={{ targetType: 'profile', targetId: artist.id }} userId={artist.id} label={artist.name} />}
       </div>
     </section>
   );
@@ -374,6 +363,7 @@ function FollowButton({ artistId }: { artistId: string }) {
   const statsQ = useQuery({
     queryKey: ["artist-follow-stats", artistId],
     queryFn: () => fetchStats({ data: { artistId } }),
+    refetchInterval: 30_000,
   });
   const followingQ = useQuery({
     queryKey: ["artist-following", artistId],
@@ -416,7 +406,7 @@ function FollowButton({ artistId }: { artistId: string }) {
   return (
     <>
       <div
-        className={`inline-flex h-9 items-stretch rounded-full overflow-hidden border transition ${
+        className={`inline-flex h-11 items-stretch rounded-full overflow-hidden border transition ${
           following ? "artist-follow-on" : ""
         }`}
         style={
@@ -429,7 +419,7 @@ function FollowButton({ artistId }: { artistId: string }) {
               }
         }
       >
-        <button
+        <Button variant="ghost"
           onClick={handleClick}
           disabled={mut.isPending}
           aria-pressed={following}
@@ -441,8 +431,8 @@ function FollowButton({ artistId }: { artistId: string }) {
         >
           <UserPlus className="h-4 w-4" />
           <span>{following ? "Following" : "Follow"}</span>
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost"
           type="button"
           onClick={() => setFollowersOpen(true)}
           aria-label="View followers"
@@ -454,7 +444,7 @@ function FollowButton({ artistId }: { artistId: string }) {
           style={following ? undefined : { borderColor: "color-mix(in srgb, var(--brand-blue) 40%, transparent)" }}
         >
           {fmtNum(count)}
-        </button>
+        </Button>
       </div>
       <FollowersModal artistId={artistId} open={followersOpen} onOpenChange={setFollowersOpen} />
     </>
@@ -1076,12 +1066,13 @@ function FollowCounts({ artistId }: { artistId: string }) {
   const q = useQuery({
     queryKey: ["artist-follow-stats", artistId],
     queryFn: () => fetchStats({ data: { artistId } }),
+    refetchInterval: 30_000,
   });
   const d = q.data as { count?: number; followingCount?: number } | undefined;
   return (
     <div className="mt-2 flex gap-5 text-sm">
-      <Link to="/artist/$id/connections" params={{ id: artistId }} search={{ tab: "followers" }} className="hover:underline"><b className="font-bold text-white tabular-nums">{fmtNum(d?.count ?? 0)}</b> <span className="text-white/60">followers</span></Link>
-      <Link to="/artist/$id/connections" params={{ id: artistId }} search={{ tab: "following" }} className="hover:underline"><b className="font-bold text-white tabular-nums">{fmtNum(d?.followingCount ?? 0)}</b> <span className="text-white/60">following</span></Link>
+      <Link to="/artist/$id/connections" params={{ id: artistId }} search={{ tab: "followers" }} className="hover:underline"><b className="font-bold text-foreground tabular-nums">{fmtNum(d?.count ?? 0)}</b> <span className="text-muted-foreground">followers</span></Link>
+      <Link to="/artist/$id/connections" params={{ id: artistId }} search={{ tab: "following" }} className="hover:underline"><b className="font-bold text-foreground tabular-nums">{fmtNum(d?.followingCount ?? 0)}</b> <span className="text-muted-foreground">following</span></Link>
     </div>
   );
 }

@@ -334,3 +334,9 @@
 - [x] Keep one player open and synchronize skip artwork, theme and active audio.
 - [x] Add directional cover slides and touch swipes without changing layout or queue rules.
 - [x] Fourteen focused tests pass; signed-in real audio continues through repeated skips and touch swipes, forward/reverse transforms and palette changes verified, one unchanged dialog and URL, reduced-motion respected, mobile/desktop screenshots checked without overflow or console errors. Temporary test profile photo removed; preview build OK.
+
+## Cinematic artist profile header
+- [x] Replace the existing header with cinematic imagery, prominent identity, rank, follow/share actions and owner image editing links.
+- [x] Show true monthly listener totals and live follow counts without exposing private events or inventing verification.
+- [x] Verify mobile/tablet/desktop, existing follow flow and focused tests; 191 tests passed, real images loaded, following persisted after reload, owner editing opened existing settings.
+- Artist verification is intentionally omitted: existing host verification, rank and application approval do not establish artist verification; no new verification records or infrastructure were created.

@@ -1,4 +1,5 @@
 // @auth-exempt: public read of non-sensitive data via anon-readable tables / narrow RLS.
+import { countProfileListeners } from "@/lib/profile-listeners";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { computeStreaks, getArtistTitle } from "@/lib/artist-titles";
@@ -156,7 +157,22 @@ export const getArtistMeta = createServerFn({ method: "GET" })
       ]);
       const tracksSigned = trackList.map((t, i) => ({ ...t, cover_url: trackCovers[i] }));
 
+      // Only a public aggregate leaves this handler; private listener IDs stay server-side.
+      let monthlyListeners: number | null = null;
+      const listeners: Array<{ user_id: string | null }> = [];
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      for (let page = 0; page < 100; page++) {
+        const result = await sb.from("stream_events").select("user_id")
+          .eq("artist_id", id).eq("valid_stream", true).eq("is_suspicious", false)
+          .eq("stream_environment", "live").gte("created_at", since)
+          .order("id").range(page * 1000, page * 1000 + 999);
+        if (result.error) break;
+        const rows = result.data ?? [];
+        listeners.push(...rows);
+        if (rows.length < 1000) { monthlyListeners = countProfileListeners(listeners, id); break; }
+      }
       return {
+        monthlyListeners,
         artistId: id,
         exists: !!profileRes.data,
         name: (p.stage_name as string | null) ?? (p.display_name as string | null) ?? (q.artist_name as string | null) ?? null,
@@ -192,6 +208,7 @@ export const getArtistMeta = createServerFn({ method: "GET" })
     } catch {
       return {
         artistId: id,
+        monthlyListeners: null as number | null,
         exists: false,
         name: null as string | null, photo: null as string | null,
         banner: null as string | null, bio: null as string | null,

@@ -59,6 +59,8 @@
 }
 
 :root {
+  --artist-cover-shade: linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--background) 40%, transparent) 68%, var(--background) 100%);
+  --artist-header-fill: linear-gradient(180deg, var(--background), color-mix(in srgb, var(--card) 40%, var(--background)));
   --profile-badge-glow: drop-shadow(0 0 10px color-mix(in srgb, var(--brand-cyan) 45%, transparent));
   --live-share-label: #01070c;
   --live-share-copy: #9dc7e4;
@@ -129,6 +131,31 @@
 }
 
 .apple-sign-in-button { min-width: var(--apple-min-width); padding-block: 0; padding-inline: 8%; gap: 0; font-family: system-ui, sans-serif; font-weight: 500; letter-spacing: 0; margin-block: calc(var(--spacing) * 1.5); border-radius: var(--radius-md); }
+.artist-profile-page main { padding-top: 0; }
+.artist-cinematic-header { position: relative; background: var(--artist-header-fill); margin-inline: -16px; overflow: hidden; }
+.artist-cinematic-cover { position: relative; height: 320px; background: var(--card); }
+.artist-cinematic-cover > img:first-child { object-position: center 35%; }
+.artist-cinematic-shade { position: absolute; inset: 0; background: var(--artist-cover-shade); }
+.artist-header-logo { position: absolute; top: 22px; left: 24px; height: 42px; width: 120px; object-fit: contain; }
+.artist-cover-edit { position: absolute; top: 22px; right: 24px; background: var(--card); }
+.artist-cinematic-identity { position: relative; display: flex; gap: 20px; align-items: flex-end; margin-top: -82px; padding: 0 24px; }
+.artist-header-portrait { width: 144px; height: 144px; }
+.artist-header-name { font-family: var(--font-display); font-size: 56px; font-weight: 800; line-height: 1.05; letter-spacing: 0; overflow-wrap: anywhere; }
+.artist-header-listeners { margin-top: 14px; font-size: 14px; color: var(--muted-foreground); }
+.artist-header-listeners strong { font-size: 24px; font-weight: 750; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.artist-header-actions { padding: 24px; }
+.artist-cinematic-header .artist-follow-main, .artist-cinematic-header .artist-follow-count { color: var(--foreground); border-radius: 0; min-height: 44px; }
+.artist-cinematic-header .artist-follow-main { font-size: 14px; padding-inline: 20px; }
+@media (min-width: 768px) { .artist-cinematic-header { margin-inline: -24px; } .artist-cinematic-cover { height: 380px; } }
+@media (min-width: 1024px) { .artist-profile-page main { grid-template-columns: minmax(0, 1fr) 300px; } .artist-profile-page aside { padding-top: 24px; } }
+@media (max-width: 639px) {
+  .artist-cinematic-cover { height: 270px; }
+  .artist-cinematic-identity { display: block; margin-top: -62px; padding-inline: 20px; }
+  .artist-header-portrait { width: 108px; height: 108px; margin-bottom: 20px; }
+  .artist-header-name { font-size: 38px; }
+  .artist-header-actions { padding: 20px; }
+  .artist-header-listeners { margin-top: 12px; }
+}
 .live-share-preview { width: 100%; aspect-ratio: 1144 / 568; overflow: hidden; position: relative; }
 .live-share-card { width: 1144px; height: 568px; position: relative; transform-origin: top left; color: var(--foreground); letter-spacing: 0; background: var(--background); overflow: hidden; }
 .live-share-template { position: absolute; inset: 0; width: 100%; height: 100%; }
