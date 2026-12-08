@@ -14,6 +14,7 @@ const GROUPS = [
     { to: "/upload", label: "Upload Music & Video" },
     { to: "/settings/music-media", label: "Tracks, Releases & Artwork" },
     { to: "/distribution", label: "Release Status & Distribution" },
+    { to: "/music-distribution", label: "Compare Distribution Plans" },
     { to: "/music-sales", label: "Music Sales" },
     { to: "/music-store", label: "Fan Music Store" },
     { to: "/rights", label: "Music Rights & Royalties" },
