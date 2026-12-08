@@ -1145,6 +1145,9 @@
 }
 
 /* Artwork-first music views share the existing player, never the live Arena engine. */
+@property --music-art-top { syntax: "<color>"; inherits: true; initial-value: hsl(197 45% 24%); }
+@property --music-art-bottom { syntax: "<color>"; inherits: true; initial-value: hsl(210 25% 8%); }
+@property --music-art-glow { syntax: "<color>"; inherits: true; initial-value: hsl(197 55% 34%); }
 :root {
   --music-shadow: 0 16px 60px color-mix(in srgb, var(--background) 65%, transparent);
 }
@@ -1152,12 +1155,12 @@
   background:
     radial-gradient(85% 52% at 50% 12%, color-mix(in srgb, var(--music-art-glow, hsl(197 55% 34%)) 55%, transparent), transparent 78%),
     linear-gradient(180deg, var(--music-art-top, hsl(197 45% 24%)) 0%, var(--music-art-bottom, hsl(210 25% 8%)) 100%);
-  background-color: var(--music-art-bottom, hsl(210 25% 8%)); }
+  background-color: var(--music-art-bottom, hsl(210 25% 8%));
+  --music-transition-duration: 400ms;
+  --music-transition-ease: cubic-bezier(.2, .7, .2, 1);
+  transition: --music-art-top var(--music-transition-duration) var(--music-transition-ease), --music-art-bottom var(--music-transition-duration) var(--music-transition-ease), --music-art-glow var(--music-transition-duration) var(--music-transition-ease); }
 .music-detail-dialog > button:last-child { display: none; }
 .music-detail-background {
-  --music-art-top: hsl(197 45% 24%);
-  --music-art-bottom: hsl(210 25% 8%);
-  --music-art-glow: hsl(197 55% 34%);
   position: fixed;
   inset: 0;
   z-index: -2;
@@ -1165,8 +1168,16 @@
   background:
     radial-gradient(85% 52% at 50% 12%, color-mix(in srgb, var(--music-art-glow) 55%, transparent), transparent 78%),
     linear-gradient(180deg, var(--music-art-top) 0%, var(--music-art-bottom) 100%);
-  animation: music-canvas-in 320ms ease-out;
 }
+.music-detail-art { touch-action: pan-y; }
+.music-detail-art[data-sliding="true"] .music-cover-incoming { animation: music-cover-next-in var(--music-transition-duration) var(--music-transition-ease) both; }
+.music-cover-outgoing { animation: music-cover-next-out var(--music-transition-duration) var(--music-transition-ease) both; }
+.music-detail-art[data-direction="prev"][data-sliding="true"] .music-cover-incoming { animation-name: music-cover-prev-in; }
+.music-detail-art[data-direction="prev"] .music-cover-outgoing { animation-name: music-cover-prev-out; }
+@keyframes music-cover-next-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes music-cover-next-out { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes music-cover-prev-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes music-cover-prev-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
 .music-detail-art { width: min(100%, 400px, calc(100dvh - 350px)); min-width: 180px; box-shadow: 0 18px 50px color-mix(in srgb, var(--background) 58%, transparent); }
 .music-detail-content { min-height: 100%; }
 .music-detail-header { min-height: 44px; }
@@ -1189,7 +1200,7 @@ html[data-music-player] { --tunevio-launcher-bottom: calc(var(--bwf-mobile-nav-h
 @media (min-width: 768px) {
   :root { --tunevio-launcher-bottom: 24px; }
 }
-@media (prefers-reduced-motion: reduce) { .music-detail-dialog, .music-detail-background { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .music-detail-dialog, .music-detail-background, .music-detail-art .music-cover-incoming { animation: none !important; transition: none; } .music-cover-outgoing { display: none; } }
 
 /* SWARA reference treatment is presentation-only and scoped to approved surfaces. */
 :root {

@@ -24,6 +24,7 @@ export interface PlayerTrack {
 export const PREVIEW_LIMIT_SEC = 30;
 
 interface PlayerState {
+  transitionDirection: -1 | 1;
   track: PlayerTrack | null;
   queue: PlayerTrack[];
   isPlaying: boolean;
@@ -69,6 +70,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const pendingCountRef = useRef<{ token: number; trackId: string } | null>(null);
   const progressSessionRef = useRef<{ trackId: string; progress: PlaybackProgress; eventId: string | null; qualified: boolean; saving: boolean; nextSave: number } | null>(null);
   const [state, setState] = useState<PlayerState>({
+    transitionDirection: 1,
     track: null,
     queue: [],
     isPlaying: false,
@@ -187,7 +189,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const nxt = s.queue[idx + 1] ?? (s.repeat === "all" ? s.queue[0] : null);
       if (nxt) {
         void playAudio(nxt);
-        setState((p) => ({ ...p, track: nxt, progress: 0, isPlaying: true }));
+        setDetailTrack((detail) => detail ? nxt : null);
+        setState((p) => ({ ...p, track: nxt, transitionDirection: 1, progress: 0, isPlaying: true }));
       } else {
         setState((p) => ({ ...p, isPlaying: false }));
       }
@@ -222,7 +225,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     preloadSignedImage(t.coverUrl, 960);
     const nextQueue = queue ?? (s.queue.length ? s.queue : [t]);
     void playAudio(t);
-    setState((p) => ({ ...p, track: t, queue: nextQueue, isPlaying: true, progress: 0 }));
+    setDetailTrack((detail) => detail ? t : null);
+    setDetailQueue((detail) => detail.length ? nextQueue : detail);
+    setState((p) => ({ ...p, track: t, transitionDirection: 1, queue: nextQueue, isPlaying: true, progress: 0 }));
   }, [playAudio]);
 
   const pause = useCallback(() => { audioRef.current?.pause(); }, []);
@@ -246,8 +251,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       nxt = s.queue[idx + 1] ?? (s.repeat === "all" ? s.queue[0] : null);
     }
     if (!nxt) return;
+    preloadSignedImage(nxt.coverUrl, 960);
     void playAudio(nxt);
-    setState((p) => ({ ...p, track: nxt, isPlaying: true, progress: 0 }));
+    setDetailTrack((detail) => detail ? nxt : null);
+    setState((p) => ({ ...p, track: nxt, transitionDirection: 1, isPlaying: true, progress: 0 }));
   }, [playAudio]);
 
   const prev = useCallback(() => {
@@ -258,8 +265,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const idx = s.queue.findIndex((t) => t.id === s.track?.id);
     const prv = s.queue[idx - 1] ?? (s.repeat === "all" ? s.queue[s.queue.length - 1] : s.queue[0]);
     if (!prv) return;
+    preloadSignedImage(prv.coverUrl, 960);
     void playAudio(prv);
-    setState((p) => ({ ...p, track: prv, isPlaying: true, progress: 0 }));
+    setDetailTrack((detail) => detail ? prv : null);
+    setState((p) => ({ ...p, track: prv, transitionDirection: -1, isPlaying: true, progress: 0 }));
   }, [playAudio]);
 
   const seek = useCallback((sec: number) => { const a = audioRef.current; if (a) { a.currentTime = sec; setState((s) => ({ ...s, progress: sec })); } }, []);

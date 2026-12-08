@@ -46,8 +46,7 @@ export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
   };
   if (hidden) return null;
   return <>
-    {p.detailTrack && <MusicDetails key={p.detailTrack.id} nowPlaying={false} onClose={p.closeDetails} />}
-    {expanded && track && <MusicDetails nowPlaying onClose={() => setExpanded(false)} />}
+    {(p.detailTrack || (expanded && track)) && <MusicDetails nowPlaying={!p.detailTrack} onClose={() => { p.closeDetails(); setExpanded(false); }} />}
     {track && <section aria-label="Music player" className="music-mini-player fixed inset-x-0 z-40 border-t border-border bg-card/95 text-foreground backdrop-blur-xl">
       <div className="music-mini-layout grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(320px,2fr)_minmax(0,1fr)] md:px-5">
         <div className="flex min-w-0 items-center gap-2">

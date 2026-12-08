@@ -329,3 +329,8 @@
 
 - [x] Admin User Management search, multi-type filters, pagination
 - [x] Cover art shows instantly when a song is opened
+
+## Seamless music skip transitions
+- [x] Keep one player open and synchronize skip artwork, theme and active audio.
+- [x] Add directional cover slides and touch swipes without changing layout or queue rules.
+- [x] Fourteen focused tests pass; signed-in real audio continues through repeated skips and touch swipes, forward/reverse transforms and palette changes verified, one unchanged dialog and URL, reduced-motion respected, mobile/desktop screenshots checked without overflow or console errors. Temporary test profile photo removed; preview build OK.

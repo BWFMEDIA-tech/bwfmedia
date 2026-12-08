@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, ChevronDown, Heart, Info, ListMusic, Mic2, MoreHorizontal, Pause, Play, PlusCircle, Repeat, Repeat1, Share, Share2, Shuffle, SkipBack, SkipForward } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,6 +13,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MusicOptionsSheet } from "@/components/player/MusicOptionsSheet";
 import { ContentSafetyMenu } from "@/components/safety/ContentSafetyMenu";
 import { cacheArtworkPalette, extractArtworkPalette, getCachedArtworkPalette, type ArtworkPalette } from "@/lib/artwork-palette";
+import { preloadSignedImage } from "@/lib/useSignedAvatar";
 
 export function formatPlayerTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
@@ -44,14 +45,44 @@ export function MusicDetails({ nowPlaying, onClose }: { nowPlaying: boolean; onC
   const [options, setOptions] = useState(false);
   const [failedCover, setFailedCover] = useState<string | null>(null);
   const [palette, setPalette] = useState<ArtworkPalette | null>(null);
+  const lastCover = useRef<{ id: string; src: string } | null>(null);
+  const lastTrackId = useRef(trackId);
+  const [outgoing, setOutgoing] = useState<{ id: string; src: string } | null>(null);
+  const [sliding, setSliding] = useState(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const ids = track ? Array.from(new Set([track.id, ...sourceQueue.map((item) => item.id)])) : [];
   const likes = useQuery({ queryKey: ["my-track-likes", ids], queryFn: () => getMyTrackLikes({ data: { trackIds: ids } }), enabled: !!auth.user && ids.length > 0 });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (lastTrackId.current !== trackId) {
+      setOutgoing(lastCover.current);
+      lastCover.current = null;
+      setSliding(true);
+      lastTrackId.current = trackId;
+    }
     setPalette(coverUrl ? getCachedArtworkPalette(coverUrl) : null);
     setCredits(false);
     setShowQueue(false);
   }, [trackId, coverUrl]);
+
+  useEffect(() => {
+    if (!sliding) return;
+    const timer = setTimeout(() => { setOutgoing(null); setSliding(false); }, 400);
+    return () => clearTimeout(timer);
+  }, [trackId, sliding]);
+
+  useEffect(() => {
+    const index = sourceQueue.findIndex((item) => item.id === trackId);
+    const neighbors = [sourceQueue[index - 1], sourceQueue[index + 1], sourceQueue[0]];
+    for (const item of neighbors) {
+      if (!item?.coverUrl || item.id === trackId) continue;
+      const cover = item.coverUrl;
+      preloadSignedImage(cover, 960, (image) => {
+        const sampled = extractArtworkPalette(image);
+        if (sampled) cacheArtworkPalette(cover, sampled);
+      });
+    }
+  }, [trackId, sourceQueue]);
 
   if (!track) return null;
 
@@ -68,6 +99,7 @@ export function MusicDetails({ nowPlaying, onClose }: { nowPlaying: boolean; onC
   } as CSSProperties) : undefined;
 
   const sampleArtwork = (image: HTMLImageElement) => {
+    lastCover.current = { id: track.id, src: image.currentSrc || image.src };
     if (!coverUrl) return;
     const sampled = extractArtworkPalette(image);
     if (!sampled) return;
@@ -103,13 +135,16 @@ export function MusicDetails({ nowPlaying, onClose }: { nowPlaying: boolean; onC
     const target = direction === -1
       ? (queue[index - 1] ?? queue[0])
       : (queue[index + 1] ?? (p.repeat === "all" ? queue[0] : undefined));
-    if (target?.audioUrl) start(target);
+    if (target?.audioUrl) {
+      p.play(target, queue.filter((queued) => !!queued.audioUrl));
+      if (!nowPlaying) p.openDetails(target, queue);
+    }
   };
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="swara-music-detail music-detail-dialog left-0 top-0 block translate-x-0 translate-y-0 overflow-y-auto p-0" style={backgroundStyle}>
-        <div key={`${track.id}:${coverUrl ?? "fallback"}`} className="music-detail-background" style={backgroundStyle} aria-hidden />
+        <div className="music-detail-background" aria-hidden />
         <div className="music-detail-content relative mx-auto max-w-2xl px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-10 sm:pb-8">
           <header className="music-detail-header grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-3">
             <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full" aria-label="Back to music" onClick={onClose}><ChevronDown /></Button>
@@ -117,7 +152,22 @@ export function MusicDetails({ nowPlaying, onClose }: { nowPlaying: boolean; onC
             <ContentSafetyMenu target={{ targetType: "track", targetId: track.id }} label={track.title} extraItems={<><DropdownMenuItem onSelect={() => void shareMusic(track)}><Share2 /> Share music</DropdownMenuItem><DropdownMenuItem onSelect={() => setCredits(true)}><Info /> Credits</DropdownMenuItem></>} />
           </header>
 
-          <div className="music-detail-art mx-auto aspect-square overflow-hidden rounded-lg bg-secondary">
+          <div className="music-detail-art relative mx-auto aspect-square overflow-hidden rounded-lg bg-secondary"
+            data-direction={p.transitionDirection === -1 ? "prev" : "next"}
+            data-sliding={sliding}
+            onTouchStart={(event) => { const touch = event.touches[0]; if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY }; }}
+            onTouchEnd={(event) => {
+              const origin = touchStart.current;
+              const touch = event.changedTouches[0];
+              touchStart.current = null;
+              if (!origin || !touch) return;
+              const dx = touch.clientX - origin.x;
+              const dy = touch.clientY - origin.y;
+              if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+            }}
+            onTouchCancel={() => { touchStart.current = null; }}>
+            {outgoing && <img key={`out:${outgoing.id}`} src={outgoing.src} alt="" aria-hidden data-crop="cover" className="music-cover-outgoing tv-square-artwork absolute inset-0 h-full w-full object-cover object-center" />}
+            <div key={track.id} className="music-cover-incoming absolute inset-0">
             {coverUrl && failedCover !== coverUrl ? (
               <SignedImg
                 displayWidth={480}
@@ -131,6 +181,7 @@ export function MusicDetails({ nowPlaying, onClose }: { nowPlaying: boolean; onC
                 className="tv-square-artwork h-full w-full object-cover object-center"
               />
             ) : <div className="grid h-full place-items-center"><Mic2 className="h-16 w-16 text-muted-foreground" /></div>}
+            </div>
           </div>
 
           <div className="music-detail-title-row mt-4 flex items-center justify-between gap-3">

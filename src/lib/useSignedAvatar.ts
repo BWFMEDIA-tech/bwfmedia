@@ -134,9 +134,9 @@ async function fetchSigned(originalUrl: string, width = 0): Promise<string | nul
  * - Falsy input returns `undefined` so callers can render their fallback.
  */
 /** Sign and warm the browser cache ahead of display (e.g. Arena Side A/B). */
-export function preloadSignedImage(url: string | null | undefined, width = 0): void {
+export function preloadSignedImage(url: string | null | undefined, width = 0, onLoad?: (image: HTMLImageElement) => void): void {
   if (typeof window === "undefined" || !url) return;
-  const go = (u: string | null) => { if (u) { const img = new Image(); img.decoding = "async"; img.src = u; } };
+  const go = (u: string | null) => { if (u) { const img = new Image(); img.decoding = "async"; if (onLoad) { img.crossOrigin = "anonymous"; img.onload = () => onLoad(img); } img.src = u; } };
   if (!isPrivateAvatarUrl(url)) return go(url);
   void fetchSigned(url, imageWidthBucket(width)).then(go);
 }
