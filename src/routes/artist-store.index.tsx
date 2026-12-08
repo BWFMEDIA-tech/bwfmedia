@@ -83,7 +83,7 @@ function ArtistStorePage() {
       {featured.length > 0 && (
         <section className="mt-8">
           <h2 className="mb-3 text-lg font-bold">Featured releases</h2>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{featured.map((p: any) => <StoreProductCard key={p.id} p={p} />)}</div>
+          <div className="grid grid-cols-3 gap-2.5 md:grid-cols-5">{featured.map((p: any) => <StoreProductCard key={p.id} p={p} />)}</div>
         </section>
       )}
 
@@ -109,7 +109,7 @@ function ArtistStorePage() {
             {products.length === 0 ? "No physical products are on sale yet. Artists can add theirs from the Artist Store." : "Nothing matches that search."}
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{visible.map((p: any) => <StoreProductCard key={p.id} p={p} />)}</div>
+          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">{visible.map((p: any) => <StoreProductCard key={p.id} p={p} />)}</div>
         )}
       </section>
     </main>

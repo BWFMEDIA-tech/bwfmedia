@@ -34,15 +34,15 @@ export function StoreProductCard({ p, ownerPreview = false }: { p: StoreCardProd
         </span>
         {soldOut && <span className="absolute right-2 top-2 rounded-full bg-destructive px-2 py-0.5 text-[10px] font-bold uppercase text-destructive-foreground">Sold out</span>}
       </div>
-      <div className="flex flex-1 flex-col p-3">
-        <div className="line-clamp-2 min-h-10 text-sm font-semibold">{p.title}</div>
-        {p.artist_name && <div className="truncate text-xs text-muted-foreground">{p.artist_name}</div>}
-        {ownerPreview && <div className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{storeProductStatusLabel(p)}</div>}
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-          <span className="text-sm font-bold text-primary">{formatPrice(p.price_cents, p.currency)}</span>
-          <span className="text-right text-[11px] text-muted-foreground">{soldOut ? "Unavailable" : p.made_to_order ? "Made to order" : `${p.inventory} in stock`}</span>
+      <div className="flex flex-1 flex-col p-2.5">
+        <div className="line-clamp-2 min-h-8 text-[13px] font-semibold leading-snug">{p.title}</div>
+        {p.artist_name && <div className="truncate text-[11px] text-muted-foreground">{p.artist_name}</div>}
+        {ownerPreview && <div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{storeProductStatusLabel(p)}</div>}
+        <div className="mt-auto flex items-center justify-between gap-2 pt-1.5">
+          <span className="text-[13px] font-bold text-primary">{formatPrice(p.price_cents, p.currency)}</span>
+          <span className="text-right text-[10px] text-muted-foreground">{soldOut ? "Unavailable" : p.made_to_order ? "Made to order" : `${p.inventory} in stock`}</span>
         </div>
-        <span className={`mt-3 inline-flex h-10 w-full items-center justify-center rounded-md px-2 text-center text-xs font-bold ${soldOut && !ownerPreview ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground"}`}>
+        <span className={`mt-2 inline-flex h-9 w-full items-center justify-center rounded-md px-2 text-center text-[11px] font-bold ${soldOut && !ownerPreview ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground"}`}>
           {manage ? "Manage product" : ownerPreview ? "View product" : soldOut ? "Sold out" : "Buy now"}
         </span>
       </div>

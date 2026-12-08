@@ -32,7 +32,7 @@ export function ArtistStoreSection({ artistId }: { artistId: string }) {
           <Link to="/artist-store" className="inline-flex h-10 shrink-0 items-center rounded-md border border-border px-3 text-xs font-semibold text-foreground transition hover:border-primary">View all products</Link>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
         {products.slice(0, 8).map((p) => <StoreProductCard key={p.id} p={p} ownerPreview={isOwner} />)}
       </div>
       <p className="mt-4 text-xs leading-relaxed text-muted-foreground">

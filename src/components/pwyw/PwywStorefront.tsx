@@ -78,13 +78,13 @@ export function PwywPriceDialog({ product, open, onOpenChange }: { product: any;
 
 function ProductCard({ product }: { product: any }) {
   const [open, setOpen] = useState(false);
-  return <article className="w-[280px] shrink-0 overflow-hidden rounded-2xl border bg-card shadow-sm sm:w-[320px]">
+  return <article className="w-[172px] shrink-0 overflow-hidden rounded-xl border bg-card shadow-sm sm:w-[204px]">
     <SignedImg src={product.artwork_url} alt={`${product.title} cover`} data-crop="cover" className="tv-square-artwork aspect-square w-full object-cover" />
-    <div className="space-y-3 p-4">
-      <div><p className="text-xs font-medium uppercase tracking-wider text-primary">{TYPE_LABELS[product.product_type]}</p><h3 className="mt-1 truncate text-xl font-bold">{product.title}</h3><p className="text-sm text-muted-foreground">{product.artist_name} · {product.track_count} track{product.track_count === 1 ? "" : "s"}</p></div>
-      {product.description && <p className="line-clamp-2 text-sm text-muted-foreground">{product.description}</p>}
-      <div className="flex items-center justify-between gap-2"><div><p className="font-semibold">Pay what you want</p><p className="text-xs text-muted-foreground">From {formatUsd(product.min_price_cents)}</p></div><Music2 className="text-primary" /></div>
-      <Button className="w-full" onClick={() => setOpen(true)}>Choose Your Price</Button>
+    <div className="space-y-2 p-3">
+      <div><p className="text-[10px] font-medium uppercase tracking-wider text-primary">{TYPE_LABELS[product.product_type]}</p><h3 className="mt-0.5 truncate text-base font-bold">{product.title}</h3><p className="truncate text-xs text-muted-foreground">{product.artist_name} · {product.track_count} track{product.track_count === 1 ? "" : "s"}</p></div>
+      {product.description && <p className="line-clamp-2 text-xs text-muted-foreground">{product.description}</p>}
+      <div className="flex items-center justify-between gap-2"><div><p className="text-xs font-semibold">Pay what you want</p><p className="text-[11px] text-muted-foreground">From {formatUsd(product.min_price_cents)}</p></div><Music2 className="h-4 w-4 shrink-0 text-primary" /></div>
+      <Button className="h-9 w-full text-xs" onClick={() => setOpen(true)}>Choose Your Price</Button>
     </div>
     {open && <PwywPriceDialog product={product} open={open} onOpenChange={setOpen} />}
   </article>;
@@ -97,6 +97,6 @@ export function PwywStorefront({ artistId, showEmpty = false }: { artistId?: str
   if (!products.length) return showEmpty ? <div className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">New Pay What You Want releases will appear here when artists publish them.</div> : null;
   return <section className="space-y-4" aria-labelledby="pwyw-store-title">
     <div className="flex items-center gap-3"><Disc3 className="text-primary" /><div><h2 id="pwyw-store-title" className="text-2xl font-bold">Music Store</h2><p className="text-sm text-muted-foreground">Support the artist directly. Choose your price.</p></div></div>
-    <div className="flex gap-4 overflow-x-auto pb-3" data-smooth-scroll="true">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div>
+    <div className="flex gap-3 overflow-x-auto pb-3" data-smooth-scroll="true">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div>
   </section>;
 }
