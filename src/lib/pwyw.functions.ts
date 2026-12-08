@@ -372,6 +372,21 @@ export const listMyPwywPurchases = createServerFn({ method: "GET" })
     }));
   });
 
+/** Paid purchases the signed-in buyer owns for the given tracks: trackId -> purchaseId. */
+export const listMyPurchasedTracks = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { trackIds: string[] }) => z.object({ trackIds: z.array(z.string().uuid()).max(500) }).parse(input))
+  .handler(async ({ data, context }) => {
+    if (!data.trackIds.length) return { owned: {} as Record<string, string> };
+    const { data: rows, error } = await (context.supabase as any).from("digital_music_purchases")
+      .select("id, track_ids").eq("buyer_user_id", context.userId).eq("status", "paid").overlaps("track_ids", data.trackIds);
+    if (error) throw new Error("Your purchases could not be loaded");
+    const wanted = new Set(data.trackIds);
+    const owned: Record<string, string> = {};
+    for (const row of rows ?? []) for (const id of row.track_ids ?? []) if (wanted.has(id) && !owned[id]) owned[id] = row.id;
+    return { owned };
+  });
+
 export const createPwywDownload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { purchaseId: string; trackId: string }) => z.object({ purchaseId: z.string().uuid(), trackId: z.string().uuid() }).parse(input))

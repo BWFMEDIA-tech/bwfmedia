@@ -6,7 +6,7 @@ import { ArtistStoreSection } from "@/components/store/ArtistStoreSection";
 import { ArtistEventsSection } from "@/components/artist/ArtistEventsSection";
 import { PwywStorefront, PwywPriceDialog } from "@/components/pwyw/PwywStorefront";
 import { ProfilePwywPicker } from "@/components/pwyw/ProfilePwywPicker";
-import { listPwywProducts } from "@/lib/pwyw.functions";
+import { listPwywProducts, listMyPurchasedTracks, createPwywDownload } from "@/lib/pwyw.functions";
 import { pwywProductForTrack } from "@/lib/pwyw-profile";
 import { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import {
@@ -15,6 +15,7 @@ import {
   ListMusic, ThumbsUp, Headphones, Settings,
   Upload, Image as ImageIcon, FileText, Music, Video as VideoIcon,
   DollarSign as Dollar, Trophy, Flame, Crown,
+  Download, Loader2,
 } from "lucide-react";
 import { getArtistMeta } from "@/lib/artist-meta.functions";
 import { useSuspenseQuery, useQuery, useMutation, useQueryClient, queryOptions } from "@tanstack/react-query";
@@ -752,6 +753,23 @@ function PopularTracks({ artistId, tracks, isOwner, artistName, isAuthenticated 
     enabled: isAuthenticated && trackIds.length > 0,
   });
   const likedSet = new Set(myLikesQuery.data?.liked ?? []);
+  const ownedQuery = useQuery({
+    queryKey: ["my-purchased-tracks", trackIds],
+    queryFn: () => listMyPurchasedTracks({ data: { trackIds } }),
+    enabled: isAuthenticated && !isOwner && trackIds.length > 0,
+  });
+  const owned = ownedQuery.data?.owned ?? {};
+  const [downloadingId, setDownloadingId] = useState("");
+  async function downloadOwned(trackId: string) {
+    const purchaseId = owned[trackId];
+    if (!purchaseId) return;
+    setDownloadingId(trackId);
+    try {
+      const res = await createPwywDownload({ data: { purchaseId, trackId } });
+      window.location.assign(res.url);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Download unavailable"); }
+    finally { setDownloadingId(""); }
+  }
   const [likeOverrides, setLikeOverrides] = useState<Record<string, { liked: boolean; count: number }>>({});
   const [playOverrides, setPlayOverrides] = useState<Record<string, number>>({});
   // The shared player saves each real playback start; mirror the saved count here.
@@ -845,7 +863,13 @@ function PopularTracks({ artistId, tracks, isOwner, artistName, isAuthenticated 
                   likeMutation.mutate(t.id);
                 }}
               />
-              {product && (
+              {owned[t.id] ? (
+                <div className="flex justify-end pb-2">
+                  <button type="button" onClick={() => void downloadOwned(t.id)} disabled={downloadingId === t.id} aria-label={`Download ${t.title}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-brand-cyan/50 bg-brand-cyan/10 px-3 text-xs font-semibold text-brand-cyan hover:bg-brand-cyan/20 disabled:opacity-60">
+                    {downloadingId === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />} Download
+                  </button>
+                </div>
+              ) : product && (
                 <div className="flex justify-end pb-2">
                   <button type="button" onClick={() => setBuying(product)} aria-label={`Pay what you want for ${product.title}`} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-brand-cyan/50 px-3 text-xs font-semibold text-brand-cyan hover:bg-brand-cyan/10">
                     $ Pay What You Want{product.product_type !== "single" ? ` · ${product.product_type === "ep" ? "EP" : "Album"}: ${product.title}` : ""}
