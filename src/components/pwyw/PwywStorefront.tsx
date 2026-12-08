@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Disc3, Loader2, Music2, ShieldCheck } from "lucide-react";
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { SignedImg } from "@/components/ui/signed-img";
 import { listPwywProducts, createPwywCheckout } from "@/lib/pwyw.functions";
-import { formatUsd, parseUsdToCents, pwywSplit, validPwywAmount } from "@/lib/pwyw";
+import { formatUsd, parseUsdToCents, validPwywAmount } from "@/lib/pwyw";
 import { useAuth } from "@/lib/auth-context";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { assertDigitalPurchaseAllowed, useDigitalPurchasesAvailable } from "@/lib/purchase-policy";
@@ -25,7 +25,6 @@ export function PwywPriceDialog({ product, open, onOpenChange }: { product: any;
   const checkoutKey = useRef("");
   const cents = parseUsdToCents(amount);
   const valid = cents !== null && validPwywAmount(cents, product.min_price_cents, product.max_price_cents);
-  const split = useMemo(() => pwywSplit(valid && cents !== null ? cents : product.min_price_cents), [cents, valid, product.min_price_cents]);
   const suggestions = (product.suggested_prices_cents?.length ? product.suggested_prices_cents : [product.min_price_cents]) as number[];
 
   async function startCheckout() {
@@ -66,12 +65,10 @@ export function PwywPriceDialog({ product, open, onOpenChange }: { product: any;
       </div>
       <Slider min={product.min_price_cents} max={product.max_price_cents} step={1} value={[valid && cents !== null ? cents : product.min_price_cents]} onValueChange={([value]) => value !== undefined && setAmount((value / 100).toFixed(2))} aria-label="Choose your price in cents" />
       <div className="flex flex-wrap gap-2">{suggestions.map((price) => <Button key={price} type="button" variant={cents === price ? "default" : "outline"} size="sm" onClick={() => setAmount((price / 100).toFixed(2))}>{formatUsd(price)}</Button>)}</div>
-      <div className="grid grid-cols-3 gap-2 rounded-xl border p-4 text-center">
+      <div className="rounded-lg border p-4 text-center">
         <div><p className="text-xs text-muted-foreground">Fan pays</p><p className="font-semibold">{formatUsd(valid && cents !== null ? cents : 0)}</p></div>
-        <div><p className="text-xs text-muted-foreground">Artist share</p><p className="font-semibold text-primary">{formatUsd(split.artistCents)}</p></div>
-        <div><p className="text-xs text-muted-foreground">Tunevio share</p><p className="font-semibold">{formatUsd(split.platformCents)}</p></div>
       </div>
-      <p className="text-xs text-muted-foreground">60% artist / 40% Tunevio before processing fees, refunds, and taxes. Applicable tax appears at checkout.</p>
+      <p className="text-xs text-muted-foreground">Applicable tax appears at checkout.</p>
       {!purchasesAvailable && <p className="rounded-lg border p-3 text-sm text-muted-foreground">Tunevio for iPhone supports listening to purchases. Use the web app to make new purchases.</p>}
       <Button className="h-12 w-full text-base" disabled={!valid || pending || !purchasesAvailable} onClick={() => void startCheckout()}>{pending ? <Loader2 className="animate-spin" /> : <ShieldCheck />}Choose Your Price</Button>
       <p className="text-center text-xs text-muted-foreground">Secure checkout · purchase access appears in Library → Purchases</p>

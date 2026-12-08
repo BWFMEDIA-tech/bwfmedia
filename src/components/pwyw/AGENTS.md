@@ -1,0 +1,1 @@
+- Resolve PWYW product preview and saved artwork through the same selected-cover helper, preserving custom uploads; fan-payment presentation must not alter settlement or payout calculations.

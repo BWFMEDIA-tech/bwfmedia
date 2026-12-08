@@ -312,3 +312,8 @@
 - [x] Let visitors purchase physical products without mandatory sign-in while preserving verified signed-in ownership, server pricing, stock, shipping and webhook-only payment activation.
 - [x] Add a guest order receipt and verify owner/public visibility, checkout entry, mobile layout, focused tests and preview build without submitting a real charge.
 - [ ] Complete a test payment after Stripe test-mode automatic tax has a head-office address; Stripe currently rejects the guest session before an order is created.
+
+## Existing PWYW artwork and fan payments
+- [x] Reuse selected music covers in the product artwork preview and save payload, preserving custom replacements.
+- [x] Show fan payments only in PWYW checkout and reporting; preserve payment and payout rules.
+- [x] Focused tests pass; signed-in song selection loads existing artwork, and a real published release shows a chosen $25 payment without splits. No product save or purchase submitted.
