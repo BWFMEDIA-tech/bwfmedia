@@ -690,6 +690,7 @@ export function LandingPage() {
           >
             <a href="/blog" className="hover:text-foreground transition-colors">Blog</a>
             <a href="/pricing" className="hover:text-foreground transition-colors">Pricing</a>
+            <a href="/music-distribution" className="hover:text-foreground transition-colors">Music Distribution</a>
             <a href="/contact" className="hover:text-foreground transition-colors">Contact</a>
             <a href="/terms" className="hover:text-foreground transition-colors">Terms</a>
             <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>

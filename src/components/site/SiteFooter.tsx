@@ -22,6 +22,7 @@ const menuGroups: Array<{
       { label: "Studio Bookings", to: "/studio" },
       { label: "Stream Studio", to: "/stream-studio", adminOnly: true },
       { label: "Off Da Block", to: "/off-the-block" },
+      { label: "Music Distribution", to: "/music-distribution" },
       { label: "Artist Interviews", href: "/#services" },
       { label: "Music Videos", href: "/#services" },
       { label: "Viral Clips", href: "/#services" },
@@ -35,7 +36,6 @@ const menuGroups: Array<{
       { label: "Audience", href: "/#audience" },
       { label: "Contact", to: "/contact" },
       { label: "Blog", to: "/blog" },
-      { label: "Music Distribution", to: "/music-distribution" },
     ],
   },
   {
