@@ -340,3 +340,8 @@
 - [x] Show true monthly listener totals and live follow counts without exposing private events or inventing verification.
 - [x] Verify mobile/tablet/desktop, existing follow flow and focused tests; 191 tests passed, real images loaded, following persisted after reload, owner editing opened existing settings.
 - Artist verification is intentionally omitted: existing host verification, rank and application approval do not establish artist verification; no new verification records or infrastructure were created.
+
+## SEO Phase 2
+- [ ] Audit public/private indexing, canonicals, metadata, sitemap and social previews without changing business systems.
+- [ ] Repair public sitemap and accurate site/breadcrumb/artist structured data; retain existing security boundaries.
+- [ ] Verify signed-out content, internal links, mobile diagnostics and Google evidence; report field-performance limits.

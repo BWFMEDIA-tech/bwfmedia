@@ -1,5 +1,6 @@
 import { createRouter, useRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+import { applySeoPolicy } from "@/lib/seo";
 
 function DefaultErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
@@ -63,5 +64,6 @@ export const getRouter = () => {
     defaultErrorComponent: DefaultErrorComponent as any,
   });
 
+  applySeoPolicy(router.flatRoutes);
   return router;
 };
