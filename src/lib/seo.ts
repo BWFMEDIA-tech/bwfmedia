@@ -54,13 +54,14 @@ export function artistSchema(input: { name: string; url: string; genre?: string 
 }
 
 /** Extend leaf head() definitions, never add canonicals or noindex to the root. */
+const seoWrappedRoutes = new WeakSet<AnyRoute>();
 export function applySeoPolicy(routes: AnyRoute[]) {
   for (const route of routes) {
-    if (route.id === '__root__' || route.children?.length) continue;
+    if (route.id === '__root__' || route.children?.length || seoWrappedRoutes.has(route)) continue;
     const originalHead = route.options.head;
-    route.update({ head: (context) => {
-      const original = originalHead?.(context) ?? {};
-      const path = normalizeSeoPath(route.fullPath.replace(/\$([\w]+)/g, (_, key: string) =>
+    route.update({ head: async (context) => {
+      const original = await originalHead?.(context) ?? {};
+      const path = normalizeSeoPath(route.fullPath.replace(/\$([\w]+)/g, (_: string, key: string) =>
         encodeURIComponent(String(context.params[key] ?? key))));
       const meta = [...(original.meta ?? [])];
       const titleEntry = meta.find((entry) => entry && 'title' in entry);
@@ -68,8 +69,7 @@ export function applySeoPolicy(routes: AnyRoute[]) {
       const descriptionEntry = meta.find((entry) => entry && 'name' in entry && entry.name === 'description');
       const description = descriptionEntry && 'content' in descriptionEntry ? String(descriptionEntry.content) : `${PUBLIC_SEO_PAGES[path] ?? 'Account tools'} on Tunevio.`;
       const add = (name: string, content: string, property = false) => {
-        const key = property ? 'property' : 'name';
-        if (!meta.some((entry) => entry && key in entry && entry[key] === name)) {
+        if (!meta.some((entry) => entry && (property ? 'property' in entry && entry.property === name : 'name' in entry && entry.name === name))) {
           meta.push(property ? { property: name, content } : { name, content });
         }
       };
@@ -83,16 +83,17 @@ export function applySeoPolicy(routes: AnyRoute[]) {
         const filtered = meta.filter((entry) => !(entry && 'name' in entry && entry.name === 'robots'));
         return { ...original, meta: [...filtered, { name: 'robots', content: 'noindex, follow' }] };
       }
-      const existingCanonical = original.links?.find((link) => link.rel === 'canonical');
+      const existingCanonical = original.links?.find((link) => link?.rel === 'canonical');
       const canonical = existingCanonical?.href ?? SEO_ORIGIN + path;
       // Existing dynamic heads own their canonical identity (legacy artist IDs resolve there).
       const filtered = meta.filter((entry) => !(entry && 'property' in entry && entry.property === 'og:url'));
       filtered.push({ property: 'og:url', content: canonical });
       return {
         ...original, meta: filtered,
-        links: [...(original.links ?? []).filter((link) => link.rel !== 'canonical'), { rel: 'canonical', href: canonical }],
+        links: [...(original.links ?? []).filter((link) => link?.rel !== 'canonical'), { rel: 'canonical', href: canonical }],
         scripts: [...(original.scripts ?? []), { type: 'application/ld+json', children: JSON.stringify(breadcrumbSchema(new URL(canonical).pathname, title.replace(/\s*[|—]\s*(TUNEVIO|Tunevio).*$/, ''))) }],
       };
     } });
+    seoWrappedRoutes.add(route);
   }
 }

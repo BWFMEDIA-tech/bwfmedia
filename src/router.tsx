@@ -64,6 +64,6 @@ export const getRouter = () => {
     defaultErrorComponent: DefaultErrorComponent as any,
   });
 
-  applySeoPolicy(router.flatRoutes);
+  applySeoPolicy(Object.values(router.routesById));
   return router;
 };

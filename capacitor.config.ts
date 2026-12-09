@@ -1,9 +1,9 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.lovable.tunevio',
+  appId: 'com.tunevio.app',
   appName: 'Tunevio',
-  webDir: 'dist',
+  webDir: 'native-web',
   server: {
     url: 'https://tunevio.com',
     cleartext: false,

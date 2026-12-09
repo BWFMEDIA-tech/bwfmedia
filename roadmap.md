@@ -345,3 +345,9 @@
 - [ ] Audit public/private indexing, canonicals, metadata, sitemap and social previews without changing business systems.
 - [ ] Repair public sitemap and accurate site/breadcrumb/artist structured data; retain existing security boundaries.
 - [ ] Verify signed-out content, internal links, mobile diagnostics and Google evidence; report field-performance limits.
+
+## Automated iPhone releases
+- [x] Align native bundle identifiers and prepare a dedicated remote-site native package.
+- [x] Add security-gated GitHub Actions archive, signed export, TestFlight upload, and secure cleanup.
+- [x] Workflow validation, 7 native/signing tests and 189 security tests passed; documented GitHub signing setup. Repaired prior SEO preview errors, 19 SEO tests passed, preview HTTP 200 and build OK.
+- [ ] Run first signed TestFlight upload, blocked until Apple signing secrets and Team ID are supplied in GitHub.

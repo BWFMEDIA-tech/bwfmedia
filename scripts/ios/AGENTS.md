@@ -1,0 +1,1 @@
+- Package iOS from a dedicated minimal native web directory while loading the existing HTTPS site; gate TestFlight releases on security tests and use ephemeral signing files from GitHub secrets, because server build output and private credentials must never enter native assets or repository history.
