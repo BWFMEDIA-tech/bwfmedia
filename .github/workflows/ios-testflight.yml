@@ -45,7 +45,7 @@ jobs:
     environment: testflight
     timeout-minutes: 60
     env:
-      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || '6V4844R2VV' }}
       ASC_KEY_ID: ${{ vars.ASC_KEY_ID || 'V8AKK5Q7AD' }}
       ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID || '59fb9a24-e1c0-4269-a556-63d21cb59df4' }}
       REQUESTED_VERSION: ${{ inputs.version }}

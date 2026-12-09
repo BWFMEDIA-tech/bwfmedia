@@ -350,4 +350,5 @@
 - [x] Align native bundle identifiers and prepare a dedicated remote-site native package.
 - [x] Add security-gated GitHub Actions archive, signed export, TestFlight upload, and secure cleanup.
 - [x] Workflow validation, 7 native/signing tests and 189 security tests passed; documented GitHub signing setup. Repaired prior SEO preview errors, 19 SEO tests passed, preview HTTP 200 and build OK.
-- [ ] Run first signed TestFlight upload, blocked until Apple signing secrets and Team ID are supplied in GitHub.
+- [x] Set the supplied Apple Team ID as the workflow default, preserving GitHub overrides.
+- [ ] Run first signed TestFlight upload, blocked until the four Apple signing secrets are supplied in the GitHub testflight environment.

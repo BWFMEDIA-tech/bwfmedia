@@ -10,7 +10,7 @@ The **iOS TestFlight** workflow uses the existing iPhone project with bundle ID 
 
 | Name | Value |
 | --- | --- |
-| `APPLE_TEAM_ID` | Your 10-character Apple Developer Team ID from Developer Membership. This is not the App Store Connect Issuer ID. |
+| `APPLE_TEAM_ID` | Already supplied as the workflow default `6V4844R2VV`. Set this variable only to override it. This is not the App Store Connect Issuer ID. |
 | `ASC_KEY_ID` | Already supplied as a workflow default. Set this variable only to override it. |
 | `ASC_ISSUER_ID` | Already supplied as a workflow default. Set this variable only to override it. |
 

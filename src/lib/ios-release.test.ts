@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest';
 import config from '../../capacitor.config';
 
 describe('Tunevio native release configuration', () => {
+  it('uses the supplied Apple Team ID unless GitHub overrides it', () => {
+    const workflow = readFileSync('.github/workflows/ios-testflight.yml', 'utf8');
+    expect(workflow).toContain("APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || '6V4844R2VV' }}");
+  });
   it('uses com.tunevio.app in Capacitor and both native configurations', () => {
     expect(config.appId).toBe('com.tunevio.app');
     const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
