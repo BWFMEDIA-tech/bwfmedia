@@ -6,17 +6,17 @@ import { LandingPage } from "@/components/tunevio/LandingPage";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Tunevio | Independent Music Streaming & Live Artist Battles" },
+      { title: "Tunevio | Stream Independent Music & Discover New Artists" },
       {
         name: "description",
         content:
-          "Discover independent music, stream songs and music videos, connect with unsigned artists, join live music events, and compete in real-time artist battles on Tunevio.",
+          "Discover independent music on Tunevio. Stream songs, watch music videos, connect with emerging artists, join live music events, and compete in exclusive artist battles.",
       },
-      { property: "og:title", content: "Tunevio | Independent Music Streaming & Live Artist Battles" },
+      { property: "og:title", content: "Tunevio | Stream Independent Music & Discover New Artists" },
       {
         property: "og:description",
         content:
-          "Discover independent music, stream songs and music videos, connect with unsigned artists, join live music events, and compete in real-time artist battles on Tunevio.",
+          "Discover independent music on Tunevio. Stream songs, watch music videos, connect with emerging artists, join live music events, and compete in exclusive artist battles.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://tunevio.com/" },

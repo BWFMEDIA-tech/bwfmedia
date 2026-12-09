@@ -20,7 +20,9 @@ export const Route = createFileRoute("/pricing")({
       { property: "og:description", content: "Explore Tunevio's free Artist Starter and optional listener, artist and label plans." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { property: "og:url", content: "https://tunevio.com/pricing" },
     ],
+    links: [{ rel: "canonical", href: "https://tunevio.com/pricing" }],
   }),
 });
 

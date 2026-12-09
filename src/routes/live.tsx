@@ -16,13 +16,15 @@ import { SignedImg } from "@/components/ui/signed-img";
 export const Route = createFileRoute("/live")({
   head: () => ({
     meta: [
-      { title: "Live Now — Tunevio" },
+      { title: "Live Music Events & Streams | Tunevio" },
+      { property: "og:url", content: "https://tunevio.com/live" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Discover and join all currently active live streams on Tunevio." },
       { property: "og:title", content: "Live Now on Tunevio" },
       { property: "og:description", content: "Join active live streams from Tunevio artists and hosts." },
     ],
+    links: [{ rel: "canonical", href: "https://tunevio.com/live" }],
   }),
   component: LivePage,
 });

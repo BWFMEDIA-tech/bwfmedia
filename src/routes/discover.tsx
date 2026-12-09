@@ -22,18 +22,22 @@ import { PlatformCapabilities } from "@/components/site/PlatformCapabilities";
 export const Route = createFileRoute("/discover")({
   head: () => ({
     meta: [
-      { title: "Discover — Tunevio" },
+      { title: "Discover New Music & Independent Artists | Tunevio" },
       {
         name: "description",
         content:
           "Browse, sign, get featured, and collaborate across Tunevio. Everything you need to build your music career in one place.",
       },
-      { property: "og:title", content: "Discover — Tunevio" },
+      { property: "og:title", content: "Discover New Music & Independent Artists | Tunevio" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: "https://tunevio.com/discover" },
       {
         property: "og:description",
         content: "The next starts here. Browse, sign, get featured, and collab across Tunevio.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://tunevio.com/discover" }],
   }),
   component: DiscoverPage,
 });

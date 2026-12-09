@@ -10,13 +10,14 @@ import { stageDestination } from "@/lib/live-stage-navigation";
 
 export const Route = createFileRoute("/play/")({
   head: () => ({ meta: [
-    { title: "Play Arena — TUNEVIO" },
+    { title: "Live Artist Battles | Tunevio Play Arena" },
+    { property: "og:url", content: "https://tunevio.com/play" },
     { name: "description", content: "Confirmed Freestyle battles and active live performances on Tunevio." },
     { property: "og:title", content: "Play Arena — TUNEVIO" },
     { property: "og:description", content: "Discover confirmed artist matchups and join live performances on Tunevio." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://tunevio.com/play" }] }),
   component: PlayArenaDashboard,
 });
 
