@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
 import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
+import { isNativeApp } from "@/lib/native-app";
 import { accountErrorMessage, safeAccountDestination } from "@/lib/account-access";
 
 export const Route = createFileRoute("/login")({
@@ -197,6 +198,8 @@ function LoginPage() {
           </button>
         </form>
 
+        {/* Apple Guideline 4.8: the iPhone app uses email sign-in only. */}
+        {!isNativeApp() && (<>
         <div className="my-4 flex items-center gap-3">
           <span className="h-px flex-1 bg-white/10" />
           <span className="font-cond text-[10px] uppercase tracking-[0.3em] text-bone/40">or</span>
@@ -217,6 +220,7 @@ function LoginPage() {
           </svg>
           {googleLoading ? "Connecting…" : "Continue with Google"}
         </button>
+        </>)}
 
         {failed && (
           <div className="mt-4 rounded-md border border-blood/40 bg-blood/10 p-3 text-center">
