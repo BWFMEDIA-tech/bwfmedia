@@ -170,13 +170,13 @@ export function MediaCard({
   footer,
 }: MediaCardProps) {
   const body = (
-    <CardShell className="border-tv-cyan/25 p-3 hover:border-tv-cyan/50">
+    <CardShell className="border-transparent bg-transparent p-2 hover:border-transparent hover:bg-tv-card md:hover:shadow-[0_24px_48px_-24px_rgba(0,0,0,0.95)]">
       <div className="tv-artwork-controls relative">
         <Artwork
           src={imageUrl}
           alt={title}
           rounded={shape === "circle" ? "rounded-full" : "rounded-xl"}
-          className="aspect-square w-full ring-1 ring-tv-cyan/40"
+          className="aspect-square w-full shadow-[0_14px_32px_-14px_rgba(0,0,0,0.9)]"
         />
         {badge ? <div className="absolute left-2 top-2">{badge}</div> : null}
         {onPlay ? (
@@ -192,9 +192,9 @@ export function MediaCard({
           </div>
         ) : null}
       </div>
-      <div className={cn("mt-3", shape === "circle" && "text-center")}>
-        <p className="truncate text-base font-bold text-white">{title}</p>
-        {subtitle ? <p className="mt-1 truncate text-sm text-white/55">{subtitle}</p> : null}
+      <div className={cn("mt-2.5 px-0.5", shape === "circle" && "text-center")}>
+        <p className="truncate text-[15px] font-semibold tracking-tight text-foreground">{title}</p>
+        {subtitle ? <p className="mt-0.5 truncate text-sm text-muted-foreground">{subtitle}</p> : null}
         {footer}
       </div>
     </CardShell>
