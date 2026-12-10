@@ -7,6 +7,9 @@
 - [ ] Verify on physical iPhone and Apple sandbox; requires a new signed native build and configured Apple purchase credentials
 - [x] Create real Tunevio iOS RevenueCat App Store connection and save its retrieved public appl_ SDK key; supplied V8AKK5Q7AD is an Apple Key ID
 - [ ] Configure private Apple purchase credentials, attach Apple products and configure the RevenueCat callback; requires the owner's Apple credentials and RevenueCat settings
+- [x] Register and read back all five existing subscription product IDs under the real Tunevio iOS RevenueCat app; no Apple prices or website payments changed
+- [ ] Help owner find the In-app purchase key configuration upload and confirm Valid credentials; private .p8 must be uploaded directly to RevenueCat
+- [ ] Publish the existing renewal callback before configuring RevenueCat delivery; published endpoint currently returns 404
 - [ ] Verify real song playback after the new binary is installed; current preview Home playlists and Charts contain no playable tracks for this check
 
 ## Image loading
