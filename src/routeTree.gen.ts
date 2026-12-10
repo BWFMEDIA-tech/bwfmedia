@@ -57,6 +57,7 @@ import { Route as RightsRouteImport } from './routes/rights'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SitemapRouteImport } from './routes/sitemap'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StoreRouteImport } from './routes/store'
 import { Route as StreamStudioRouteImport } from './routes/stream-studio'
@@ -409,6 +410,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapRoute = SitemapRouteImport.update({
+  id: '/sitemap',
+  path: '/sitemap',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -1041,6 +1047,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRouteWithChildren
   '/signup': typeof SignupRoute
+  '/sitemap': typeof SitemapRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/store': typeof StoreRoute
   '/stream-studio': typeof StreamStudioRoute
@@ -1201,6 +1208,7 @@ export interface FileRoutesByTo {
   '/rights': typeof RightsRoute
   '/search': typeof SearchRoute
   '/signup': typeof SignupRoute
+  '/sitemap': typeof SitemapRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/store': typeof StoreRoute
   '/stream-studio': typeof StreamStudioRoute
@@ -1365,6 +1373,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRouteWithChildren
   '/signup': typeof SignupRoute
+  '/sitemap': typeof SitemapRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/store': typeof StoreRoute
   '/stream-studio': typeof StreamStudioRoute
@@ -1530,6 +1539,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/signup'
+    | '/sitemap'
     | '/sitemap.xml'
     | '/store'
     | '/stream-studio'
@@ -1690,6 +1700,7 @@ export interface FileRouteTypes {
     | '/rights'
     | '/search'
     | '/signup'
+    | '/sitemap'
     | '/sitemap.xml'
     | '/store'
     | '/stream-studio'
@@ -1853,6 +1864,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/signup'
+    | '/sitemap'
     | '/sitemap.xml'
     | '/store'
     | '/stream-studio'
@@ -2017,6 +2029,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRouteWithChildren
   SignupRoute: typeof SignupRoute
+  SitemapRoute: typeof SitemapRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StoreRoute: typeof StoreRoute
   StreamStudioRoute: typeof StreamStudioRoute
@@ -2414,6 +2427,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap': {
+      id: '/sitemap'
+      path: '/sitemap'
+      fullPath: '/sitemap'
+      preLoaderRoute: typeof SitemapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -3404,6 +3424,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRouteWithChildren,
   SignupRoute: SignupRoute,
+  SitemapRoute: SitemapRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StoreRoute: StoreRoute,
   StreamStudioRoute: StreamStudioRoute,

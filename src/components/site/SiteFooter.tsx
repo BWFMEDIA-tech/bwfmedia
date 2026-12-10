@@ -35,6 +35,7 @@ const menuGroups: Array<{
       { label: "Audience", href: "/#audience" },
       { label: "Contact", to: "/contact" },
       { label: "Blog", to: "/blog" },
+      { label: "Sitemap", to: "/sitemap" },
     ],
   },
   {
