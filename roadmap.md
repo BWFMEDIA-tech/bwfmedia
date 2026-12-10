@@ -1,11 +1,13 @@
 # Roadmap
 
 ## Native iPhone playback and Apple subscriptions
-- [ ] Add native background playback and lock-screen commands using the shared music queue, preserving stream qualification and live audio independence
-- [ ] Add StoreKit purchase/restore and server-verified Apple entitlement support while preserving Stripe website checkout
-- [ ] Add native packaging instructions and tests; validate browser regression flow
+- [x] Add native background playback and lock-screen commands using the shared music queue, preserving stream qualification and live audio independence
+- [x] Add StoreKit purchase/restore and server-verified Apple entitlement support while preserving Stripe website checkout
+- [x] Generate/sync the iOS project, add native packaging instructions and safety tests; signed-in Billing and unchanged website pricing verified, unauthorized callback returns 401, preview build OK
 - [ ] Verify on physical iPhone and Apple sandbox; requires a new signed native build and configured Apple purchase credentials
-- [ ] Complete real RevenueCat App Store connection and save its public appl_ key; supplied V8AKK5Q7AD is an Apple Key ID, not the RevenueCat SDK key
+- [x] Create real Tunevio iOS RevenueCat App Store connection and save its retrieved public appl_ SDK key; supplied V8AKK5Q7AD is an Apple Key ID
+- [ ] Configure private Apple purchase credentials, attach Apple products and configure the RevenueCat callback; requires the owner's Apple credentials and RevenueCat settings
+- [ ] Verify real song playback after the new binary is installed; current preview Home playlists and Charts contain no playable tracks for this check
 
 ## Image loading
 - [x] Measure visitor speed and inspect real Home artwork/thumbnail requests

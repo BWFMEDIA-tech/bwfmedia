@@ -12,8 +12,8 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", exact: "8.4.1"),
-        .package(name: "RevenuecatPurchasesCapacitor", path: "../../../../persist/node_modules/@revenuecat/purchases-capacitor"),
-        .package(name: "TunevioNativeAudioSession", path: "../../../../persist/node_modules/@tunevio/native-audio-session")
+        .package(name: "RevenuecatPurchasesCapacitor", path: "../../../node_modules/@revenuecat/purchases-capacitor"),
+        .package(name: "TunevioNativeAudioSession", path: "../../../node_modules/@tunevio/native-audio-session")
     ],
     targets: [
         .target(

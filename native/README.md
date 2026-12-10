@@ -20,7 +20,7 @@ The installed RevenueCat Capacitor SDK uses StoreKit for these existing App Stor
 | Artist Pro | com.tunevio.app.artistpro.monthly |
 | Label | com.tunevio.app.label.monthly |
 
-In RevenueCat, create/connect the real App Store app with bundle ID `com.tunevio.app`, attach the existing Apple products and Apple In-App Purchase credentials. Its only app at implementation time was Test Store, not Apple. Set restore transfer behavior to **Keep with original App User ID** to avoid account reassignment. Save the public `appl_` SDK key in project settings as `REVENUECAT_APPLE_PUBLIC_SDK_KEY`. The public configuration endpoint exposes only this public SDK key; no private key leaves the server.
+The real **Tunevio iOS** App Store app with bundle ID `com.tunevio.app` was created in RevenueCat, and its public Apple SDK key is saved as `REVENUECAT_APPLE_PUBLIC_SDK_KEY`. Still attach the existing Apple products and Apple In-App Purchase credentials. Apple Key ID `V8AKK5Q7AD` alone is not a private key or the SDK key. Set restore transfer behavior to **Keep with original App User ID** to avoid account reassignment. The public configuration endpoint exposes only the public SDK key; no private key leaves the server.
 
 Configure RevenueCat's webhook URL `https://tunevio.com/api/public/hooks/revenuecat` with Authorization `Bearer <the existing REVENUECAT_WEBHOOK_SECRET>`. That shared secret is already stored but cannot be displayed. If it is not known in RevenueCat, replace it securely in both places. Publish before activating the callback.
 

@@ -1,5 +1,4 @@
 import { verifiedAppleSubscriptions } from './apple-subscription-validation';
-import { TUNEVIO_PLANS } from './tunevio-subscriptions.functions';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -17,13 +16,15 @@ export async function persistAppleSubscriptions(admin: SupabaseClient<Database>,
   const live = verified.filter((sub) => !sub.sandbox);
   const now = new Date().toISOString();
   // Expire missing/refunded/transferred rows too; never change Stripe subscriptions.
-  const { error: expireError } = await admin.from('subscriptions').update({ status: 'expired', current_period_end: now, updated_at: now })
-    .eq('user_id', userId).like('stripe_subscription_id', `apple:${userId}:%`);
-  if (expireError) throw new Error('Could not refresh Apple membership.');
-  if (!live.length) return { activePlans: [], sandbox: verified.some((s) => s.sandbox && s.active) };
+  if (!live.length) {
+    const { error } = await admin.from('subscriptions').update({ status: 'expired', current_period_end: now, updated_at: now })
+      .eq('user_id', userId).like('stripe_subscription_id', `apple:${userId}:%`);
+    if (error) throw new Error('Could not refresh Apple membership.');
+    return { activePlans: [], sandbox: verified.some((s) => s.sandbox && s.active) };
+  }
   const rows = live.map((sub) => ({
     user_id: userId, stripe_subscription_id: `apple:${userId}:${sub.productId}`, stripe_customer_id: `apple:${userId}`,
-    product_id: sub.productId, price_id: sub.planId, plan_type: sub.planId, role: TUNEVIO_PLANS[sub.planId].role,
+    product_id: sub.productId, price_id: sub.planId, plan_type: sub.planId, role: sub.planId === 'artist_pro' || sub.planId === 'label_plan' ? 'artist' : 'listener',
     // Actual Apple price is localized and comes from StoreKit, not the US website list.
     price_cents: null, billing_interval: 'month', environment: 'live', status: sub.active ? 'active' : 'expired',
     current_period_start: sub.start, current_period_end: sub.end, start_date: sub.start, renewal_date: sub.end,
@@ -31,5 +32,9 @@ export async function persistAppleSubscriptions(admin: SupabaseClient<Database>,
   }));
   const { error } = await admin.from('subscriptions').upsert(rows, { onConflict: 'stripe_subscription_id' });
   if (error) throw new Error('Could not save verified Apple membership. Restore purchases to retry.');
+  const { error: expireError } = await admin.from('subscriptions').update({ status: 'expired', current_period_end: now, updated_at: now })
+    .eq('user_id', userId).like('stripe_subscription_id', `apple:${userId}:%`)
+    .not('stripe_subscription_id', 'in', `(${rows.map((r) => r.stripe_subscription_id).join(',')})`);
+  if (expireError) throw new Error('Could not refresh Apple membership.');
   return { activePlans: live.filter((s) => s.active).map((s) => s.planId), sandbox: false };
 }

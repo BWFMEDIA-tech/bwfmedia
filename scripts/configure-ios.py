@@ -1,5 +1,6 @@
 """Idempotently configure Capacitor's generated iPhone app for music playback."""
 import plistlib
+import re
 from pathlib import Path
 path = Path('ios/App/App/Info.plist')
 if not path.exists():
@@ -16,3 +17,9 @@ data['NSCameraUsageDescription'] = 'Tunevio uses your camera for live video broa
 with path.open('wb') as file:
     plistlib.dump(data, file, sort_keys=False)
 print('Configured background audio and live camera/microphone permission descriptions.')
+package = Path('ios/App/CapApp-SPM/Package.swift')
+if package.exists():
+    text = package.read_text()
+    # The sandbox's dependency symlink must not become a machine-specific Xcode path.
+    text = re.sub(r'path: "[^\"]*node_modules/', 'path: "../../../node_modules/', text)
+    package.write_text(text)

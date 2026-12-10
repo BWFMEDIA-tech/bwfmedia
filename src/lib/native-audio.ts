@@ -6,7 +6,7 @@ export function hasNativeMusicSession(): boolean {
 }
 
 export function isLiveProductionPath(path: string): boolean {
-  return /^\/(stream-studio|mic-drop|live-stage|stream|stage)(\/|$)/.test(path) || /^\/play\/[^/]+/.test(path);
+  return /^\/(stream-studio|mic-drop|live-stage|stream|stage|broadcast|go-live|play)(\/|$)/.test(path);
 }
 
 export async function activateNativeMusic(): Promise<void> {
