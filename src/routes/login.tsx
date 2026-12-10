@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
 import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
-import { isNativeApp } from "@/lib/native-app";
 import { accountErrorMessage, safeAccountDestination } from "@/lib/account-access";
 
 export const Route = createFileRoute("/login")({
@@ -36,6 +35,7 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [appleLoading, setAppleLoading] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
 
   // If a session already exists (e.g. returning from Google OAuth), move on.
@@ -68,6 +68,30 @@ function LoginPage() {
       cancelled = true;
     };
   }, [next, nav]);
+
+  const onApple = async () => {
+    setFailed(null);
+    setAppleLoading(true);
+    try {
+      try { if (next) sessionStorage.setItem("bwf:post-login", next); } catch { /* Optional storage. */ }
+      const result = await lovable.auth.signInWithOAuth("apple", {
+        redirect_uri: window.location.origin + "/login",
+      });
+      if (result.error) {
+        toast.error(result.error.message ?? "Apple sign-in failed");
+        return;
+      }
+      try { window.localStorage.setItem("tunevio:has-account", "1"); } catch { /* Storage unavailable. */ }
+      if (result.redirected) return;
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data.user) throw new Error("Sign-in did not complete");
+      await nav({ to: next ?? "/home", replace: true });
+    } catch {
+      toast.error("Unable to connect to Apple. Please try again.");
+    } finally {
+      setAppleLoading(false);
+    }
+  };
 
   const onGoogle = async () => {
     setFailed(null);
@@ -198,8 +222,6 @@ function LoginPage() {
           </button>
         </form>
 
-        {/* Apple Guideline 4.8: the iPhone app uses email sign-in only. */}
-        {!isNativeApp() && (<>
         <div className="my-4 flex items-center gap-3">
           <span className="h-px flex-1 bg-white/10" />
           <span className="font-cond text-[10px] uppercase tracking-[0.3em] text-bone/40">or</span>
@@ -220,7 +242,17 @@ function LoginPage() {
           </svg>
           {googleLoading ? "Connecting…" : "Continue with Google"}
         </button>
-        </>)}
+
+        {/* Apple Guideline 4.8: Sign in with Apple sits beside Google at the same size. */}
+        <button
+          type="button"
+          onClick={onApple}
+          disabled={appleLoading}
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-md bg-white py-3 text-sm font-medium text-black transition-opacity hover:opacity-90 disabled:opacity-50"
+          style={{ fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif" }}
+        >
+          {appleLoading ? "Connecting…" : "Continue with Apple"}
+        </button>
 
         {failed && (
           <div className="mt-4 rounded-md border border-blood/40 bg-blood/10 p-3 text-center">
