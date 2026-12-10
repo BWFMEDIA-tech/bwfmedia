@@ -47,7 +47,7 @@ export function IntroSplash() {
         if (!started) setShow(false);
       });
     };
-    logoHoldRef.current = window.setTimeout(startVideo, 1400);
+    logoHoldRef.current = window.setTimeout(startVideo, 2400);
     // Fail-safe: never leave the splash up longer than the clip can be.
     const failSafe = window.setTimeout(() => setShow(false), 14000);
     return () => {
@@ -71,20 +71,25 @@ export function IntroSplash() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] bg-background"
+      className="tunevio-intro fixed inset-0 z-[100] bg-background"
       role="dialog"
       aria-label="Tunevio intro"
       onClick={unlockSound}
     >
-      {!playing && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <img src={logoAsset.url} alt="Tunevio" className="h-44 w-auto max-w-[70%] object-contain" fetchPriority="high" />
+      <div className="tunevio-intro-reveal absolute inset-0 flex items-center justify-center" data-playing={playing}>
+        <div className="tunevio-intro-mark">
+          <span className="tunevio-intro-pulse" aria-hidden="true" />
+          <span className="tunevio-intro-pulse tunevio-intro-pulse-delayed" aria-hidden="true" />
+          <div className="tunevio-intro-logo">
+            <img src={logoAsset.url} alt="Tunevio" className="h-full w-full object-contain" fetchPriority="high" />
+            <span className="tunevio-intro-sweep" aria-hidden="true" />
+          </div>
         </div>
-      )}
+      </div>
       <video
         ref={videoRef}
         src={introAsset.url}
-        className={`relative h-full w-full object-contain ${playing ? "opacity-100" : "opacity-0"}`}
+        className={`tunevio-intro-video relative h-full w-full object-contain ${playing ? "opacity-100" : "opacity-0"}`}
         preload="auto"
         playsInline
         onPlaying={() => setPlaying(true)}
