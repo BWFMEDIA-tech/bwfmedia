@@ -30,6 +30,10 @@ function BillingPage() {
   }, [user]);
 
   async function openPortal() {
+    if (sub?.stripe_subscription_id?.startsWith("apple:")) {
+      window.location.href = "https://apps.apple.com/account/subscriptions";
+      return;
+    }
     setPortalLoading(true);
     try {
       const result = await createTunevioPortal({

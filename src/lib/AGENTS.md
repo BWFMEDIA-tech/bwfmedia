@@ -7,3 +7,5 @@
 - Keep a live freestyle battle's two performers out of the Stream Studio stage ARTIST box (exclusion driven by src/lib/freestyle-stage.ts), because they belong only in the battle's own A/B video boxes; the box releases when the battle stops being live.
 - Recover assigned Freestyle remote camera subscriptions on publish/reconnect and render muted inline video with gesture retry, because mobile playback must not depend on the separate Studio stage grid being mounted.
 - Batch thumbnail signing through existing endpoints in groups of at most 50 and release public artwork before private queue fallback, because per-image calls and unrelated authorization waits delay visible photos.
+- Native music uses the shared HTML audio player with an iOS session bridge, never a second queue; activate only for music and leave live-room audio ownership intact.
+- Apple subscriptions are re-read server-side through RevenueCat for the authenticated account and persisted only after provider ownership checks; never persist sandbox grants in the legacy subscription table because its access helpers do not filter environment.

@@ -1,5 +1,12 @@
 # Roadmap
 
+## Native iPhone playback and Apple subscriptions
+- [ ] Add native background playback and lock-screen commands using the shared music queue, preserving stream qualification and live audio independence
+- [ ] Add StoreKit purchase/restore and server-verified Apple entitlement support while preserving Stripe website checkout
+- [ ] Add native packaging instructions and tests; validate browser regression flow
+- [ ] Verify on physical iPhone and Apple sandbox; requires a new signed native build and configured Apple purchase credentials
+- [ ] Complete real RevenueCat App Store connection and save its public appl_ key; supplied V8AKK5Q7AD is an Apple Key ID, not the RevenueCat SDK key
+
 ## Image loading
 - [x] Measure visitor speed and inspect real Home artwork/thumbnail requests
 - [x] Batch thumbnail signing without changing permissions; release public artwork before private fallback

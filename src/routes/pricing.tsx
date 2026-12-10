@@ -1,5 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { isNativeIOS, purchaseApplePlan, withApplePurchases } from "@/lib/apple-purchases";
+import { APPLE_PRODUCTS, type ApplePlanId } from "@/lib/apple-products";
+import { getApplePurchaseConfiguration, syncMyAppleSubscription } from "@/lib/apple-subscriptions.functions";
 import { Check, Loader2, Sparkles, X } from "lucide-react";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
@@ -44,6 +48,43 @@ function PricingPage() {
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [loadingPlan, setLoadingPlan] = useState<TunevioPlanId | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [nativeIOS, setNativeIOS] = useState(false);
+  const [appleKey, setAppleKey] = useState<string | null>(null);
+  const [applePrices, setApplePrices] = useState<Record<string, string>>({});
+  const [restoring, setRestoring] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const appleConfiguration = useServerFn(getApplePurchaseConfiguration);
+  const syncApple = useServerFn(syncMyAppleSubscription);
+  const stripeCheckout = useServerFn(createTunevioCheckout);
+
+  useEffect(() => { setNativeIOS(isNativeIOS()); }, []);
+  useEffect(() => {
+    if (!nativeIOS) return;
+    let disposed = false;
+    setApplePrices({});
+    void appleConfiguration().then(async ({ publicKey }) => {
+      if (disposed) return;
+      setAppleKey(publicKey);
+      if (!publicKey || !user) return;
+      const prices = await withApplePurchases(user.id, publicKey, async (sdk) => {
+        const { products } = await sdk.getProducts({ productIdentifiers: Object.values(APPLE_PRODUCTS) });
+        return Object.fromEntries(products.map((p) => [p.identifier, p.priceString]));
+      });
+      if (!disposed) setApplePrices(prices);
+    }).catch(() => { if (!disposed) setError("Apple subscriptions are not available yet. Please try again later."); });
+    return () => { disposed = true; };
+  }, [nativeIOS, user?.id, appleConfiguration]);
+
+  async function restoreApple() {
+    if (!user || !appleKey) return;
+    setRestoring(true); setError(null); setNotice(null);
+    try {
+      await withApplePurchases(user.id, appleKey, async (sdk) => { await sdk.restorePurchases(); });
+      const result = await syncApple();
+      setNotice(result.sandbox ? "Sandbox purchase verified. Live membership access is unchanged." : result.activePlans.length ? "Your Apple subscription has been restored." : "No active Apple subscription was found for this Tunevio account.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not restore purchases."); }
+    finally { setRestoring(false); }
+  }
 
   const plans = useMemo(
     () => (Object.keys(TUNEVIO_PLANS) as TunevioPlanId[]).filter((id) => TUNEVIO_PLANS[id].role === tab),
@@ -58,7 +99,14 @@ function PricingPage() {
     setLoadingPlan(planId);
     setError(null);
     try {
-      const result = await createTunevioCheckout({
+      if (isNativeIOS()) {
+        if (!appleKey || !(planId in APPLE_PRODUCTS)) throw new Error("Apple subscriptions are not available yet.");
+        await purchaseApplePlan(user.id, appleKey, planId as ApplePlanId);
+        const result = await syncApple();
+        setNotice(result.sandbox ? "Sandbox purchase verified. Live membership access is unchanged." : result.activePlans.length ? "Your Apple membership is active." : "Your purchase is awaiting verification. Use Restore purchases to check again.");
+        return;
+      }
+      const result = await stripeCheckout({
         data: {
           planId,
           environment: getStripeEnvironment(),
@@ -94,7 +142,7 @@ function PricingPage() {
             Premium streaming for fans. Pro tools for artists and labels. Cancel anytime.
           </p>
           <div className="mt-5 mx-auto max-w-xl">
-            <p className="text-sm text-muted-foreground">Artists can start free with Artist Starter. Paid plans include a 30-day free trial — you won't be charged until day 31. Cancel anytime.</p>
+            <p className="text-sm text-muted-foreground">{nativeIOS ? "Artists can start free with Artist Starter. Apple displays your local price and any eligible introductory offer before you confirm." : "Artists can start free with Artist Starter. Paid plans include a 30-day free trial — you won't be charged until day 31. Cancel anytime."}</p>
           </div>
         </div>
 
@@ -121,6 +169,8 @@ function PricingPage() {
             {error}
           </div>
         )}
+        {notice && <p role="status" className="mb-6 text-center text-sm text-primary">{notice}</p>}
+        {nativeIOS && !appleKey && <p className="mb-6 text-center text-sm text-muted-foreground">Apple subscriptions are not available in this version yet.</p>}
 
         <div className="grid gap-6 md:grid-cols-3">
           {plans.map((planId) => {
@@ -143,11 +193,11 @@ function PricingPage() {
                 )}
                 <h2 className="text-xl font-semibold text-primary">{plan.label}</h2>
                 <div className="mt-3 flex items-baseline gap-1">
-                  <span className="text-4xl font-bold">${plan.priceCents === 0 ? "0" : (plan.priceCents / 100).toFixed(2)}</span>
+                  <span className={nativeIOS && plan.priceCents > 0 ? "text-2xl font-bold" : "text-4xl font-bold"}>{nativeIOS && plan.priceCents > 0 ? applePrices[APPLE_PRODUCTS[planId as ApplePlanId]] ?? "Unavailable" : `$${plan.priceCents === 0 ? "0" : (plan.priceCents / 100).toFixed(2)}`}</span>
                   <span className="text-muted-foreground text-sm">/month</span>
                 </div>
                 <div className="mt-2 text-xs font-semibold text-muted-foreground">
-                  {plan.priceCents === 0 ? "Included free" : "First 30 days free"}
+                  {plan.priceCents === 0 ? "Included free" : nativeIOS ? "Billed through Apple" : "First 30 days free"}
                 </div>
                 <ul className="mt-6 mb-6 flex-1 space-y-4 border-t border-border pt-5 text-sm">
                   {FEATURES[planId].map((f) => (
@@ -159,19 +209,27 @@ function PricingPage() {
                 </ul>
                 <Button
                   onClick={() => (plan.priceCents === 0 ? (window.location.href = "/signup") : startCheckout(planId))}
-                  disabled={loadingPlan === planId}
+                  disabled={loadingPlan !== null || restoring || (nativeIOS && plan.priceCents > 0 && Boolean(user) && !applePrices[APPLE_PRODUCTS[planId as ApplePlanId]])}
                   className={`h-auto min-h-12 w-full whitespace-normal rounded-full px-4 py-3 font-semibold ${
                     isHighlighted
                       ? "bg-primary text-primary-foreground hover:bg-primary/90"
                       : "bg-foreground text-background hover:bg-foreground/90"
                   }`}
                 >
-                  {loadingPlan === planId ? <Loader2 className="h-4 w-4 animate-spin" /> : plan.priceCents === 0 ? "Get started free" : "Start 30-day free trial"}
+                  {loadingPlan === planId ? <Loader2 className="h-4 w-4 animate-spin" /> : plan.priceCents === 0 ? "Get started free" : nativeIOS ? user ? "Subscribe with Apple" : "Sign in to subscribe" : "Start 30-day free trial"}
                 </Button>
               </div>
             );
           })}
         </div>
+
+        {nativeIOS && <div className="mt-8 flex flex-wrap justify-center gap-4 text-sm">
+          <Button variant="outline" onClick={restoreApple} disabled={!user || !appleKey || restoring || loadingPlan !== null}>{restoring ? <Loader2 className="h-4 w-4 animate-spin" /> : "Restore purchases"}</Button>
+          <Button variant="ghost" asChild><a href="https://apps.apple.com/account/subscriptions">Manage Apple subscriptions</a></Button>
+          <Button variant="link" asChild><Link to="/terms">Terms</Link></Button>
+          <Button variant="link" asChild><Link to="/privacy">Privacy</Link></Button>
+          <p className="basis-full text-center text-muted-foreground">Subscriptions renew monthly unless canceled in your Apple account settings.</p>
+        </div>}
 
         {tab === "listener" && (
           <div className="mt-12 text-center text-sm text-muted-foreground">

@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { incrementTrackPlayCount, updatePlaybackProgress } from "@/lib/play-counts.functions";
 
 import { PlaybackProgress } from "@/lib/playback-progress";
+import { activateNativeMusic } from "@/lib/native-audio";
 
 /** Fired after a play has been saved; detail = { trackId, playCount }. */
 export const PLAY_COUNT_EVENT = "tunevio:play-count";
@@ -111,6 +112,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (token !== playTokenRef.current || audioRef.current !== a) return;
     if (a.src !== src) a.src = src;
     try {
+      await activateNativeMusic();
+      if (token !== playTokenRef.current || audioRef.current !== a) return;
       await a.play();
     } catch {
       setState((p) => ({ ...p, isPlaying: false }));
@@ -222,7 +225,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setState((p) => ({ ...p, track: t, queue: nextQueue, isPlaying: true, progress: 0 }));
   }, [playAudio]);
 
-  const pause = useCallback(() => { audioRef.current?.pause(); }, []);
+  const pause = useCallback(() => { ++playTokenRef.current; audioRef.current?.pause(); }, []);
 
   const toggle = useCallback(() => {
     const a = audioRef.current; const s = stateRef.current;
