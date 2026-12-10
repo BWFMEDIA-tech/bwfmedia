@@ -178,7 +178,7 @@ function VideosPage() {
   return <div className="video-cinema min-h-screen bg-background text-foreground font-body">
     <header className="cinema-header border-b border-border">
       <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-4 px-5 py-4 sm:px-10 lg:px-14">
-        <Link to="/" aria-label="Tunevio home" className="shrink-0"><img src={logo.url} alt="Tunevio" className="w-28 sm:w-36" /></Link>
+        <Link to="/" aria-label="Tunevio home" className="shrink-0"><img src={logo.url} alt="Tunevio" className="h-10 sm:h-11 xl:h-12 w-auto object-contain" /></Link>
         <span className="hidden border-l border-border pl-4 text-xs font-semibold text-muted-foreground sm:block">VIDEO NETWORK</span>
         <nav aria-label="Video navigation" className="order-3 flex w-full items-center gap-1 overflow-x-auto sm:order-none sm:w-auto">
           {["Discover", "My List", ...(canUpload ? ["My Videos"] : [])].map(name => <Button key={name} variant="ghost" onClick={() => setTab(name)} aria-pressed={tab === name} className={tab === name ? "text-foreground cinema-tab-active" : "text-muted-foreground"}>{name === "My List" && <Bookmark />}{name}</Button>)}
