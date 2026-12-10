@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { incrementTrackPlayCount, updatePlaybackProgress } from "@/lib/play-counts.functions";
 
 import { PlaybackProgress } from "@/lib/playback-progress";
+import { signVideoPath } from "@/lib/video-urls";
+import { claimMedia } from "@/lib/player-media";
 import { activateNativeMusic } from "@/lib/native-audio";
 
 /** Fired after a play has been saved; detail = { trackId, playCount }. */
@@ -14,6 +16,8 @@ export interface PlayerTrack {
   title: string;
   artist: string;
   audioUrl: string;
+  mediaType?: "audio" | "video";
+  videoUrl?: string;
   coverUrl?: string | null;
   durationSec?: number | null;
   artistId?: string | null;
@@ -35,6 +39,10 @@ interface PlayerState {
 }
 
 interface PlayerApi extends PlayerState {
+  videoMode: boolean;
+  setVideoMode: (value: boolean) => void;
+  mountVideo: (container: HTMLElement) => () => void;
+  playbackError: string;
   detailTrack: PlayerTrack | null;
   detailQueue: PlayerTrack[];
   openDetails: (track: PlayerTrack, queue?: PlayerTrack[]) => void;
@@ -61,7 +69,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setDetailQueue(queue ?? [track]);
   }, []);
   const closeDetails = useCallback(() => setDetailTrack(null), []);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioRef = useRef<HTMLMediaElement | null>(null);
+  const musicRef = useRef<HTMLAudioElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const parkingRef = useRef<HTMLDivElement | null>(null);
+  const [videoMode, setVideoMode] = useState(true);
+  const [playbackError, setPlaybackError] = useState("");
+  const mountVideo = useCallback((container: HTMLElement) => {
+    const video = videoRef.current;
+    if (video) container.appendChild(video);
+    return () => { if (video && video.parentElement === container) parkingRef.current?.appendChild(video); };
+  }, []);
   const stateRef = useRef<PlayerState | null>(null);
   const playTokenRef = useRef(0);
   // One pending count per playback start; cleared once the audio really plays.
@@ -99,23 +117,32 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const playAudio = useCallback(async (track: PlayerTrack) => {
-    const a = audioRef.current;
+    const a = track.mediaType === "video" ? videoRef.current : musicRef.current;
     if (!a) return;
+    if (track.mediaType === "video") { pendingCountRef.current = null; progressSessionRef.current = null; }
+    claimMedia(a, audioRef.current);
+    audioRef.current = a;
+    a.volume = stateRef.current?.volume ?? 0.8;
+    setPlaybackError("");
     const token = ++playTokenRef.current;
-    if (progressSessionRef.current?.trackId !== track.id || a.ended) {
+    if (track.mediaType !== "video" && (progressSessionRef.current?.trackId !== track.id || a.ended)) {
       pendingCountRef.current = { token, trackId: track.id };
       progressSessionRef.current = null;
     } else if (pendingCountRef.current) {
       pendingCountRef.current.token = token;
     }
-    const src = (await getSignedAudioUrl(track.audioUrl)) ?? track.audioUrl;
+    const src = track.mediaType === "video"
+      ? await signVideoPath(track.videoUrl)
+      : (await getSignedAudioUrl(track.audioUrl)) ?? track.audioUrl;
     if (token !== playTokenRef.current || audioRef.current !== a) return;
+    if (!src) { setPlaybackError("This media is unavailable. Please try again."); setState(p => ({ ...p, isPlaying: false })); return; }
     if (a.src !== src) a.src = src;
     try {
-      await activateNativeMusic();
+      if (track.mediaType !== "video") await activateNativeMusic();
       if (token !== playTokenRef.current || audioRef.current !== a) return;
       await a.play();
     } catch {
+      if (token !== playTokenRef.current) return;
       setState((p) => ({ ...p, isPlaying: false }));
     }
   }, []);
@@ -124,10 +151,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const a = new Audio();
+    const video = document.createElement("video");
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.className = "h-full w-full object-contain";
+    video.setAttribute("aria-label", "Current music video");
+    videoRef.current = video;
+    musicRef.current = a;
+    parkingRef.current?.appendChild(video);
     a.preload = "metadata";
     a.volume = stateRef.current?.volume ?? 0.8;
     audioRef.current = a;
+    const connect = (a: HTMLMediaElement) => {
     const onTime = () => {
+      if (audioRef.current !== a) return;
       const session = progressSessionRef.current;
       if (session) {
         const seconds = session.progress.sample(a.currentTime, performance.now(), !a.paused, a.seeking);
@@ -150,9 +187,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
       setState((s2) => ({ ...s2, progress: a.currentTime }));
     };
-    const onMeta = () => setState((s) => ({ ...s, duration: a.duration || 0 }));
-    const onPlay = () => setState((s) => ({ ...s, isPlaying: true }));
+    const onMeta = () => { if (audioRef.current === a) setState((s) => ({ ...s, duration: Number.isFinite(a.duration) ? a.duration : 0 })); };
+    const onPlay = () => { if (audioRef.current === a) setState((s) => ({ ...s, isPlaying: true })); };
     const onPlaying = () => {
+      if (audioRef.current !== a || stateRef.current?.track?.mediaType === "video") return;
       progressSessionRef.current?.progress.resetPosition(a.currentTime, performance.now());
       const pending = pendingCountRef.current;
       if (!pending || pending.token !== playTokenRef.current) return;
@@ -177,22 +215,26 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       })();
     };
     const onPause = () => {
+      if (audioRef.current !== a) return;
       progressSessionRef.current?.progress.resetPosition(a.currentTime, performance.now());
       setState((s) => ({ ...s, isPlaying: false }));
     };
     const onSeek = () => progressSessionRef.current?.progress.resetPosition(a.currentTime, performance.now());
     const onEnd = () => {
+      if (audioRef.current !== a) return;
       const s = stateRef.current; if (!s) return;
       if (s.repeat === "one") { a.currentTime = 0; a.play().catch(() => {}); return; }
       const idx = s.queue.findIndex((t) => t.id === s.track?.id);
       const nxt = s.queue[idx + 1] ?? (s.repeat === "all" ? s.queue[0] : null);
       if (nxt) {
         void playAudio(nxt);
-        setState((p) => ({ ...p, track: nxt, progress: 0, isPlaying: true }));
+        setState((p) => ({ ...p, track: nxt, progress: 0, duration: 0, isPlaying: true }));
       } else {
         setState((p) => ({ ...p, isPlaying: false }));
       }
     };
+    const onError = () => { if (audioRef.current === a) { setPlaybackError("This media could not load. Please try again."); setState(s => ({ ...s, isPlaying: false })); } };
+    a.addEventListener("error", onError);
     a.addEventListener("timeupdate", onTime);
     a.addEventListener("loadedmetadata", onMeta);
     a.addEventListener("durationchange", onMeta);
@@ -204,6 +246,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     a.addEventListener("seeked", onSeek);
     return () => {
       a.pause();
+      a.removeEventListener("error", onError);
       a.removeEventListener("timeupdate", onTime);
       a.removeEventListener("loadedmetadata", onMeta);
       a.removeEventListener("durationchange", onMeta);
@@ -214,6 +257,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       a.removeEventListener("seeking", onSeek);
       a.removeEventListener("seeked", onSeek);
     };
+    };
+    const disconnectAudio = connect(a), disconnectVideo = connect(video);
+    return () => { disconnectAudio(); disconnectVideo(); video.remove(); };
   }, [playAudio]);
 
   const play = useCallback((track?: PlayerTrack, queue?: PlayerTrack[]) => {
@@ -221,11 +267,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const s = stateRef.current; if (!s) return;
     const t = track ?? s.track; if (!t) return;
     const nextQueue = queue ?? (s.queue.length ? s.queue : [t]);
+    if (s.track?.id === t.id && !audioRef.current?.ended) { void playAudio(t); return; }
+    setVideoMode(t.mediaType === "video");
     void playAudio(t);
-    setState((p) => ({ ...p, track: t, queue: nextQueue, isPlaying: true, progress: 0 }));
+    setState((p) => ({ ...p, track: t, queue: nextQueue, isPlaying: true, progress: 0, duration: 0 }));
   }, [playAudio]);
 
-  const pause = useCallback(() => { ++playTokenRef.current; audioRef.current?.pause(); }, []);
+  const pause = useCallback(() => { ++playTokenRef.current; audioRef.current?.pause(); setState(s => ({ ...s, isPlaying: false })); }, []);
 
   const toggle = useCallback(() => {
     const a = audioRef.current; const s = stateRef.current;
@@ -241,13 +289,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (s.shuffle && s.queue.length > 1) {
       let r = idx;
       while (r === idx) r = Math.floor(Math.random() * s.queue.length);
-      nxt = s.queue[r];
+      nxt = s.queue[r] ?? null;
     } else {
       nxt = s.queue[idx + 1] ?? (s.repeat === "all" ? s.queue[0] : null);
     }
     if (!nxt) return;
     void playAudio(nxt);
-    setState((p) => ({ ...p, track: nxt, isPlaying: true, progress: 0 }));
+    setState((p) => ({ ...p, track: nxt, isPlaying: true, progress: 0, duration: 0 }));
   }, [playAudio]);
 
   const prev = useCallback(() => {
@@ -259,7 +307,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const prv = s.queue[idx - 1] ?? (s.repeat === "all" ? s.queue[s.queue.length - 1] : s.queue[0]);
     if (!prv) return;
     void playAudio(prv);
-    setState((p) => ({ ...p, track: prv, isPlaying: true, progress: 0 }));
+    setState((p) => ({ ...p, track: prv, isPlaying: true, progress: 0, duration: 0 }));
   }, [playAudio]);
 
   const seek = useCallback((sec: number) => { const a = audioRef.current; if (a) { a.currentTime = sec; setState((s) => ({ ...s, progress: sec })); } }, []);
@@ -267,8 +315,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const toggleShuffle = useCallback(() => setState((s) => ({ ...s, shuffle: !s.shuffle })), []);
   const cycleRepeat = useCallback(() => setState((s) => ({ ...s, repeat: s.repeat === "off" ? "all" : s.repeat === "all" ? "one" : "off" })), []);
 
-  const value = useMemo<PlayerApi>(() => ({ ...state, detailTrack, detailQueue, openDetails, closeDetails, play, pause, toggle, next, prev, seek, setVolume, toggleShuffle, cycleRepeat, setPreviewLimitHandler }), [state, detailTrack, detailQueue, openDetails, closeDetails, play, pause, toggle, next, prev, seek, setVolume, toggleShuffle, cycleRepeat, setPreviewLimitHandler]);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  const value = useMemo<PlayerApi>(() => ({ ...state, videoMode, setVideoMode, mountVideo, playbackError, detailTrack, detailQueue, openDetails, closeDetails, play, pause, toggle, next, prev, seek, setVolume, toggleShuffle, cycleRepeat, setPreviewLimitHandler }), [state, videoMode, mountVideo, playbackError, detailTrack, detailQueue, openDetails, closeDetails, play, pause, toggle, next, prev, seek, setVolume, toggleShuffle, cycleRepeat, setPreviewLimitHandler]);
+  return <Ctx.Provider value={value}>{children}<div ref={parkingRef} hidden aria-hidden="true" /></Ctx.Provider>;
 }
 
 export function usePlayer() {

@@ -118,3 +118,8 @@
 - [x] Calculate the host tier inside the room-closing trigger so an admin cleanup, moderator or automated task records earnings exactly like the host ending it themselves
 - [x] Applied as migrations 0064/0065; test room ended with no signed-in user recorded standard tier, $25 pool, $2.50 owed; test rows removed
 - [x] Admin console sign-in confirmed: admin account reaches the bookings console with no console errors
+
+## Unified media player
+- [x] Consolidate uploaded video and music ownership and remove the competing video modal
+- [x] Share Now Playing controls, retain visible queue and preserve existing video engagement
+- [x] Verified real video/audio playback, mode switches, seeking, pause/resume, video saves/comments, minimize/reopen, continued video playback across navigation and 390px layout; six tests passed and preview build OK. Track switching updates artwork/title/queue; next source was still loading during the timed check. Physical iPhone background/fullscreen behavior remains unverified.

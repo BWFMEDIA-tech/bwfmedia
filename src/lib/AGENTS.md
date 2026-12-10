@@ -11,3 +11,5 @@
 - Native music uses the shared HTML audio player with an iOS session bridge, never a second queue; activate only for music and leave live-room audio ownership intact.
 - Apple subscriptions are re-read server-side through RevenueCat for the authenticated account and persisted only after provider ownership checks; never persist sandbox grants in the legacy subscription table because its access helpers do not filter environment.
 - Share the bounded signup-window helper between Home and Discover and select one newest eligible song per artist in New Releases, including only owner-matched profile-library queued uploads, because other queues must stay private.
+
+- Keep the uploaded video element persistent in PlayerProvider and move it between media canvases; audio-only video mode hides that same element rather than starting another source, preserving the clock and avoiding fabricated music royalties.

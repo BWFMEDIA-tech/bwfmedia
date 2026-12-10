@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
-import { useSignedVideoUrl } from "@/lib/video-urls";
 import {
   getVideoDetail,
   getVideoEngagement,
@@ -12,7 +11,7 @@ import {
   setVideoSaved,
   getSavedVideos,
 } from "@/lib/video-engagement.functions";
-import { MusicVideoPlayer } from "@/components/site/MusicVideoPlayer";
+import { MusicDetails } from "@/components/player/MusicDetails";
 import { VideoComments, CommentAvatar } from "@/components/site/VideoComments";
 import { ArtistStatusBeacon } from "@/components/artist/ArtistStatusBeacon";
 import { Button } from "@/components/ui/button";
@@ -39,13 +38,13 @@ export const Route = createFileRoute("/videos/$id")({
   component: VideoDetailPage,
   head: () => ({
     meta: [
-      { title: "Music Videos | TUNEVIO" },
+      { title: "Video Player & Comments | TUNEVIO" },
       {
         name: "description",
         content:
           "Watch independent music videos, share your favorites and join the conversation on TUNEVIO.",
       },
-      { property: "og:title", content: "Music Videos | TUNEVIO" },
+      { property: "og:title", content: "Video Player & Comments | TUNEVIO" },
       {
         property: "og:description",
         content:
@@ -90,8 +89,7 @@ function VideoDetailPage() {
   });
   const v = detail.data?.video,
     a = detail.data?.artist;
-  const src = useSignedVideoUrl(v?.storage_path),
-    poster = useSignedVideoUrl(v?.thumbnail_path);
+
   const action = async (work: () => Promise<unknown>) => {
     if (lock.current) return;
     lock.current = true;
@@ -174,7 +172,7 @@ function VideoDetailPage() {
           <h1 className="py-16 text-3xl">Video not found</h1>
         ) : (
           <>
-            <MusicVideoPlayer key={v.id} src={src} poster={poster} title={v.title} />
+            <MusicDetails nowPlaying inlineTrack={{ id: v.id, title: v.title, artist: a?.stage_name || v.artist || "Artist", artistId: a?.public_id || v.user_id, audioUrl: "", mediaType: "video", videoUrl: v.storage_path, coverUrl: v.thumbnail_path }} onClose={() => {}} />
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <span className="rounded-md border border-primary/35 bg-primary/15 px-3 py-1 text-xs font-semibold uppercase text-primary">
                 {v.category}
@@ -188,9 +186,6 @@ function VideoDetailPage() {
                 })}
               </span>
             </div>
-            <h1 className="mt-4 break-words font-display text-3xl leading-tight sm:text-4xl md:text-5xl">
-              {v.title}
-            </h1>
             <Link
               to="/artist/$id"
               params={{ id: a?.public_id || v.user_id }}

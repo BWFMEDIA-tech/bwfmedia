@@ -1,6 +1,7 @@
 import { Heart, ListMusic, Mic2, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePlayer } from "@/lib/player-context";
+import { useSignedVideoUrl } from "@/lib/video-urls";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
 import { getMyTrackLikes, toggleTrackLike } from "@/lib/track-likes.functions";
@@ -16,7 +17,8 @@ export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
   const [saving, setSaving] = useState(false);
   const qc = useQueryClient();
   const track = p.track;
-  const likes = useQuery({ queryKey: ["my-track-likes", track ? [track.id] : []], queryFn: () => getMyTrackLikes({ data: { trackIds: track ? [track.id] : [] } }), enabled: !!auth.user && !!track });
+  const videoPoster = useSignedVideoUrl(track?.mediaType === "video" ? track.coverUrl : null);
+  const likes = useQuery({ queryKey: ["my-track-likes", track ? [track.id] : []], queryFn: () => getMyTrackLikes({ data: { trackIds: track ? [track.id] : [] } }), enabled: !!auth.user && !!track && track.mediaType !== "video" });
   const liked = !!track && (likes.data?.liked.includes(track.id) ?? false);
   useEffect(() => {
     document.documentElement.toggleAttribute("data-music-player", !!track && !hidden);
@@ -47,15 +49,15 @@ export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
   if (hidden) return null;
   return <>
     {p.detailTrack && <MusicDetails key={p.detailTrack.id} nowPlaying={false} onClose={p.closeDetails} />}
-    {expanded && track && <MusicDetails nowPlaying onClose={() => setExpanded(false)} />}
+    {expanded && track && !p.detailTrack && <MusicDetails nowPlaying onClose={() => setExpanded(false)} />}
     {track && <section aria-label="Music player" className="music-mini-player fixed inset-x-0 z-40 border-t border-border bg-card/95 text-foreground backdrop-blur-xl">
       <div className="music-mini-layout grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(320px,2fr)_minmax(0,1fr)] md:px-5">
         <div className="flex min-w-0 items-center gap-2">
-          <Button variant="ghost" aria-label={`Open Now Playing: ${track.title}`} onClick={() => setExpanded(true)} className="h-auto min-w-0 flex-1 justify-start gap-3 px-0 text-left hover:bg-transparent">
-            <span className="h-12 w-12 shrink-0 overflow-hidden rounded bg-secondary">{track.coverUrl ? <SignedImg src={track.coverUrl} alt="" className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center"><Mic2 className="text-muted-foreground" /></span>}</span>
+          <Button variant="ghost" aria-label={`Open Now Playing: ${track.title}`} onClick={() => { p.closeDetails(); setExpanded(true); }} className="h-auto min-w-0 flex-1 justify-start gap-3 px-0 text-left hover:bg-transparent">
+            <span className="h-12 w-12 shrink-0 overflow-hidden rounded bg-secondary">{track.mediaType === "video" && videoPoster ? <img src={videoPoster} alt="" className="h-full w-full object-cover" /> : track.mediaType !== "video" && track.coverUrl ? <SignedImg src={track.coverUrl} alt="" className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center"><Mic2 className="text-muted-foreground" /></span>}</span>
             <span className="min-w-0"><span className="block truncate text-sm font-semibold">{track.title}</span><span className="mt-1 block truncate text-xs font-normal text-muted-foreground">{track.artist}</span></span>
           </Button>
-          <Button variant="ghost" size="icon" aria-label={liked ? "Unsave track" : "Save track"} aria-pressed={liked} disabled={saving} onClick={() => void toggleLike()} className={`shrink-0 ${liked ? "text-primary" : "text-muted-foreground"}`}><Heart fill={liked ? "currentColor" : "none"} /></Button>
+          {track.mediaType !== "video" && <Button variant="ghost" size="icon" aria-label={liked ? "Unsave track" : "Save track"} aria-pressed={liked} disabled={saving} onClick={() => void toggleLike()} className={`shrink-0 ${liked ? "text-primary" : "text-muted-foreground"}`}><Heart fill={liked ? "currentColor" : "none"} /></Button>}
         </div>
         <div className="flex min-w-0 flex-col items-center gap-1">
           <div className="flex items-center gap-1">
@@ -71,7 +73,7 @@ export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
             <span className="hidden text-[11px] tabular-nums text-muted-foreground md:inline">{formatPlayerTime(p.duration)}</span>
           </div>
         </div>
-        <div className="hidden min-w-0 items-center justify-end gap-3 md:flex"><Volume2 className="h-4 w-4 shrink-0 text-muted-foreground" /><input type="range" aria-label="Music volume" min={0} max={1} step={0.01} value={p.volume} onChange={(e) => p.setVolume(Number(e.target.value))} className="w-20 accent-primary" /><Button variant="ghost" size="icon" aria-label="Queue" onClick={() => setExpanded(true)}><ListMusic /></Button></div>
+        <div className="hidden min-w-0 items-center justify-end gap-3 md:flex"><Volume2 className="h-4 w-4 shrink-0 text-muted-foreground" /><input type="range" aria-label="Music volume" min={0} max={1} step={0.01} value={p.volume} onChange={(e) => p.setVolume(Number(e.target.value))} className="w-20 accent-primary" /><Button variant="ghost" size="icon" aria-label="Queue" onClick={() => { p.closeDetails(); setExpanded(true); }}><ListMusic /></Button></div>
       </div>
     </section>}
   </>;

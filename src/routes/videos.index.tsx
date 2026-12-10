@@ -9,6 +9,7 @@ import { getSavedVideos, setVideoSaved } from "@/lib/video-engagement.functions"
 import { Button } from "@/components/ui/button";
 import { Upload, Play, Pause, Plus, Check, Search, ChevronLeft, ChevronRight, ArrowLeft, Bookmark, Share2, Volume2, VolumeX, Maximize, ListVideo, Shuffle, Repeat, SkipBack, SkipForward, X, Film, LoaderCircle } from "lucide-react";
 import logo from "@/assets/tunevio-logo.png.asset.json";
+import { usePlayer, type PlayerTrack } from "@/lib/player-context";
 import { OFF_THE_BLOCK_VIDEOS } from "@/lib/off-the-block-videos";
 
 export const Route = createFileRoute("/videos/")({
@@ -97,6 +98,7 @@ const GENRES = ["All genres", "Hip Hop", "R&B", "Pop", "Rock", "Electronic", "Af
 function matches(v: VideoRow, pattern: RegExp) { return pattern.test(`${v.title} ${v.description ?? ""}`); }
 function formatSeconds(n: number) { const t = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0; return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; }
 function VideosPage() {
+  const player = usePlayer();
   const [videos, setVideos] = useState<VideoRow[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true), [error, setError] = useState("");
@@ -105,17 +107,11 @@ function VideosPage() {
   const [search, setSearch] = useState(""), [genre, setGenre] = useState("All genres"), [tab, setTab] = useState("Discover");
   const [savedIds, setSavedIds] = useState<string[]>([]), [saving, setSaving] = useState(false);
   const save = useServerFn(setVideoSaved), savedFetch = useServerFn(getSavedVideos);
-  const [activeId, setActiveId] = useState<string | null>(null), [playerOpen, setPlayerOpen] = useState(false);
+
   const [interviewId, setInterviewId] = useState<string | null>(null);
   const interview = OFF_THE_BLOCK_VIDEOS.find(v => v.id === interviewId);
   const interviews = OFF_THE_BLOCK_VIDEOS.filter(v => `${v.title} ${v.subtitle}`.toLowerCase().includes(search.trim().toLowerCase()));
-  const [playing, setPlaying] = useState(false), [queueOpen, setQueueOpen] = useState(false);
-  const [shuffleEnabled, setShuffleEnabled] = useState(false), [repeatEnabled, setRepeatEnabled] = useState(false);
-  const [volume, setVolume] = useState(0.8), [muted, setMuted] = useState(false);
-  const [position, setPosition] = useState(0), [duration, setDuration] = useState(0);
-  const videoRef = useRef<HTMLVideoElement>(null), frameRef = useRef<HTMLDivElement>(null);
-  const hero = videos.find(v => v.id === activeId) ?? videos[0];
-  const src = useSignedVideoUrl(hero?.storage_path), poster = useSignedVideoUrl(hero?.thumbnail_path);
+  const hero = videos[0];
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id ?? null));
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
@@ -140,8 +136,6 @@ function VideosPage() {
     setLoading(false);
   };
   useEffect(() => { void load(); }, []);
-  useEffect(() => { setPlaying(false); setPosition(0); setDuration(0); }, [hero?.id]);
-  useEffect(() => { const v = videoRef.current; if (v) { v.volume = volume; v.muted = muted; } }, [volume, muted, playerOpen, src]);
   const toggleSaved = async (v: VideoRow) => {
     if (!userId) { window.location.assign(`/login?redirect=${encodeURIComponent("/videos")}`); return; }
     if (saving) return;
@@ -150,19 +144,8 @@ function VideosPage() {
     catch { setError("Your list could not be updated. Please try again."); }
     finally { setSaving(false); }
   };
-  const playVideo = (v: VideoRow) => { setActiveId(v.id); setPlayerOpen(true); setError(""); };
-  const togglePlay = () => { const v = videoRef.current; if (!v) return; if (v.paused) v.play().catch(() => setError("Tap Play to start this video.")); else v.pause(); };
-  const step = (dir: number) => {
-    if (!hero || !videos.length) return;
-    const index = videos.findIndex(v => v.id === hero.id);
-    const next = shuffleEnabled && videos.length > 1 ? (index + 1 + Math.floor(Math.random() * (videos.length - 1))) % videos.length : (index + dir + videos.length) % videos.length;
-    playVideo(videos[next]);
-  };
-  const share = async () => {
-    if (!hero) return;
-    const url = `${window.location.origin}/videos/${hero.id}`;
-    try { if (navigator.share) await navigator.share({ title: hero.title, url }); else { await navigator.clipboard.writeText(url); setError("Video link copied."); } } catch { /* share dismissed */ }
-  };
+  const toTrack = (v: VideoRow): PlayerTrack => ({ id: v.id, title: v.title, artist: v.artist ?? "Tunevio artist", artistId: v.user_id, audioUrl: "", mediaType: "video", videoUrl: v.storage_path, coverUrl: v.thumbnail_path });
+  const playVideo = (v: VideoRow) => { const track = toTrack(v), queue = videos.map(toTrack); player.play(track, queue); player.openDetails(track, queue); setError(""); };
   const filtered = videos.filter(v => videoMatchesGenre(v, genre)
     && `${v.title} ${v.artist ?? ""} ${v.description ?? ""}`.toLowerCase().includes(search.trim().toLowerCase())
     && (tab !== "My List" || savedIds.includes(v.id)) && (tab !== "My Videos" || v.user_id === userId));
@@ -217,37 +200,23 @@ function VideosPage() {
           <h2 className="mb-4 text-lg font-semibold sm:text-2xl">Off the Block</h2>
           <div className="cinema-rail flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
             {interviews.map(v => <article key={v.id} className="w-[260px] shrink-0 snap-start sm:w-[320px] lg:w-[360px]">
-              <Button variant="secondary" onClick={() => setInterviewId(v.id)} aria-label={`Play ${v.title}`} className="relative aspect-video h-auto w-full overflow-hidden p-0">
+              <Button variant="secondary" onClick={() => { player.pause(); setInterviewId(v.id); }} aria-label={`Play ${v.title}`} className="relative aspect-video h-auto w-full overflow-hidden p-0">
                 <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt={v.title} loading="lazy" className="h-full w-full object-cover" />
                 <span className="absolute bottom-3 left-3 grid size-9 place-items-center rounded-full bg-background/80"><Play className="size-4" fill="currentColor" /></span>
               </Button>
-              <Button variant="link" onClick={() => setInterviewId(v.id)} className="mt-3 h-auto justify-start whitespace-normal p-0 text-left text-sm font-semibold text-foreground">{v.title}</Button>
+              <Button variant="link" onClick={() => { player.pause(); setInterviewId(v.id); }} className="mt-3 h-auto justify-start whitespace-normal p-0 text-left text-sm font-semibold text-foreground">{v.title}</Button>
               <Link to="/off-the-block" className="mt-1 block text-xs text-muted-foreground">{v.subtitle}</Link>
             </article>)}
           </div>
         </section>}
       </div>
     </main>
-    {playerOpen && hero && <div className="fixed inset-0 z-50 overflow-y-auto bg-background/95 p-3 backdrop-blur-md sm:p-8" role="dialog" aria-modal="true" aria-label={`Watching ${hero.title}`} onKeyDown={e => { if (e.key === "Escape") setPlayerOpen(false); }}>
-      <div className="mx-auto max-w-6xl"><div className="mb-4 flex items-center justify-between gap-3"><div className="min-w-0"><h2 className="break-words text-lg font-semibold">{hero.title}</h2><p className="text-sm text-muted-foreground">{hero.artist ?? "Tunevio artist"}</p></div><Button variant="secondary" size="icon" onClick={() => { videoRef.current?.pause(); setPlayerOpen(false); }} autoFocus aria-label="Close player"><X /></Button></div>
-      <div ref={frameRef} className="aspect-video overflow-hidden rounded-md bg-background"><video key={hero.id} ref={videoRef} src={src ?? undefined} poster={poster ?? undefined} controls autoPlay playsInline preload="metadata" className="h-full w-full object-contain" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onTimeUpdate={e => setPosition(e.currentTarget.currentTime)} onLoadedMetadata={e => setDuration(e.currentTarget.duration)} onError={() => setError("This video is unavailable. Please try again.")} onEnded={() => { if (repeatEnabled && videoRef.current) { videoRef.current.currentTime = 0; void videoRef.current.play(); } else step(1); }} /></div>
-      {error && <p role="alert" className="mt-3 text-sm text-brand-silver">{error}</p>}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button variant="secondary" size="icon" aria-label="Previous video" onClick={() => step(-1)}><SkipBack /></Button><Button size="icon" aria-label={playing ? "Pause video" : "Play video"} disabled={!src} onClick={togglePlay}>{!src ? <LoaderCircle className="animate-spin" /> : playing ? <Pause /> : <Play />}</Button><Button variant="secondary" size="icon" aria-label="Next video" onClick={() => step(1)}><SkipForward /></Button>
-        <span className="text-xs tabular-nums text-muted-foreground">{formatSeconds(position)} / {formatSeconds(duration)}</span>
-        <Button variant="ghost" size="icon" aria-label="Shuffle" aria-pressed={shuffleEnabled} className={shuffleEnabled ? "text-primary" : ""} onClick={() => setShuffleEnabled(!shuffleEnabled)}><Shuffle /></Button><Button variant="ghost" size="icon" aria-label="Repeat" aria-pressed={repeatEnabled} className={repeatEnabled ? "text-primary" : ""} onClick={() => setRepeatEnabled(!repeatEnabled)}><Repeat /></Button>
-        <Button variant="ghost" size="icon" aria-label={muted ? "Unmute" : "Mute"} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button><input type="range" aria-label="Volume" min="0" max="1" step="0.05" value={volume} onChange={e => setVolume(Number(e.target.value))} className="w-20 accent-primary" />
-        <Button variant="ghost" size="icon" aria-label="Fullscreen" onClick={() => { frameRef.current?.requestFullscreen().catch(() => { const v = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null; v?.webkitEnterFullscreen?.(); }); }}><Maximize /></Button><Button variant="ghost" size="icon" aria-label="Video queue" aria-expanded={queueOpen} onClick={() => setQueueOpen(!queueOpen)}><ListVideo /></Button><Button variant="ghost" size="icon" aria-label="Share video" onClick={() => void share()}><Share2 /></Button><Button asChild variant="secondary"><Link to="/videos/$id" params={{ id: hero.id }}>Details & comments</Link></Button>
-      </div>
-      {queueOpen && <div className="mt-5 grid gap-2 sm:grid-cols-2">{videos.map(v => <Button key={v.id} variant="secondary" onClick={() => playVideo(v)} className="h-auto justify-start whitespace-normal py-3 text-left"><Play />{v.title}</Button>)}</div>}
-      </div>
-    </div>}
     {showUpload && userId && <UploadModal userId={userId} onClose={() => setShowUpload(false)} onUploaded={() => { setShowUpload(false); void load(); }} />}
     {interview && <div role="dialog" aria-modal="true" aria-label={`Watching ${interview.title}`} className="fixed inset-0 z-50 overflow-y-auto bg-background/95 p-3 backdrop-blur-md sm:p-8" onKeyDown={e => { if (e.key === "Escape") setInterviewId(null); }}>
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 flex items-center justify-between gap-3"><h2 className="min-w-0 break-words text-lg font-semibold">{interview.title}</h2><Button autoFocus variant="secondary" size="icon" aria-label="Close interview" onClick={() => setInterviewId(null)}><X /></Button></div>
         <iframe key={interview.id} src={`https://www.youtube.com/embed/${interview.id}?autoplay=1&rel=0`} title={interview.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="aspect-video w-full rounded-md border border-border" />
-        <div className="mt-4 flex flex-wrap gap-2">{OFF_THE_BLOCK_VIDEOS.map(v => <Button key={v.id} variant={v.id === interview.id ? "default" : "secondary"} onClick={() => setInterviewId(v.id)} className="h-auto whitespace-normal text-left"><Play />{v.title}</Button>)}</div>
+        <div className="mt-4 flex flex-wrap gap-2">{OFF_THE_BLOCK_VIDEOS.map(v => <Button key={v.id} variant={v.id === interview.id ? "default" : "secondary"} onClick={() => { player.pause(); setInterviewId(v.id); }} className="h-auto whitespace-normal text-left"><Play />{v.title}</Button>)}</div>
       </div>
     </div>}
     <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-7 text-xs text-muted-foreground sm:px-10 lg:px-14"><span>TUNEVIO · VIDEO NETWORK</span><div className="flex gap-5"><Link to="/help">Help</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div></footer>
