@@ -5,6 +5,8 @@ import { registerTunevioPwa } from "@/lib/pwa";
 import { installHorizontalCardDragging } from "@/lib/horizontal-scroll";
 import { installZoomBlocker } from "@/lib/disable-zoom";
 import { installNativeAppMode } from "@/lib/native-app";
+import { useAuth } from "@/lib/auth-context";
+import { showSignedInMobileNavigation } from "@/lib/mobile-navigation";
 import { ArtistStatusProvider } from "@/components/artist/ArtistStatusBeacon";
 
 import appCss from "../styles.css?url";
@@ -153,8 +155,8 @@ function RootComponent() {
   useEffect(() => { if (installNativeAppMode()) return; void registerTunevioPwa().catch(() => { /* Installation must never interrupt the website. */ }); }, []);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isChrome = pathname !== "/" && !pathname.startsWith("/stream-studio") && !pathname.startsWith("/stream/") && !pathname.startsWith("/stage/") && !pathname.startsWith("/videos") && !pathname.startsWith("/tunevio");
-  // The phone bottom navigation shows on every page.
-  const showBottomNav = true;
+  const auth = useAuth();
+  const showBottomNav = showSignedInMobileNavigation(auth);
   const [queryClient] = useState(() => new QueryClient({
     defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } },
   }));
@@ -181,7 +183,7 @@ function RootComponent() {
         <CartDrawer />
          <GlobalPlayer hidden={pathname.startsWith("/play") || pathname.startsWith("/stream/") || pathname.startsWith("/stage/") || pathname.startsWith("/stream-studio") || pathname.startsWith("/broadcast/") || pathname === "/go-live"} />
         {showBottomNav && <MobileBottomNav />}
-        {showBottomNav && !["/help", "/go-live", "/messages"].includes(pathname) && !pathname.startsWith("/artist/") && !pathname.startsWith("/store/checkout") && <AssistantLauncher raised />}
+        {!["/help", "/go-live", "/messages"].includes(pathname) && !pathname.startsWith("/artist/") && !pathname.startsWith("/store/checkout") && <AssistantLauncher raised={showBottomNav} />}
         <Toaster position="top-center" richColors />
         {!isNative && <InstallPromptPopup />}
          <FreestyleChallengePopup />
