@@ -19,6 +19,7 @@ import { getHomepageData } from "@/lib/homepage.functions";
 import { SignedImg } from "@/components/ui/signed-img";
 import { PlatformCapabilities } from "@/components/site/PlatformCapabilities";
 import { useSignedVideoUrl } from "@/lib/video-urls";
+import { discoverRecentArtists } from "@/lib/catalog-discovery";
 
 export const Route = createFileRoute("/discover")({
   head: () => ({
@@ -276,7 +277,7 @@ function DiscoverPage() {
         <h2 className="text-2xl font-bold text-foreground">New Artists</h2>
         <p className="mt-2 text-sm text-muted-foreground">Joined in the last 30 days</p>
         <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
-          {(data?.recentArtists ?? []).map((artist: any) => (
+          {discoverRecentArtists(data?.recentArtists ?? []).map((artist: any) => (
             <RouterLink key={artist.id} to="/artist/$id" params={{ id: artist.id }} className="min-w-0 text-center">
               {artist.avatar_url ? <SignedImg src={artist.avatar_url} alt={artist.stage_name || artist.display_name || "Artist"} className="mx-auto aspect-square w-full max-w-40 rounded-full bg-muted object-cover" loading="lazy" /> : <span className="mx-auto grid aspect-square w-full max-w-40 place-items-center rounded-full bg-muted text-3xl text-brand-cyan">{(artist.stage_name || artist.display_name || "Artist").slice(0, 1)}</span>}
               <h3 className="mt-3 break-words font-semibold text-foreground">{artist.stage_name || artist.display_name || "Artist"}</h3>

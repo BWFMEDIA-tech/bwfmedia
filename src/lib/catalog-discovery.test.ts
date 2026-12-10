@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { artistSignupCutoff, recentArtistSignups } from "./catalog-discovery";
+import { artistSignupCutoff, recentArtistSignups, discoverRecentArtists } from "./catalog-discovery";
 import { onePerRelease } from "./home-feed-artists";
 
 describe("recent artist discovery", () => {
   const now = Date.parse("2026-12-10T08:00:00Z");
+  it("shows at most 12 recent artists on Discover without inventing missing accounts", () => {
+    const artists = Array.from({ length: 15 }, (_, id) => ({ id }));
+    expect(discoverRecentArtists(artists).map(a => a.id)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(discoverRecentArtists(artists.slice(0, 10))).toHaveLength(10);
+  });
   it("includes the last 30 days, newest first, and excludes non-artists and future dates", () => {
     expect(artistSignupCutoff(now)).toBe("2026-11-10T08:00:00.000Z");
     const rows = [
