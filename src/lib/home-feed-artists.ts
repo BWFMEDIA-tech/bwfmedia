@@ -48,3 +48,18 @@ export function newestArtistReleases<T extends {
   const eligible = onlyWithArtwork(onlyArtistTracks(rows, artistIds));
   return onePerArtist([...eligible].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))).slice(0, limit);
 }
+
+/** Newest-first songs mixed across artists: round-robin by artist, at most `perArtist` each. */
+export function mixArtists<T extends { artist_user_id?: string | null }>(rows: readonly T[], perArtist = 2): T[] {
+  const buckets = new Map<string, T[]>();
+  for (const r of rows) {
+    const key = r.artist_user_id ?? "";
+    const b = buckets.get(key) ?? [];
+    if (b.length < perArtist) b.push(r);
+    buckets.set(key, b);
+  }
+  const lists = [...buckets.values()];
+  const out: T[] = [];
+  for (let i = 0; i < perArtist; i++) for (const l of lists) { const item = l[i]; if (item) out.push(item); }
+  return out;
+}

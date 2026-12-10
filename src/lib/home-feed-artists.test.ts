@@ -63,3 +63,11 @@ describe("release rules", () => {
     expect(onePerArtist([{ id: 1, artist_user_id: null }, { id: 2, artist_user_id: "x" }])).toHaveLength(1);
   });
 });
+
+import { mixArtists } from "./home-feed-artists";
+describe("mixArtists", () => {
+  it("caps each artist at two songs and alternates artists", () => {
+    const rows = ["a1","a2","a3","a4","b1","c1"].map((id) => ({ id, artist_user_id: id[0] }));
+    expect(mixArtists(rows).map((r) => r.id)).toEqual(["a1","b1","c1","a2"]);
+  });
+});
