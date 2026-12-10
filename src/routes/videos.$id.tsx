@@ -33,7 +33,7 @@ import {
   LoaderCircle,
   ExternalLink,
 } from "lucide-react";
-import logo from "@/assets/tunevio-logo.png.asset.json";
+import logo from "@/assets/tunevio-icon.png.asset.json";
 
 export const Route = createFileRoute("/videos/$id")({
   component: VideoDetailPage,
@@ -140,7 +140,7 @@ function VideoDetailPage() {
       <nav className="border-b border-border bg-background/95">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:px-8">
           <Link to="/" className="min-w-0">
-            <img src={logo.url} alt="Tunevio" className="h-auto w-32 object-contain sm:w-40" />
+            <img src={logo.url} alt="Tunevio" className="h-10 w-auto object-contain sm:h-11 xl:h-12" />
           </Link>
           <Button asChild variant="ghost" size="sm">
             <Link to="/videos">
