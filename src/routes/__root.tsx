@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { registerTunevioPwa } from "@/lib/pwa";
 import { installHorizontalCardDragging } from "@/lib/horizontal-scroll";
 import { installZoomBlocker } from "@/lib/disable-zoom";
+import { installNativeAppMode } from "@/lib/native-app";
 import { ArtistStatusProvider } from "@/components/artist/ArtistStatusBeacon";
 
 import appCss from "../styles.css?url";
@@ -147,7 +148,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   useEffect(() => installHorizontalCardDragging(), []);
   useEffect(() => installZoomBlocker(), []);
-  useEffect(() => { void registerTunevioPwa().catch(() => { /* Installation must never interrupt the website. */ }); }, []);
+  const [isNative, setIsNative] = useState(false);
+  useEffect(() => setIsNative(installNativeAppMode()), []);
+  useEffect(() => { if (installNativeAppMode()) return; void registerTunevioPwa().catch(() => { /* Installation must never interrupt the website. */ }); }, []);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isChrome = pathname !== "/" && !pathname.startsWith("/stream-studio") && !pathname.startsWith("/stream/") && !pathname.startsWith("/stage/") && !pathname.startsWith("/videos") && !pathname.startsWith("/tunevio");
   // The phone bottom navigation shows on every page.
@@ -174,13 +177,13 @@ function RootComponent() {
 
           <Outlet />
         </div>
-        {isChrome && pathname === "/home" && <SiteFooter fullWidth />}
+        {isChrome && !isNative && pathname === "/home" && <SiteFooter fullWidth />}
         <CartDrawer />
          <GlobalPlayer hidden={pathname.startsWith("/play") || pathname.startsWith("/stream/") || pathname.startsWith("/stage/") || pathname.startsWith("/stream-studio") || pathname.startsWith("/broadcast/") || pathname === "/go-live"} />
         {showBottomNav && <MobileBottomNav />}
         {showBottomNav && !["/help", "/go-live", "/messages"].includes(pathname) && !pathname.startsWith("/artist/") && !pathname.startsWith("/store/checkout") && <AssistantLauncher raised />}
         <Toaster position="top-center" richColors />
-        <InstallPromptPopup />
+        {!isNative && <InstallPromptPopup />}
          <FreestyleChallengePopup />
          <BattleChallengePopup />
         </ArtistStatusProvider>

@@ -1727,3 +1727,22 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-si
 .tunevio-phone-navigation.pb-nav { border: 0; background: transparent; backdrop-filter: none; padding-inline: .5rem; }
 .pb-nav-bar { margin: 0 auto .4rem; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--brand-cyan) 22%, transparent); background: linear-gradient(180deg, color-mix(in oklab, var(--brand-blue) 10%, transparent), color-mix(in oklab, var(--background) 88%, transparent)); backdrop-filter: blur(20px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 0 24px -8px color-mix(in oklab, var(--brand-cyan) 35%, transparent); }
 .pb-nav-item[aria-current="page"]::after { content: ""; position: absolute; bottom: 2px; left: 30%; right: 30%; height: 3px; border-radius: 9999px; background: var(--brand-cyan); box-shadow: 0 0 10px var(--brand-cyan); }
+
+/* Inside the iPhone/Android app: no browser bounce, text selection or tap flash. */
+html.native-app,
+html.native-app body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html.native-app body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html.native-app input,
+html.native-app textarea,
+html.native-app [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html.native-app [data-web-only] { display: none !important; }
