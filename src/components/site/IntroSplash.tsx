@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
 import introAsset from "@/assets/videos/tunevio-logo-intro.mp4.asset.json";
 import logoAsset from "@/assets/tunevio-icon.png.asset.json";
 import { enableIntroAudio, playIntroWithFallback } from "@/lib/intro-audio";
@@ -7,7 +6,7 @@ import { enableIntroAudio, playIntroWithFallback } from "@/lib/intro-audio";
 /**
  * Site intro: plays the video with its uploaded soundtrack once per session,
  * attempting audible autoplay with no sound step.
- * A tap enables blocked mobile sound without restarting; Skip, video end, and a fail-safe
+ * A tap enables blocked mobile sound without restarting; video end and a fail-safe
  * timer removes the splash if playback stalls.
  */
 const SESSION_KEY = "tunevio:intro-played";
@@ -92,16 +91,6 @@ export function IntroSplash() {
         onEnded={dismiss}
         onError={dismiss}
       />
-      <Button
-        type="button"
-        onClick={(event) => { event.stopPropagation(); dismiss(); }}
-        aria-label="Skip intro"
-        variant="outline"
-        size="sm"
-        className="absolute right-4 top-4 z-10 border-foreground/20 bg-background/60 text-foreground backdrop-blur-sm"
-      >
-        Skip
-      </Button>
     </div>
   );
 }
