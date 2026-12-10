@@ -164,6 +164,14 @@ export function TunevioHome() {
           </div>
 
           {/* Charts */}
+          {show("artists") && (
+            <ContentRail id="new-artists" title="New Artists" eyebrow="Joined in the last 30 days" showAllTo="/discover"
+              items={(feed?.newArtists ?? []).map(a => <ArtistCard key={a.id} artist={a} />)} />
+          )}
+          {show("music") && (
+            <ContentRail id="new-songs" title="New Songs" eyebrow="Latest uploads" showAllTo="/discover"
+              items={(feed?.newSongs ?? []).map(t => <AlbumCard key={t.id} track={t} queue={feed?.newSongs} />)} />
+          )}
           {show("music") && (
           <ContentRail
             id="charts"
@@ -250,7 +258,7 @@ export function TunevioHome() {
             eyebrow="Most played"
             showAllTo="/charts"
             size="xl"
-            items={(feed?.popular ?? []).slice(0, 10).map((t, i) => (
+            items={(feed?.popular ?? []).map((t, i) => (
               <AlbumCard
                 key={t.id}
                 track={t}

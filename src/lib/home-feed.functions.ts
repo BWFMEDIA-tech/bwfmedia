@@ -1,5 +1,6 @@
 // @auth-exempt: public read of non-sensitive catalog data for the home dashboard.
 import { createServerFn } from "@tanstack/react-start";
+import { HOME_CATALOG_LIMIT, recentArtistSignups } from "./catalog-discovery";
 
 export type FeedTrack = {
   id: string;
@@ -48,6 +49,8 @@ export type FeedStream = {
 export type HomeFeed = {
   trending: FeedTrack[];
   newReleases: FeedTrack[];
+  newSongs: FeedTrack[];
+  newArtists: FeedArtist[];
   popular: FeedTrack[];
   charts: FeedTrack[];
   discover: FeedTrack[];
@@ -81,7 +84,7 @@ function mapTrack(r: any): FeedTrack {
 export const getHomeFeed = createServerFn({ method: "GET" }).handler(async (): Promise<HomeFeed> => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const sb = supabaseAdmin as any;
-  const LIMIT = 14;
+  const LIMIT = HOME_CATALOG_LIMIT;
   const since30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
   const since7 = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
@@ -123,11 +126,12 @@ export const getHomeFeed = createServerFn({ method: "GET" }).handler(async (): P
   const artistIds = new Set(
     ((artistRoleRes.data ?? []) as any[]).map((r) => r.user_id as string),
   );
-  const { onlyArtistTracks: onlyArtistRaw, onlyWithArtwork, onePerRelease, onePerArtist } = await import("@/lib/home-feed-artists");
+  const { onlyArtistTracks: onlyArtistRaw, onlyWithArtwork, onePerRelease } = await import("@/lib/home-feed-artists");
   const onlyArtistTracks = (rows: any, ids: Set<string>) => onlyWithArtwork(onlyArtistRaw(rows, ids) as any[]);
 
   const trending = onlyArtistTracks(trendingRes.data, artistIds).slice(0, LIMIT).map(mapTrack);
-  const newReleases = onePerArtist(onePerRelease(onlyArtistTracks(newRes.data, artistIds))).slice(0, LIMIT).map(mapTrack);
+  const newSongs = onlyArtistTracks(newRes.data, artistIds).slice(0, LIMIT).map(mapTrack);
+  const newReleases = onePerRelease(onlyArtistTracks(newRes.data, artistIds)).slice(0, LIMIT).map(mapTrack);
   const popularWeek = onlyArtistTracks(weekRes.data, artistIds).slice(0, LIMIT).map(mapTrack);
   const popularAll = onlyArtistTracks(popularRes.data, artistIds).slice(0, LIMIT).map(mapTrack);
   const popular = popularWeek.length ? popularWeek : popularAll;
@@ -169,6 +173,15 @@ export const getHomeFeed = createServerFn({ method: "GET" }).handler(async (): P
   }
 
   const sortedArtists = [...artists].sort((a, b) => b.monthlyListeners - a.monthlyListeners);
+  const artistProfiles = artists.length ? await sb.from("profiles")
+    .select("id, created_at")
+    .in("id", artists.map(a => a.id))
+    .gte("created_at", since30)
+    .order("created_at", { ascending: false })
+    .limit(LIMIT) : { data: [] };
+  const artistMap = new Map(artists.map(a => [a.id, a]));
+  const newArtists = recentArtistSignups(artistProfiles.data ?? [], artistIds, Date.now())
+    .flatMap(row => { const artist = artistMap.get(row.id); return artist ? [artist] : []; });
   const newArtistIds = new Set(
     (newReleases as FeedTrack[]).map((t) => t.artistUserId).filter(Boolean) as string[],
   );
@@ -203,6 +216,8 @@ export const getHomeFeed = createServerFn({ method: "GET" }).handler(async (): P
   return {
     trending,
     newReleases,
+    newSongs,
+    newArtists,
     popular,
     charts,
     discover,

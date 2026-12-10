@@ -33,6 +33,8 @@ export const Route = createFileRoute("/discover")({
         property: "og:description",
         content: "The next starts here. Browse, sign, get featured, and collab across Tunevio.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: DiscoverPage,
@@ -175,7 +177,7 @@ function DiscoverPage() {
   const artists = data?.featuredArtists ?? [];
   const videos = data?.videos ?? [];
 
-  const browseArtists = data?.recentArtists?.length ? data.recentArtists : artists.slice(0, 3);
+  const browseArtists = (data?.recentArtists?.length ? data.recentArtists : artists).slice(0, 3);
   const featured = artists.slice(0, 3);
 
   return (
@@ -251,6 +253,29 @@ function DiscoverPage() {
       </section>
 
       {/* FOUR PATHWAYS */}
+      <section className="max-w-7xl mx-auto px-6 md:px-12 py-10">
+        {data?.latestArtist && (
+          <RouterLink to="/artist/$id" params={{ id: data.latestArtist.id }} className="mb-8 flex items-center gap-5 border-b border-border pb-6">
+            {data.latestArtist.avatarUrl ? <SignedImg src={data.latestArtist.avatarUrl} alt={data.latestArtist.name} className="h-20 w-20 shrink-0 rounded-full object-cover bg-muted" /> : <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-muted text-2xl text-brand-cyan">{data.latestArtist.name.slice(0, 1)}</span>}
+            <div className="min-w-0">
+              <p className="text-sm text-brand-cyan">Latest Artist to Join</p>
+              <h2 className="mt-1 break-words text-2xl font-bold text-foreground">{data.latestArtist.name}</h2>
+            </div>
+            <ArrowRight className="ml-auto shrink-0 text-brand-cyan" size={20} />
+          </RouterLink>
+        )}
+        <h2 className="text-2xl font-bold text-foreground">New Artists</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Joined in the last 30 days</p>
+        <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
+          {(data?.recentArtists ?? []).map((artist: any) => (
+            <RouterLink key={artist.id} to="/artist/$id" params={{ id: artist.id }} className="min-w-0 text-center">
+              {artist.avatar_url ? <SignedImg src={artist.avatar_url} alt={artist.stage_name || artist.display_name || "Artist"} className="mx-auto aspect-square w-full max-w-40 rounded-full bg-muted object-cover" loading="lazy" /> : <span className="mx-auto grid aspect-square w-full max-w-40 place-items-center rounded-full bg-muted text-3xl text-brand-cyan">{(artist.stage_name || artist.display_name || "Artist").slice(0, 1)}</span>}
+              <h3 className="mt-3 break-words font-semibold text-foreground">{artist.stage_name || artist.display_name || "Artist"}</h3>
+            </RouterLink>
+          ))}
+        </div>
+        {data && !data.recentArtists.length && <p className="mt-6 text-sm text-muted-foreground">No artists have joined in the last 30 days.</p>}
+      </section>
       <section className="max-w-7xl mx-auto px-6 md:px-12 py-10">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <PathCard

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Home and Discover catalog expansion
+- [x] Show more real songs, releases and newly joined artists on Home; observed 30 songs, 28 releases and 9 artist cards
+- [x] Restore latest joined artist and last-30-days artist discovery; desktop and 430px mobile verified with real catalog data, 10 regression tests passed
+
 ## Native iPhone playback and Apple subscriptions
 - [x] Add native background playback and lock-screen commands using the shared music queue, preserving stream qualification and live audio independence
 - [x] Add StoreKit purchase/restore and server-verified Apple entitlement support while preserving Stripe website checkout

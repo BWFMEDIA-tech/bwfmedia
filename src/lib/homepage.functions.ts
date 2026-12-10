@@ -1,5 +1,6 @@
 // @auth-exempt: public read of non-sensitive data via anon-readable tables / narrow RLS.
 import { createServerFn } from "@tanstack/react-start";
+import { artistSignupCutoff, recentArtistSignups } from "./catalog-discovery";
 
 /**
  * Public homepage data. No auth required. Uses the service-role client
@@ -20,7 +21,7 @@ export const getHomepageData = createServerFn({ method: "GET" }).handler(async (
       .select("id, title, artist, thumbnail_path, external_url, created_at")
       .order("created_at", { ascending: false })
       .limit(8),
-    sb.from("user_roles").select("user_id").eq("role", "artist").limit(50),
+    sb.from("user_roles").select("user_id").eq("role", "artist").order("created_at", { ascending: false }).limit(1000),
   ]);
 
   const hostIds = Array.from(
@@ -109,21 +110,20 @@ export const getHomepageData = createServerFn({ method: "GET" }).handler(async (
     host: pmap.get(s.host_id) ?? null,
   }));
 
-  // Newest artist sign-ups with a profile photo, for the Discover "Browse" card.
+  // Filter artist accounts before limiting so listener signups cannot hide artists.
   let recentArtists: any[] = [];
-  const recentRes = await sb.from("profiles")
+  const now = Date.now();
+  const recentRes = artistIds.length ? await sb.from("profiles")
     .select("id, display_name, stage_name, avatar_url, bio, created_at")
-    .not("avatar_url", "is", null)
+    .in("id", artistIds)
+    .gte("created_at", artistSignupCutoff(now))
     .order("created_at", { ascending: false })
-    .limit(60);
+    .limit(30) : { data: [] };
   const recentIds = (recentRes.data ?? []).map((p: any) => p.id);
   if (recentIds.length) {
     const roleRes = await sb.from("user_roles").select("user_id").eq("role", "artist").in("user_id", recentIds);
-    const artistSet = new Set((roleRes.data ?? []).map((r: any) => r.user_id));
-    recentArtists = (recentRes.data ?? [])
-      .filter((p: any) => artistSet.has(p.id))
-      .slice(0, 3)
-    ;
+    const artistSet = new Set<string>((roleRes.data ?? []).map((r: any) => String(r.user_id)));
+    recentArtists = recentArtistSignups(recentRes.data ?? [], artistSet, now);
     recentArtists = await Promise.all(recentArtists.map(async (p: any) => {
       if (pmap.has(p.id)) return pmap.get(p.id);
       const raw: string = p.avatar_url ?? "";
