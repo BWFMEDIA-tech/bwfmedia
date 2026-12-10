@@ -88,7 +88,7 @@ export const getHomeFeed = createServerFn({ method: "GET" }).handler(async (): P
   const since30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
   const since7 = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
-  const [trendingRes, newRes, popularRes, chartsRes, weekRes, allRes, battleRes, streamRes, artistRoleRes] =
+  const [trendingRes, newRes, popularRes, chartsRes, weekRes, allRes, battleRes, streamRes, artistRoleRes, profileRes] =
     await Promise.all([
       sb
         .from("play_tracks")
@@ -120,18 +120,29 @@ export const getHomeFeed = createServerFn({ method: "GET" }).handler(async (): P
         .then((rows) => ({ data: rows.filter((r) => r.kind === "stream").slice(0, 8), error: null }))
         .catch(() => ({ data: [] as any[], error: null })),
       sb.from("user_roles").select("user_id").eq("role", "artist"),
+      // Only the artist-owned profile library, never arbitrary queued submissions.
+      (async () => {
+        const libraries = await sb.from("streams").select("id, host_id")
+          .eq("title", "__profile_library__").order("created_at", { ascending: false }).limit(1000);
+        const owners = new Map<string, string>((libraries.data ?? []).map((s: any) => [s.id, s.host_id]));
+        if (!owners.size) return { data: [] };
+        const tracks = await sb.from("play_tracks").select(`${TRACK_COLS}, stream_id`)
+          .in("stream_id", [...owners.keys()]).eq("status", "queued")
+          .order("created_at", { ascending: false }).limit(LIMIT * 4);
+        return { data: (tracks.data ?? []).filter((t: any) => owners.get(t.stream_id) === t.artist_user_id) };
+      })(),
     ]);
 
   // Only songs uploaded by accounts with the artist role appear in the feed.
   const artistIds = new Set(
     ((artistRoleRes.data ?? []) as any[]).map((r) => r.user_id as string),
   );
-  const { onlyArtistTracks: onlyArtistRaw, onlyWithArtwork, onePerRelease } = await import("@/lib/home-feed-artists");
+  const { onlyArtistTracks: onlyArtistRaw, onlyWithArtwork, newestArtistReleases } = await import("@/lib/home-feed-artists");
   const onlyArtistTracks = (rows: any, ids: Set<string>) => onlyWithArtwork(onlyArtistRaw(rows, ids) as any[]);
 
   const trending = onlyArtistTracks(trendingRes.data, artistIds).slice(0, LIMIT).map(mapTrack);
   const newSongs = onlyArtistTracks(newRes.data, artistIds).slice(0, LIMIT).map(mapTrack);
-  const newReleases = onePerRelease(onlyArtistTracks(newRes.data, artistIds)).slice(0, LIMIT).map(mapTrack);
+  const newReleases = newestArtistReleases([...(newRes.data ?? []), ...(profileRes.data ?? [])], artistIds, LIMIT).map(mapTrack);
   const popularWeek = onlyArtistTracks(weekRes.data, artistIds).slice(0, LIMIT).map(mapTrack);
   const popularAll = onlyArtistTracks(popularRes.data, artistIds).slice(0, LIMIT).map(mapTrack);
   const popular = popularWeek.length ? popularWeek : popularAll;

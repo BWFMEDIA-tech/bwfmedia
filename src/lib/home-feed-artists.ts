@@ -40,3 +40,11 @@ export function onePerArtist<T extends { artist_user_id?: string | null }>(rows:
     return true;
   });
 }
+
+/** Profile uploads share the public shelf without exposing other live queues. */
+export function newestArtistReleases<T extends {
+  artist_user_id?: string | null; cover_url?: string | null; created_at: string;
+}>(rows: readonly T[], artistIds: ReadonlySet<string>, limit: number): T[] {
+  const eligible = onlyWithArtwork(onlyArtistTracks(rows, artistIds));
+  return onePerArtist([...eligible].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))).slice(0, limit);
+}

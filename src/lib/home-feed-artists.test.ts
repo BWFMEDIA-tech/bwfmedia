@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { onlyArtistTracks } from "./home-feed-artists";
+import { onlyArtistTracks, newestArtistReleases } from "./home-feed-artists";
 
 describe("onlyArtistTracks", () => {
   const artistIds = new Set(["artist-1", "artist-2"]);
@@ -30,6 +30,15 @@ describe("onlyArtistTracks", () => {
 
 import { onlyWithArtwork, onePerRelease, onePerArtist } from "./home-feed-artists";
 describe("release rules", () => {
+  it("shows only one newest eligible profile song per artist in New Releases", () => {
+    const rows = [
+      { id: "older", artist_user_id: "a", cover_url: "album", created_at: "2026-12-01T00:00:00Z" },
+      { id: "profile-upload", artist_user_id: "a", cover_url: "new-cover", created_at: "2026-12-10T00:00:00Z" },
+      { id: "other-artist", artist_user_id: "b", cover_url: "cover", created_at: "2026-12-09T00:00:00Z" },
+      { id: "listener", artist_user_id: "listener", cover_url: "cover", created_at: "2026-12-11T00:00:00Z" },
+    ];
+    expect(newestArtistReleases(rows, new Set(["a", "b"]), 30).map(r => r.id)).toEqual(["profile-upload", "other-artist"]);
+  });
   it("hides songs without artwork", () => {
     expect(onlyWithArtwork([{ cover_url: "a" }, { cover_url: null }, { cover_url: " " }])).toHaveLength(1);
   });

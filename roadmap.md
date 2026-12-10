@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Home and Discover catalog expansion
+- [x] Restrict New Releases to one newest eligible song per artist and include owner-matched profile uploads; 26 distinct artists observed on public Home, 13 tests passed and preview build OK
 - [x] Show more real songs, releases and newly joined artists on Home; observed 30 songs, 28 releases and 9 artist cards
 - [x] Restore latest joined artist and last-30-days artist discovery; desktop and 430px mobile verified with real catalog data, 10 regression tests passed
 
