@@ -18,7 +18,7 @@ export const getHomepageData = createServerFn({ method: "GET" }).handler(async (
       .catch(() => ({ data: [] as any[] })),
     sb
       .from("videos")
-      .select("id, title, artist, thumbnail_path, external_url, created_at")
+      .select("id, title, artist, thumbnail_path, storage_path, external_url, created_at")
       .order("created_at", { ascending: false })
       .limit(8),
     sb.from("user_roles").select("user_id").eq("role", "artist").order("created_at", { ascending: false }).limit(1000),
@@ -96,6 +96,8 @@ export const getHomepageData = createServerFn({ method: "GET" }).handler(async (
         artist: v.artist,
         externalUrl: v.external_url,
         thumbnailUrl: thumb,
+        thumbnailPath: v.thumbnail_path ?? null,
+        storagePath: v.storage_path ?? null,
       };
     }),
   );

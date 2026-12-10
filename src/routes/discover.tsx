@@ -18,6 +18,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getHomepageData } from "@/lib/homepage.functions";
 import { SignedImg } from "@/components/ui/signed-img";
 import { PlatformCapabilities } from "@/components/site/PlatformCapabilities";
+import { useSignedVideoUrl } from "@/lib/video-urls";
 
 export const Route = createFileRoute("/discover")({
   head: () => ({
@@ -166,6 +167,14 @@ function NetworkTile({
 }
 
 /* ---------- page ---------- */
+
+function ReleaseThumbnail({ video }: { video: { title: string; thumbnailPath: string | null; storagePath: string | null } }) {
+  const thumbnail = useSignedVideoUrl(video.thumbnailPath);
+  const firstFrame = useSignedVideoUrl(video.thumbnailPath ? null : video.storagePath);
+  if (thumbnail) return <img src={thumbnail} alt={`${video.title} video thumbnail`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />;
+  if (firstFrame) return <video src={`${firstFrame}#t=0.1`} muted playsInline preload="metadata" aria-label={`${video.title} video thumbnail`} className="absolute inset-0 h-full w-full object-cover" />;
+  return null;
+}
 
 function DiscoverPage() {
   const fetchHomepage = useServerFn(getHomepageData);
@@ -416,21 +425,15 @@ function DiscoverPage() {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            {videos.slice(0, 5).map((v: any) => (
+            {videos.slice(0, 5).map((v) => (
               <RouterLink
                 key={v.id}
                 to="/videos/$id"
                 params={{ id: v.id }}
                 className="group block rounded-xl overflow-hidden border border-white/10 bg-[#0d0d18] hover:border-blood/40 transition-colors"
               >
-                <div
-                  className="aspect-square w-full bg-cover bg-center relative"
-                  style={{
-                    backgroundImage: v.thumbnailUrl
-                      ? `url(${v.thumbnailUrl})`
-                      : "linear-gradient(135deg, #2a0a10, #0d0d18)",
-                  }}
-                >
+                <div className="aspect-square w-full bg-muted relative">
+                  <ReleaseThumbnail video={v} />
                   <div className="absolute inset-0 bg-black/25 group-hover:bg-black/10 transition-colors grid place-items-center">
                     <div className="w-12 h-12 rounded-full bg-white/90 grid place-items-center group-hover:scale-110 transition-transform">
                       <Play size={16} className="text-black ml-0.5" fill="currentColor" />
