@@ -42,6 +42,7 @@ interface PlayerApi extends PlayerState {
   videoMode: boolean;
   setVideoMode: (value: boolean) => void;
   mountVideo: (container: HTMLElement) => () => void;
+  getVideoElement: () => HTMLVideoElement | null;
   playbackError: string;
   detailTrack: PlayerTrack | null;
   detailQueue: PlayerTrack[];
@@ -72,6 +73,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLMediaElement | null>(null);
   const musicRef = useRef<HTMLAudioElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const getVideoElement = useCallback(() => videoRef.current, []);
   const parkingRef = useRef<HTMLDivElement | null>(null);
   const [videoMode, setVideoMode] = useState(true);
   const [playbackError, setPlaybackError] = useState("");
@@ -315,7 +317,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const toggleShuffle = useCallback(() => setState((s) => ({ ...s, shuffle: !s.shuffle })), []);
   const cycleRepeat = useCallback(() => setState((s) => ({ ...s, repeat: s.repeat === "off" ? "all" : s.repeat === "all" ? "one" : "off" })), []);
 
-  const value = useMemo<PlayerApi>(() => ({ ...state, videoMode, setVideoMode, mountVideo, playbackError, detailTrack, detailQueue, openDetails, closeDetails, play, pause, toggle, next, prev, seek, setVolume, toggleShuffle, cycleRepeat, setPreviewLimitHandler }), [state, videoMode, mountVideo, playbackError, detailTrack, detailQueue, openDetails, closeDetails, play, pause, toggle, next, prev, seek, setVolume, toggleShuffle, cycleRepeat, setPreviewLimitHandler]);
+  const value = useMemo<PlayerApi>(() => ({ ...state, videoMode, setVideoMode, mountVideo, getVideoElement, playbackError, detailTrack, detailQueue, openDetails, closeDetails, play, pause, toggle, next, prev, seek, setVolume, toggleShuffle, cycleRepeat, setPreviewLimitHandler }), [state, videoMode, mountVideo, getVideoElement, playbackError, detailTrack, detailQueue, openDetails, closeDetails, play, pause, toggle, next, prev, seek, setVolume, toggleShuffle, cycleRepeat, setPreviewLimitHandler]);
   return <Ctx.Provider value={value}>{children}<div ref={parkingRef} hidden aria-hidden="true" /></Ctx.Provider>;
 }
 
