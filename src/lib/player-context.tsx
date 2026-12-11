@@ -43,7 +43,7 @@ interface PlayerState {
 interface PlayerApi extends PlayerState {
   videoMode: boolean;
   setVideoMode: (value: boolean) => void;
-  mountVideo: (container: HTMLElement) => () => void;
+  mountVideo: (container: HTMLElement, priority?: number) => () => void;
   getVideoElement: () => HTMLVideoElement | null;
   playbackError: string;
   detailTrack: PlayerTrack | null;
@@ -82,16 +82,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [playbackError, setPlaybackError] = useState("");
   // Stack of mounted video canvases: when the top one (e.g. the expanded player)
   // unmounts, the shared element returns to the previous still-mounted canvas.
-  const videoHostsRef = useRef<HTMLElement[]>([]);
-  const mountVideo = useCallback((container: HTMLElement) => {
-    const video = videoRef.current;
-    videoHostsRef.current = [...videoHostsRef.current.filter((c) => c !== container), container];
-    if (video) container.appendChild(video);
+  const videoHostsRef = useRef<{ container: HTMLElement; priority: number }[]>([]);
+  const mountVideo = useCallback((container: HTMLElement, priority = 1) => {
+    const attach = () => {
+      const video = videoRef.current;
+      if (!video) return;
+      const host = [...videoHostsRef.current].reverse()
+        .filter((host) => host.container.isConnected !== false)
+        .sort((a, b) => b.priority - a.priority)[0]?.container ?? parkingRef.current;
+      if (host && video.parentElement !== host) host.appendChild(video);
+    };
+    videoHostsRef.current = [...videoHostsRef.current.filter((host) => host.container !== container), { container, priority }];
+    attach();
     return () => {
-      videoHostsRef.current = videoHostsRef.current.filter((c) => c !== container);
-      if (!video || video.parentElement !== container) return;
-      const previous = [...videoHostsRef.current].reverse().find((c) => c.isConnected !== false);
-      (previous ?? parkingRef.current)?.appendChild(video);
+      videoHostsRef.current = videoHostsRef.current.filter((host) => host.container !== container);
+      attach();
     };
   }, []);
   const stateRef = useRef<PlayerState | null>(null);

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Mini video player handoff
+- [x] Remove the audio/video switch button without changing playback controls
+- [x] Give the shared video a visible mini-player fallback instead of hidden parking when the full player closes
+- [x] All 14 player/preview/ownership tests passed; real guest video retained its element, source, title and advancing clock through ten minimize/reopen cycles each at 430px and 1280px with no runtime errors; preview build OK. Physical iPhone verification remains device-dependent.
+
 ## Combine historical and current Tunevio work
 - [x] Restore November 26 features and Tuesday's saved application files without changing existing accounts, purchases or database state
 - [x] Reconcile shared pages with today's native audio, Apple subscriptions, unified video player, discovery and intro updates

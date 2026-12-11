@@ -29,7 +29,6 @@ export function MediaCanvas({ track }: { track: PlayerTrack }) {
         }}><Maximize /></Button>}
       </> : track.coverUrl ? <SignedImg src={track.coverUrl} alt={`${track.title} artwork`} className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center"><Mic2 className="size-16 text-muted-foreground" /></div>}
     </div>
-    {isVideo && <div className="mt-4 flex justify-center"><Button variant="secondary" className="rounded-full" onClick={() => p.setVideoMode(!p.videoMode)}>{p.videoMode ? 'Switch to audio' : 'Switch to video'}</Button></div>}
     {current && p.playbackError && <p role="alert" className="mt-3 text-center text-sm text-destructive">{p.playbackError}</p>}
   </>;
 }

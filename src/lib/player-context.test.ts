@@ -140,4 +140,41 @@ describe("shared video canvas handoff", () => {
     }
     releasePage();
   });
+  it("minimizes the same playing video ten times without skipping, seeking or reloading", async () => {
+    const first: PlayerTrack = { id: "video-one", title: "First video", artist: "Artist", audioUrl: "", mediaType: "video", videoUrl: "artist/first.mp4" };
+    const second: PlayerTrack = { ...first, id: "video-two", videoUrl: "artist/second.mp4" };
+    await act(async () => player().play(first, [first, second]));
+    const video = player().getVideoElement();
+    if (!video) throw new Error("Video not mounted");
+    video.currentTime = 24;
+    const playSpy = vi.spyOn(video, "play");
+    const mini = host();
+    const releaseMini = player().mountVideo(mini as unknown as HTMLElement, 0);
+    for (let i = 0; i < 10; i++) {
+      const modal = host();
+      const releaseModal = player().mountVideo(modal as unknown as HTMLElement);
+      await act(async () => player().openDetails(first, [first, second]));
+      expect(video.parentElement).toBe(modal);
+      await act(async () => player().closeDetails());
+      releaseModal();
+      expect(video.parentElement).toBe(mini);
+      expect(player().getVideoElement()).toBe(video);
+      expect(player().track?.id).toBe("video-one");
+      expect(player().queue.map(t => t.id)).toEqual(["video-one", "video-two"]);
+      expect(video.src).toBe("artist/first.mp4");
+      expect(video.currentTime).toBe(24);
+      expect(video.paused).toBe(false);
+    }
+    expect(playSpy).not.toHaveBeenCalled();
+    releaseMini();
+  });
+  it("does not let a newly mounted mini preview steal the full player's video", () => {
+    const modal = host(), mini = host();
+    const releaseModal = player().mountVideo(modal as unknown as HTMLElement);
+    const releaseMini = player().mountVideo(mini as unknown as HTMLElement, 0);
+    expect(player().getVideoElement()?.parentElement).toBe(modal);
+    releaseModal();
+    expect(player().getVideoElement()?.parentElement).toBe(mini);
+    releaseMini();
+  });
 });
