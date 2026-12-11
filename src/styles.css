@@ -1778,8 +1778,8 @@ html.native-app [data-web-only] { display: none !important; }
 /* Logo reveal stays isolated from music and live-room presentation. */
 .tunevio-intro {
   overflow: hidden;
-  --intro-logo-glow: drop-shadow(0 0 18px color-mix(in oklab, var(--brand-cyan) 32%, transparent));
-  --intro-ring-glow: 0 0 20px color-mix(in oklab, var(--brand-blue) 25%, transparent);
+  --intro-logo-glow: drop-shadow(0 0 6px color-mix(in oklab, var(--brand-cyan) 32%, transparent));
+  --intro-ring-glow: 0 0 8px color-mix(in oklab, var(--brand-blue) 25%, transparent);
   --intro-light-sweep: linear-gradient(110deg, transparent 25%, color-mix(in oklab, var(--brand-cyan) 18%, transparent) 42%, color-mix(in oklab, var(--brand-silver) 65%, transparent) 50%, transparent 65%);
 }
 .tunevio-intro-reveal {
@@ -1789,7 +1789,7 @@ html.native-app [data-web-only] { display: none !important; }
 .tunevio-intro-reveal[data-playing="true"] { opacity: 0; }
 .tunevio-intro-mark {
   position: relative;
-  width: min(240px, 56vw, 40vh);
+  width: min(80px, 20vw, 16vh);
   aspect-ratio: 1;
   isolation: isolate;
 }
@@ -1819,9 +1819,17 @@ html.native-app [data-web-only] { display: none !important; }
   animation: tunevio-logo-pulse 1600ms 550ms cubic-bezier(.2, .6, .3, 1) both;
 }
 .tunevio-intro-pulse-delayed { animation-delay: 900ms; }
-.tunevio-intro-video { transition: opacity 500ms ease; }
+.tunevio-intro-video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(80px, 20vw, 16vh);
+  height: min(80px, 20vw, 16vh);
+  transform: translate(-50%, -50%);
+  transition: opacity 500ms ease;
+}
 @keyframes tunevio-logo-materialize {
-  0% { opacity: 0; transform: scale(.72) translateY(12px); filter: blur(12px); }
+  0% { opacity: 0; transform: scale(.72) translateY(4px); filter: blur(3px); }
   35% { opacity: 1; }
   70% { transform: scale(1.025); filter: var(--intro-logo-glow); }
   100% { opacity: 1; transform: scale(1); filter: var(--intro-logo-glow); }

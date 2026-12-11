@@ -89,7 +89,7 @@ export function IntroSplash() {
       <video
         ref={videoRef}
         src={introAsset.url}
-        className={`tunevio-intro-video relative h-full w-full object-contain ${playing ? "opacity-100" : "opacity-0"}`}
+        className={`tunevio-intro-video object-contain ${playing ? "opacity-100" : "opacity-0"}`}
         preload="auto"
         playsInline
         onPlaying={() => setPlaying(true)}
