@@ -22,8 +22,22 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Tunevio uses your camera for live video broadcasts and freestyle battles.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Tunevio uses your microphone when you join or host a live music stage.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Tunevio needs photo access so you can save images and artwork to your library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Tunevio needs photo access so you can upload profile pictures, track artwork, and banners.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -47,15 +61,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>audio</string>
-	</array>
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Tunevio uses your microphone when you join or host a live music stage.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>Tunevio uses your camera for live video broadcasts and freestyle battles.</string>
 </dict>
 </plist>

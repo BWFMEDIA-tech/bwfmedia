@@ -7,7 +7,8 @@ import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
 import { SettingsShell, Card } from "@/components/settings/SettingsShell";
 
-export const Route = createFileRoute("/settings/social-links")({ component: SocialsPage });
+export const Route = createFileRoute("/settings/social-links")({
+  head: () => ({ meta: [{ title: "Settings Social Links — Tunevio" }, { name: "description", content: "Tunevio settings social links. Music, artists and account information." }, { property: "og:title", content: "Settings Social Links — Tunevio" }, { property: "og:description", content: "Tunevio settings social links. Music, artists and account information." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: SocialsPage });
 
 function SocialsPage() {
   const { user } = useAuth();

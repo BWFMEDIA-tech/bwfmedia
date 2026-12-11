@@ -3,6 +3,10 @@ import { createFileRoute } from '@tanstack/react-router';
 import { createClient } from '@supabase/supabase-js';
 import { type StripeEnv, verifyWebhook } from '@/lib/stripe.server';
 import { sendStripeCancellationEmail } from '@/lib/cancellation-email';
+import {
+  markTunevioSubscriptionDeleted,
+  upsertTunevioSubscription,
+} from '@/lib/tunevio-subscription-sync.server';
 
 let _supabase: any = null;
 function getSupabase(): any {
@@ -209,72 +213,6 @@ async function markArtistSubscriptionDeleted(sub: any, env: StripeEnv) {
   if (error) console.error('artist subscriptions cancel failed', error);
 }
 
-const TUNEVIO_PLAN_META: Record<string, { role: 'listener' | 'artist'; priceCents: number }> = {
-  listener_premium:     { role: 'listener', priceCents:  699 },
-  listener_fan_premium: { role: 'listener', priceCents: 1499 },
-  listener_student:     { role: 'listener', priceCents:  499 },
-  artist_starter:       { role: 'artist',   priceCents:    0 },
-  artist_pro:           { role: 'artist',   priceCents:  999 },
-  label_plan:           { role: 'artist',   priceCents: 4999 },
-};
-
-async function upsertTunevioSubscription(sub: any, env: StripeEnv) {
-  const userId = sub?.metadata?.userId as string | undefined;
-  if (!userId) { console.warn('tunevio sub missing userId', sub?.id); return; }
-  const item = sub.items?.data?.[0];
-  const lookupKey: string | undefined = item?.price?.lookup_key
-    || item?.price?.metadata?.lovable_external_id
-    || (sub?.metadata?.planId as string | undefined);
-  const planMeta = lookupKey ? TUNEVIO_PLAN_META[lookupKey] : undefined;
-  const role = (sub?.metadata?.role as string | undefined) || planMeta?.role || null;
-  const productId = typeof item?.price?.product === 'string'
-    ? item.price.product
-    : item?.price?.product?.id;
-  const periodStart = item?.current_period_start ?? sub.current_period_start;
-  const periodEnd = item?.current_period_end ?? sub.current_period_end;
-  const trialEnd = sub.trial_end ?? null;
-  const startTs = sub.start_date ?? sub.created ?? periodStart;
-  const priceCents = planMeta?.priceCents ?? item?.price?.unit_amount ?? null;
-  const supabase = getSupabase();
-  const { error } = await supabase.from('subscriptions').upsert({
-    user_id: userId,
-    stripe_subscription_id: sub.id,
-    stripe_customer_id: sub.customer,
-    product_id: productId ?? `tunevio_${lookupKey ?? 'unknown'}`,
-    price_id: lookupKey ?? 'tunevio_unknown',
-    plan_type: lookupKey ?? null,
-    role,
-    price_cents: priceCents,
-    start_date: startTs ? new Date(startTs * 1000).toISOString() : null,
-    renewal_date: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
-    status: sub.status ?? 'active',
-    current_period_start: periodStart ? new Date(periodStart * 1000).toISOString() : null,
-    current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
-    trial_end: trialEnd ? new Date(trialEnd * 1000).toISOString() : null,
-    cancel_at_period_end: !!sub.cancel_at_period_end,
-    environment: env,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: 'stripe_subscription_id' });
-  if (error) console.error('tunevio subscriptions upsert failed', error);
-}
-
-async function markTunevioSubscriptionDeleted(sub: any, env: StripeEnv) {
-  const supabase = getSupabase();
-  const periodEnd = sub.items?.data?.[0]?.current_period_end ?? sub.current_period_end;
-  const { error } = await supabase
-    .from('subscriptions')
-    .update({
-      status: 'canceled',
-      current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
-      renewal_date: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
-      cancel_at_period_end: !!sub.cancel_at_period_end,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('stripe_subscription_id', sub.id)
-    .eq('environment', env);
-  if (error) console.error('tunevio subscriptions cancel failed', error);
-}
-
 async function bumpTunevioRenewalFromInvoice(invoice: any, env: StripeEnv) {
   const subId = invoice?.subscription as string | undefined;
   if (!subId) return;
@@ -385,6 +323,12 @@ async function markTagOrderClosed(match: { session?: string; intent?: string }, 
 }
 
 function routeSessionPaid(session: any) {
+  // Only fulfil settled checkouts; delayed methods arrive later via
+  // checkout.session.async_payment_succeeded with payment_status 'paid'.
+  if (session?.payment_status !== 'paid') {
+    console.log('Webhook: session not paid yet, skipping fulfilment', session?.id);
+    return Promise.resolve();
+  }
   const meta = session.metadata || {};
   if (meta.kind === 'tip') return recordTip(session);
   if (meta.kind === 'play_boost') return grantPlayBoost(session);
@@ -410,6 +354,13 @@ export const Route = createFileRoute('/api/public/payments/webhook')({
           switch (event.type) {
             case 'checkout.session.completed':
             case 'checkout.session.async_payment_succeeded':
+              if ((event.data.object as any)?.metadata?.kind === 'mic_drop') {
+                if ((event.data.object as any).payment_status === 'paid') {
+                  const { recordMicDropPayment } = await import('@/lib/mic-drop-payment.server');
+                  await recordMicDropPayment(getSupabase(), event.data.object as any, env);
+                }
+                break;
+              }
               // Artist Store orders carry their own environment column, so
               // they are matched by session + env and handled in both modes.
               if ((event.data.object as any)?.metadata?.kind === 'nfc_tag_order') {
@@ -418,6 +369,11 @@ export const Route = createFileRoute('/api/public/payments/webhook')({
               }
               if ((event.data.object as any)?.metadata?.kind === 'store_order') {
                 await markStoreOrderPaid(event.data.object, env);
+                break;
+              }
+              if ((event.data.object as any)?.metadata?.kind === 'pwyw_purchase') {
+                const { recordPwywCheckoutPaid } = await import('@/lib/pwyw-payment.server');
+                await recordPwywCheckoutPaid(getSupabase(), event.data.object as any, env);
                 break;
               }
               // Environment fence: tips / boosts / bookings live in ONE
@@ -445,9 +401,9 @@ export const Route = createFileRoute('/api/public/payments/webhook')({
                 }
               } else if (sub?.metadata?.kind === 'tunevio_subscription') {
                 if (event.type === 'customer.subscription.deleted') {
-                  await markTunevioSubscriptionDeleted(sub, env);
+                  await markTunevioSubscriptionDeleted(getSupabase(), sub, env);
                 } else {
-                  await upsertTunevioSubscription(sub, env);
+                  await upsertTunevioSubscription(getSupabase(), sub, env);
                 }
               }
               break;
@@ -462,24 +418,40 @@ export const Route = createFileRoute('/api/public/payments/webhook')({
               if (ch.refunded && ch.payment_intent) {
                 await markTagOrderClosed({ intent: ch.payment_intent }, env, 'refunded');
                 await closeStoreOrderByIntent(ch.payment_intent, env, 'refund');
+                const { reversePwywPayment } = await import('@/lib/pwyw-payment.server');
+                await reversePwywPayment(getSupabase(), ch.payment_intent, env, 'refund');
               }
               break;
             }
             case 'charge.dispute.created': {
               const d: any = event.data.object;
-              if (d.payment_intent) await closeStoreOrderByIntent(d.payment_intent, env, 'chargeback');
+              if (d.payment_intent) {
+                await closeStoreOrderByIntent(d.payment_intent, env, 'chargeback');
+                const { reversePwywPayment } = await import('@/lib/pwyw-payment.server');
+                await reversePwywPayment(getSupabase(), d.payment_intent, env, 'chargeback');
+              }
               break;
             }
             case 'checkout.session.async_payment_failed': {
               const s: any = event.data.object;
+              if (s?.metadata?.kind === 'mic_drop') await getSupabase().from('block_bookings').update({ status: 'payment_failed' }).eq('stripe_session_id', s.id).eq('mic_drop_environment', env).eq('status', 'awaiting_payment');
               if (s?.metadata?.kind === 'nfc_tag_order') await markTagOrderClosed({ session: s.id }, env, 'cancelled');
               if (s?.metadata?.kind === 'store_order') await getSupabase().from('store_orders').update({ status: 'failed' }).eq('stripe_session_id', s.id).eq('status', 'pending');
+              if (s?.metadata?.kind === 'pwyw_purchase') {
+                const { markPwywCheckoutIncomplete } = await import('@/lib/pwyw-payment.server');
+                await markPwywCheckoutIncomplete(getSupabase(), s, env, 'failed');
+              }
               break;
             }
             case 'checkout.session.expired': {
               const s: any = event.data.object;
+              if (s?.metadata?.kind === 'mic_drop') await getSupabase().from('block_bookings').update({ status: 'payment_failed' }).eq('stripe_session_id', s.id).eq('mic_drop_environment', env).eq('status', 'awaiting_payment');
               if (s?.metadata?.kind === 'nfc_tag_order') await markTagOrderClosed({ session: s.id }, env, 'cancelled');
               if (s?.metadata?.kind === 'store_order') await getSupabase().from('store_orders').update({ status: 'expired' }).eq('stripe_session_id', s.id).eq('status', 'pending');
+              if (s?.metadata?.kind === 'pwyw_purchase') {
+                const { markPwywCheckoutIncomplete } = await import('@/lib/pwyw-payment.server');
+                await markPwywCheckoutIncomplete(getSupabase(), s, env, 'expired');
+              }
               await sendStripeCancellationEmail(getSupabase(), s.customer_email ?? s.customer_details?.email, s.id);
               break;
             }

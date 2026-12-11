@@ -28,7 +28,9 @@ export const Route = createFileRoute("/contact")({
       },
       { property: "og:title", content: "Contact Tunevio — Bookings & Partnerships" },
       { property: "og:description", content: "Studio bookings, partnerships, press, and brand collaborations." },
-    ],
+
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: ContactPage,
 });

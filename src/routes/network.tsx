@@ -36,7 +36,8 @@ export const Route = createFileRoute("/network")({
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://tunevio.com/network" },
-    ],
+
+{ name: "twitter:card", content: "summary_large_image" }],
     links: [{ rel: "canonical", href: "https://tunevio.com/network" }],
     scripts: [
       {

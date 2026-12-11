@@ -29,7 +29,7 @@ export function labelCan(role: LabelRole | null | undefined, action: keyof typeo
 
 const uuid = z.object({ id: z.string().uuid() });
 
-async function roleFor(context: any, labelId: string): Promise<LabelRole | null> {
+export async function roleFor(context: any, labelId: string): Promise<LabelRole | null> {
   const { data, error } = await context.supabase
     .from("label_members")
     .select("role")
@@ -46,7 +46,7 @@ async function requireRole(context: any, labelId: string, action: keyof typeof L
   return role as LabelRole;
 }
 
-async function profileMap(context: any, ids: string[]) {
+export async function profileMap(context: any, ids: string[]): Promise<Map<string, { id: string; display_name: string | null; avatar_url: string | null }>> {
   const unique = Array.from(new Set(ids.filter(Boolean)));
   if (!unique.length) return new Map<string, { id: string; display_name: string | null; avatar_url: string | null }>();
   const { data } = await context.supabase
@@ -185,7 +185,10 @@ export const createLabelInvite = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    await requireRole(context, data.label_id, data.kind === "artist" ? "manageRoster" : "manageTeam");
+    const myInviteRole = await requireRole(context, data.label_id, data.kind === "artist" ? "manageRoster" : "manageTeam");
+    if (data.kind !== "artist" && data.role === "owner" && myInviteRole !== "owner") {
+      throw new Error("Only an owner can grant ownership");
+    }
     const code = `lbl_${crypto.randomUUID().replace(/-/g, "").slice(0, 18)}`;
     const { error } = await context.supabase.from("label_invites").insert({
       label_id: data.label_id,

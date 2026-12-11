@@ -24,7 +24,11 @@ export const Route = createFileRoute("/earnings")({
         content:
           "Real-time revenue across tips, merch, memberships, and boost credit purchases.",
       },
-    ],
+
+{ property: "og:title", content: "Revenue Dashboard — Tunevio" },
+{ property: "og:description", content: "Real-time revenue across tips, merch, memberships, and boost credit purchases." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: () => (
     <ArtistDashboardShell>

@@ -12,7 +12,12 @@ export const Route = createFileRoute("/admin/content")({
     tab: typeof search.tab === "string" ? search.tab : undefined,
     type: typeof search.type === "string" ? search.type : undefined,
   }),
-  head: () => ({ meta: [{ title: "Content — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Content — Admin" }, { name: "robots", content: "noindex" },
+{ name: "description", content: "Tunevio admin content. Authorized administration and account management." },
+{ property: "og:title", content: "Content — Admin" },
+{ property: "og:description", content: "Tunevio admin content. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: ContentAdmin,
 });
 

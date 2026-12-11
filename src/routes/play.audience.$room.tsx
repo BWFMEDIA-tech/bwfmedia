@@ -17,7 +17,9 @@ export const Route = createFileRoute("/play/audience/$room")({
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { property: "og:title", content: "BWFPLAY · Listen Live" },
       { property: "og:description", content: "Tune into the BWFPLAY live audio stream — listen along in real time." },
-    ],
+
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: AudiencePage,
 });
@@ -141,7 +143,7 @@ function AudiencePage() {
 
         <div className="mt-6 relative aspect-square w-full max-w-[320px] rounded-3xl overflow-hidden border-2 border-violet-500/40 shadow-[0_0_80px_-15px_rgba(0,0,255,0.7)] bg-gradient-to-br from-violet-700 to-blue-700">
           {playing?.cover_url ? (
-            <SignedImg src={playing.cover_url} alt={`${playing.title} cover`} className="h-full w-full object-cover" />
+            <SignedImg src={playing.cover_url} alt={`${playing.title} cover`} data-crop="cover" className="tv-square-artwork h-full w-full object-cover" />
           ) : (
             <div className="h-full w-full flex items-center justify-center">
               <Music className="h-20 w-20 text-white/40" />

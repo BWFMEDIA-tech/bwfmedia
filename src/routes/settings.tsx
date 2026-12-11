@@ -1,4 +1,5 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useLocation } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import { GeneralSettingsShell } from "@/components/settings/GeneralSettingsShell";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -14,12 +15,15 @@ export const Route = createFileRoute("/settings")({
 });
 
 function SettingsLayout() {
+  const { pathname } = useLocation();
+  const isOverview = pathname.replace(/\/$/, "") === "/settings";
   return (
     <GeneralSettingsShell>
     <div className="swara-settings min-h-screen bg-background text-foreground pb-24">
         <div className="mx-auto max-w-[1600px] px-0 py-4 md:px-4 md:py-6">
           <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:gap-8">
             <main className="min-w-0 flex-1">
+              {!isOverview && <Link to="/settings" aria-label="Back to settings" className="mb-4 inline-flex min-h-11 items-center gap-2 px-4 text-sm text-muted-foreground hover:text-foreground md:px-0"><ArrowLeft className="h-5 w-5" /> Settings</Link>}
               <Outlet />
             </main>
           </div>

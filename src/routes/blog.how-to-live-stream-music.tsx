@@ -14,7 +14,8 @@ export const Route = createFileRoute("/blog/how-to-live-stream-music")({
       { property: "og:description", content: DESC },
       { property: "og:type", content: "article" },
       { property: "og:url", content: URL },
-    ],
+
+{ name: "twitter:card", content: "summary_large_image" }],
     links: [{ rel: "canonical", href: URL }],
     scripts: [{
       type: "application/ld+json",

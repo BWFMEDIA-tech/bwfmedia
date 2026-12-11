@@ -10,7 +10,12 @@ import { MediaEngineProvider } from "@/lib/media-engine/MediaEngineContext";
 import { Radio, DollarSign, Users, Shield, Ban, X, Plus } from "lucide-react";
 
 export const Route = createFileRoute("/admin/dashboard")({
-  head: () => ({ meta: [{ title: "Admin Dashboard — Tunevio" }] }),
+  head: () => ({ meta: [{ title: "Admin Dashboard — Tunevio" },
+{ name: "description", content: "Tunevio admin dashboard. Authorized administration and account management." },
+{ property: "og:title", content: "Admin Dashboard — Tunevio" },
+{ property: "og:description", content: "Tunevio admin dashboard. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: AdminDashboard,
 });
 

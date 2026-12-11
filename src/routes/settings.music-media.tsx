@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { deleteMyTracks } from "@/lib/track-delete.functions";
 import { useEffect, useState } from "react";
 import { BarChart3, Check, Headphones, Loader2, Music, Pencil, Play, Plus, Rocket, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +11,9 @@ import { SubmitToArenaModal } from "@/components/play/SubmitToArenaModal";
 import { SignedImg } from "@/components/ui/signed-img";
 import { AddProfileTrackDialog } from "@/components/settings/AddProfileTrackDialog";
 import { Button } from "@/components/ui/button";
+import { hasArtistTools } from "@/lib/artist-navigation";
+import { ActivateArtistButton } from "@/components/artist/ActivateArtistButton";
+import { ARTIST_UPLOAD_ONLY_MESSAGE } from "@/lib/profile-track-upload";
 
 export const Route = createFileRoute("/settings/music-media")({
   head: () => ({ meta: [
@@ -25,7 +29,8 @@ export const Route = createFileRoute("/settings/music-media")({
 
 function MusicMediaPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, roles, loading: authLoading, rolesLoading } = useAuth();
+  const canUpload = hasArtistTools(roles);
   const player = usePlayer();
   const [tracks, setTracks] = useState<any[]>([]);
   const [featuredTrack, setFeaturedTrack] = useState<string | null>(null);
@@ -66,7 +71,7 @@ function MusicMediaPage() {
     const prev = tracks;
     setTracks((ts) => ts.filter((t) => !selected.has(t.id)));
     setSelected(new Set());
-    const { error } = await supabase.from("play_tracks").delete().in("id", ids);
+    const error = await deleteMyTracks({ data: { ids } }).then(() => null, (e: Error) => e);
     if (error) { setTracks(prev); return toast.error(error.message); }
     if (featuredTrack && ids.includes(featuredTrack)) {
       await supabase.from("profiles").update({ featured_track_id: null } as any).eq("id", user.id);
@@ -76,7 +81,7 @@ function MusicMediaPage() {
   }
 
   async function reload() {
-    if (!user) return;
+    if (!user || !canUpload) return;
     // Only show the artist's profile-library tracks. Arena submissions
     // create mirror play_tracks rows in the arena's stream — filtering to
     // the profile stream keeps those copies out of this list.
@@ -87,7 +92,11 @@ function MusicMediaPage() {
     ]);
     setTracks(t ?? []); setFeaturedTrack((p as any)?.featured_track_id ?? null); setLoading(false);
   }
-  useEffect(() => { if (user) void reload(); }, [user]);
+  useEffect(() => {
+    if (authLoading || rolesLoading) return;
+    if (user && canUpload) void reload();
+    else setLoading(false);
+  }, [user?.id, canUpload, authLoading, rolesLoading]);
 
   async function setFeatured(id: string | null) {
     if (!user) return;
@@ -100,7 +109,7 @@ function MusicMediaPage() {
     if (!user || !confirm("Delete this track? This cannot be undone.")) return;
     const prev = tracks;
     setTracks((ts) => ts.filter((x) => x.id !== id));
-    const { error } = await supabase.from("play_tracks").delete().eq("id", id);
+    const error = await deleteMyTracks({ data: { ids: [id] } }).then(() => null, (e: Error) => e);
     if (error) { setTracks(prev); return toast.error(error.message); }
     if (featuredTrack === id) {
       await supabase.from("profiles").update({ featured_track_id: null } as any).eq("id", user.id);
@@ -109,7 +118,18 @@ function MusicMediaPage() {
     toast.success("Track deleted");
   }
 
-  if (loading) return <div className="grid h-64 place-items-center"><Loader2 className="h-6 w-6 animate-spin text-white/60" /></div>;
+  if (authLoading || rolesLoading || loading) return <div className="grid h-64 place-items-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
+  if (user && !canUpload) {
+    return <SettingsShell title="Music & Media" blurb="Artist catalog tools">
+      <Card title="Your Tracks" icon={<Music className="h-4 w-4 text-primary" />}>
+        <div className="py-8 text-center">
+          <p className="text-sm text-muted-foreground">{ARTIST_UPLOAD_ONLY_MESSAGE}</p>
+          <p className="mt-2 text-sm text-muted-foreground">You can still stream music and download your eligible purchases.</p>
+          <ActivateArtistButton className="mt-5" />
+        </div>
+      </Card>
+    </SettingsShell>;
+  }
 
   return (
     <SettingsShell title="Music & Media" blurb="Pick what fans see first.">
@@ -136,7 +156,7 @@ function MusicMediaPage() {
               <li key={t.id} className="grid min-w-0 gap-3 py-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center">
                 <div className="grid min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-2">
                   <input aria-label={`Select ${t.title}`} type="checkbox" checked={selected.has(t.id)} onChange={() => toggleSelect(t.id)} className="h-5 w-5 shrink-0 accent-primary" />
-                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded bg-muted">{t.cover_url && <SignedImg src={t.cover_url} className="h-full w-full object-cover" alt="" />}</div>
+                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded bg-muted">{t.cover_url && <SignedImg src={t.cover_url} data-crop="cover" className="tv-square-artwork h-full w-full object-cover" alt="" />}</div>
                   <div className="min-w-0">
                     {editingId === t.id ? (
                       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1">

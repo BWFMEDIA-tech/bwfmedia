@@ -11,6 +11,16 @@ import { hasArtistTools } from "@/lib/artist-navigation";
 import { ActivateArtistButton } from "@/components/artist/ActivateArtistButton";
 import { validateCatalog, catalogStats, MAX_CATALOG_FILE_BYTES, REQUIRED_COLUMNS, OPTIONAL_COLUMNS, type ParsedCatalog } from "@/lib/catalog-import";
 import { listCatalogImports, runCatalogImport } from "@/lib/catalog-import.functions";
+import distrokidLogo from "@/assets/distributors/distrokid.png.asset.json";
+import tunecoreLogo from "@/assets/distributors/tunecore.png.asset.json";
+import cdbabyLogo from "@/assets/distributors/cdbaby.png.asset.json";
+import unitedmastersLogo from "@/assets/distributors/unitedmasters.png.asset.json";
+import amuseLogo from "@/assets/distributors/amuse.png.asset.json";
+import landrLogo from "@/assets/distributors/landr.png.asset.json";
+import symphonicLogo from "@/assets/distributors/symphonic.png.asset.json";
+import dittoLogo from "@/assets/distributors/ditto.png.asset.json";
+import routenoteLogo from "@/assets/distributors/routenote.png.asset.json";
+import awalLogo from "@/assets/distributors/awal.png.asset.json";
 
 export const Route = createFileRoute("/import-catalog")({
   head: () => ({ meta: [
@@ -24,6 +34,10 @@ export const Route = createFileRoute("/import-catalog")({
 });
 
 const DISTRIBUTORS = ["DistroKid", "TuneCore", "CD Baby", "UnitedMasters", "Amuse", "LANDR", "Symphonic", "Ditto Music", "RouteNote", "AWAL", "Other"];
+const LOGOS: Record<string, string> = {
+  DistroKid: distrokidLogo.url, TuneCore: tunecoreLogo.url, "CD Baby": cdbabyLogo.url, UnitedMasters: unitedmastersLogo.url,
+  Amuse: amuseLogo.url, LANDR: landrLogo.url, Symphonic: symphonicLogo.url, "Ditto Music": dittoLogo.url, RouteNote: routenoteLogo.url, AWAL: awalLogo.url,
+};
 const STEPS = [
   { t: "Select Source", d: "Choose your distributor" },
   { t: "Upload File", d: "Add your catalog export" },
@@ -86,7 +100,7 @@ function ImportCatalogPage() {
     const body = "row,message\n" + errs.map((e) => `${e.row},"${e.message.replace(/"/g, '""')}"`).join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "text/csv" })); a.download = "import-errors.csv"; a.click();
   };
-  const canNext = [!!distributor, !!parsed && !parsed.missingColumns.length && parsed.rows.length > 0, true, false][step];
+  const canNext = [!!distributor, !!parsed && !parsed.missingColumns?.length && (parsed.rows?.length ?? 0) > 0, true, false][step];
 
   if (auth.user && !isArtist) return <div className="mx-auto max-w-lg rounded-xl border border-border bg-card p-8 text-center"><h1 className="text-2xl font-bold">Import Catalog is for artists</h1><ActivateArtistButton className="mt-4" /></div>;
 
@@ -119,7 +133,7 @@ function ImportCatalogPage() {
             return <button key={d} type="button" aria-pressed={on} onClick={() => setDistributor(on ? null : d)}
               className={`relative flex h-28 flex-col items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium transition hover:border-primary/60 hover:bg-primary/5 ${on ? "border-primary bg-primary/10 shadow-[0_0_16px_hsl(var(--primary)/0.35)]" : "border-border bg-background/40"}`}>
               <span className={`absolute right-2 top-2 h-4 w-4 rounded-full border-2 ${on ? "border-primary bg-primary" : "border-muted-foreground/50"}`} />
-              {d === "Other" ? <MoreHorizontal className="h-8 w-8 text-primary" /> : <span className="grid h-12 w-12 place-items-center rounded-full bg-secondary text-lg font-bold text-primary">{d.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>}
+              {LOGOS[d] ? <span className="grid h-12 w-full place-items-center overflow-hidden px-2"><img src={LOGOS[d]} alt={`${d} logo`} loading="lazy" className="max-h-10 max-w-full object-contain" /></span> : <MoreHorizontal className="h-8 w-8 text-primary" />}
               {d}<span className="text-[10px] text-muted-foreground">CSV export</span>
             </button>;
           })}
@@ -137,8 +151,8 @@ function ImportCatalogPage() {
           <input ref={inputRef} type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
           <div className="mt-5 flex items-center gap-2 text-xs text-muted-foreground"><FileSpreadsheet className="h-4 w-4" />CSV metadata · up to 5 MB · {`${2000}`} rows</div>
           {fileError && <p role="alert" className="mt-4 rounded-md bg-destructive/15 px-3 py-2 text-sm text-destructive">{fileError}</p>}
-          {parsed?.missingColumns.length ? <p role="alert" className="mt-4 rounded-md bg-destructive/15 px-3 py-2 text-sm text-destructive">Missing required columns: {parsed.missingColumns.join(", ")}</p> : null}
-          {parsed && !parsed.missingColumns.length && !parsed.rows.length && <p role="alert" className="mt-4 rounded-md bg-destructive/15 px-3 py-2 text-sm text-destructive">No valid rows found. {parsed.errors[0]?.message}</p>}
+          {parsed?.missingColumns?.length ? <p role="alert" className="mt-4 rounded-md bg-destructive/15 px-3 py-2 text-sm text-destructive">Missing required columns: {parsed.missingColumns.join(", ")}</p> : null}
+          {parsed && !parsed.missingColumns?.length && !parsed.rows?.length && <p role="alert" className="mt-4 rounded-md bg-destructive/15 px-3 py-2 text-sm text-destructive">No valid rows found. {parsed.errors?.[0]?.message}</p>}
           <div className="mt-6 flex items-center gap-2 text-xs text-muted-foreground"><Lock className="h-3.5 w-3.5" />Your file is read in your browser and only its catalog details are saved to your account.</div>
         </section>
         <aside className="rounded-2xl border border-border bg-card/60 p-5">
@@ -189,7 +203,7 @@ function ImportCatalogPage() {
       {step < 3 && <div className="flex justify-between">
         <Button variant="outline" disabled={step === 0} onClick={() => setStep(step - 1)}><ArrowLeft className="mr-1 h-4 w-4" />Back</Button>
         {step < 2 ? <Button disabled={!canNext} onClick={() => setStep(step + 1)}>Continue<ArrowRight className="ml-1 h-4 w-4" /></Button>
-          : <Button disabled={run.isPending || !parsed?.rows.length} onClick={() => run.mutate()}>{run.isPending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}Import {parsed?.rows.length ?? 0} tracks as drafts</Button>}
+          : <Button disabled={run.isPending || !parsed?.rows?.length} onClick={() => run.mutate()}>{run.isPending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}Import {parsed?.rows?.length ?? 0} tracks as drafts</Button>}
       </div>}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">

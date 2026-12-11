@@ -12,7 +12,12 @@ export const Route = createFileRoute("/admin/vote-attempts")({
     meta: [
       { title: "Battle Vote Attempts — Control Center" },
       { name: "robots", content: "noindex" },
-    ],
+
+{ name: "description", content: "Tunevio admin vote attempts. Authorized administration and account management." },
+{ property: "og:title", content: "Battle Vote Attempts — Control Center" },
+{ property: "og:description", content: "Tunevio admin vote attempts. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: VoteAttemptsPage,
 });

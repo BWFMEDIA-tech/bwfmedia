@@ -13,7 +13,12 @@ import {
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/events")({
-  head: () => ({ meta: [{ title: "Events — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Events — Admin" }, { name: "robots", content: "noindex" },
+{ name: "description", content: "Tunevio admin events. Authorized administration and account management." },
+{ property: "og:title", content: "Events — Admin" },
+{ property: "og:description", content: "Tunevio admin events. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: EventsAdmin,
 });
 

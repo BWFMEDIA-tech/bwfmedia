@@ -11,7 +11,12 @@ export const Route = createFileRoute("/admin/audit")({
     meta: [
       { title: "Audit Log — Control Center" },
       { name: "robots", content: "noindex" },
-    ],
+
+{ name: "description", content: "Tunevio admin audit. Authorized administration and account management." },
+{ property: "og:title", content: "Audit Log — Control Center" },
+{ property: "og:description", content: "Tunevio admin audit. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: AuditLogPage,
 });

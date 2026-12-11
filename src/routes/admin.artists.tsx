@@ -8,7 +8,12 @@ import { getAdminOverview } from "@/lib/admin-overview.functions";
 import { useAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/admin/artists")({
-  head: () => ({ meta: [{ title: "Artists — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Artists — Admin" }, { name: "robots", content: "noindex" },
+{ name: "description", content: "Tunevio admin artists. Authorized administration and account management." },
+{ property: "og:title", content: "Artists — Admin" },
+{ property: "og:description", content: "Tunevio admin artists. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: ArtistsAdmin,
 });
 
@@ -34,7 +39,7 @@ function ArtistsAdmin() {
     >
       <div className="rounded-2xl border border-white/10 bg-[#0d0d18] p-5">
         <h2 className="mb-4 text-lg font-bold">Top Artists</h2>
-        {!overview.data?.topArtists.length ? (
+        {!overview.data?.topArtists?.length ? (
           <EmptyState icon={Star} title="No artists yet" hint="Assign the artist role from User Management." />
         ) : (
           <div className="divide-y divide-white/5">

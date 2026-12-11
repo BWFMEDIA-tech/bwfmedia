@@ -78,6 +78,8 @@ export const Route = createFileRoute('/api/public/checkout-cancellation-email')(
             .eq('recipient_email', data.email)
             .eq('template_name', 'checkout-cancellation')
             .gte('created_at', since)
+            // Scope to the same caller so a stranger cannot use up someone else's allowance.
+            .contains('metadata', { ip })
           if ((recentCount ?? 0) >= 1) {
             return Response.json({ ok: true, sent: false, reason: 'rate_limited' })
           }

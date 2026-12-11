@@ -8,6 +8,8 @@ import { installNativeAppMode } from "@/lib/native-app";
 import { useAuth } from "@/lib/auth-context";
 import { showSignedInMobileNavigation } from "@/lib/mobile-navigation";
 import { ArtistStatusProvider } from "@/components/artist/ArtistStatusBeacon";
+import { canStartDigitalPurchase } from '@/lib/purchase-policy';
+import consumptionCss from '@/components/purchases/consumption.css?url';
 
 import appCss from "../styles.css?url";
 import { CartProvider } from "@/contexts/CartContext";
@@ -15,6 +17,7 @@ import { CartButton, CartDrawer } from "@/components/CartDrawer";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { MobileBottomNav } from "@/components/site/MobileBottomNav";
+import { ProfilePhotoGate } from "@/components/profile/ProfilePhotoGate";
 import { IntroSplash } from "@/components/site/IntroSplash";
 import { AssistantLauncher } from "@/components/assistant/AssistantLauncher";
 import { InstallPromptPopup } from "@/components/pwa/InstallPromptPopup";
@@ -58,17 +61,17 @@ export const Route = createRootRoute({
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "Tunevio" },
-      { title: "Tunevio | Independent Music Streaming & Live Artist Battles" },
-      { name: "description", content: "Discover independent music, stream songs and music videos, connect with unsigned artists, join live music events, and compete in real-time artist battles on Tunevio." },
+      { title: "Tunevio | Stream Independent Music & Discover New Artists" },
+      { name: "description", content: "Discover independent music on Tunevio. Stream songs, watch music videos, connect with emerging artists, join live music events, and compete in exclusive artist battles." },
       { name: "author", content: "Tunevio" },
-      { property: "og:title", content: "Tunevio | Independent Music Streaming & Live Artist Battles" },
-      { property: "og:description", content: "Discover independent music, stream songs and music videos, connect with unsigned artists, join live music events, and compete in real-time artist battles on Tunevio." },
+      { property: "og:title", content: "Tunevio | Stream Independent Music & Discover New Artists" },
+      { property: "og:description", content: "Discover independent music on Tunevio. Stream songs, watch music videos, connect with emerging artists, join live music events, and compete in exclusive artist battles." },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Tunevio" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@bwfmediatv" },
-      { name: "twitter:title", content: "Tunevio | Independent Music Streaming & Live Artist Battles" },
-      { name: "twitter:description", content: "Discover independent music, stream songs and music videos, connect with unsigned artists, join live music events, and compete in real-time artist battles on Tunevio." },
+      { name: "twitter:title", content: "Tunevio | Stream Independent Music & Discover New Artists" },
+      { name: "twitter:description", content: "Discover independent music on Tunevio. Stream songs, watch music videos, connect with emerging artists, join live music events, and compete in exclusive artist battles." },
     ],
     scripts: [
       {
@@ -99,6 +102,7 @@ export const Route = createRootRoute({
       },
     ],
     links: [
+      { rel: 'stylesheet', href: consumptionCss },
       {
         rel: "stylesheet",
         href: appCss,
@@ -148,6 +152,11 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset['tunevioConsumption'] = String(!canStartDigitalPurchase());
+    return () => { delete root.dataset['tunevioConsumption']; };
+  }, []);
   useEffect(() => installHorizontalCardDragging(), []);
   useEffect(() => installZoomBlocker(), []);
   const [isNative, setIsNative] = useState(false);
@@ -173,7 +182,7 @@ function RootComponent() {
             (isChrome
               ? "pt-[calc(var(--bwf-banner-h,0px)+env(safe-area-inset-top)+60px)] md:pt-[calc(var(--bwf-banner-h,0px)+env(safe-area-inset-top)+64px)]"
               : "pt-[env(safe-area-inset-top)]") +
-            (showBottomNav ? " pb-[calc(env(safe-area-inset-bottom)+64px)] md:pb-0" : "")
+            (showBottomNav ? " pb-[calc(env(safe-area-inset-bottom)+64px)]" : "")
           }
         >
 
@@ -186,6 +195,7 @@ function RootComponent() {
         {!["/help", "/go-live", "/messages"].includes(pathname) && !pathname.startsWith("/artist/") && !pathname.startsWith("/store/checkout") && <AssistantLauncher raised={showBottomNav} />}
         <Toaster position="top-center" richColors />
         {!isNative && <InstallPromptPopup />}
+        <ProfilePhotoGate />
          <FreestyleChallengePopup />
          <BattleChallengePopup />
         </ArtistStatusProvider>

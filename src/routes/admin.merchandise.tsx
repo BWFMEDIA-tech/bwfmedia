@@ -14,7 +14,12 @@ import {
 import { useAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/admin/merchandise")({
-  head: () => ({ meta: [{ title: "Merchandise — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Merchandise — Admin" }, { name: "robots", content: "noindex" },
+{ name: "description", content: "Tunevio admin merchandise. Authorized administration and account management." },
+{ property: "og:title", content: "Merchandise — Admin" },
+{ property: "og:description", content: "Tunevio admin merchandise. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: MerchAdmin,
 });
 

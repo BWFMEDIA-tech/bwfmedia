@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX block_bookings_mic_drop_pending_idx ON public.block_bookings(user_id,mic_drop_event_id,mic_drop_track_id,package_id,mic_drop_environment) WHERE mic_drop_event_id IS NOT NULL AND status IN ('pending','awaiting_payment');

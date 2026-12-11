@@ -12,7 +12,12 @@ import { formatPrice } from "@/lib/artist-store";
 import { useAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/admin/nfc-orders")({
-  head: () => ({ meta: [{ title: "NFC Tag Orders — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "NFC Tag Orders — Admin" }, { name: "robots", content: "noindex" },
+{ name: "description", content: "Tunevio admin nfc orders. Authorized administration and account management." },
+{ property: "og:title", content: "NFC Tag Orders — Admin" },
+{ property: "og:description", content: "Tunevio admin nfc orders. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: NfcOrdersAdmin,
 });
 

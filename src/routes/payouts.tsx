@@ -29,7 +29,11 @@ export const Route = createFileRoute("/payouts")({
         content:
           "Cash out tips and merch commissions directly to your bank via Stripe Connect Express.",
       },
-    ],
+
+{ property: "og:title", content: "Payouts — Tunevio" },
+{ property: "og:description", content: "Cash out tips and merch commissions directly to your bank via Stripe Connect Express." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   validateSearch: (s: Record<string, unknown>) => ({
     refresh: s.refresh === "1" || s.refresh === 1 || s.refresh === true ? 1 : undefined,

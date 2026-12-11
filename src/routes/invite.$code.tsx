@@ -21,7 +21,9 @@ export const Route = createFileRoute("/invite/$code")({
       { name: "description", content: "Join a live Tunevio room as host, speaker, or listener." },
       { property: "og:title", content: "Join Tunevio Live" },
       { property: "og:description", content: "You've been invited to a Tunevio live room." },
-    ],
+
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: InvitePage,
 });
@@ -46,7 +48,6 @@ function InvitePage() {
   const [joinedAs, setJoinedAs] = useState<Role | null>(null);
 
   useEffect(() => {
-    console.log("[invite] page opened", { code });
     setLoading(true);
     resolveFn({ data: { code } })
       .then((r) => {
@@ -94,7 +95,6 @@ function InvitePage() {
       }
       setLk({ token, wsUrl });
       setJoinedAs(role);
-      console.log("[invite] joined room", { code, role, room: roomName });
 
       // If host or speaker, register as a stage participant with that role.
       if (auth.user && resolved.stream.mode === "stage") {

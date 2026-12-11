@@ -23,11 +23,13 @@ type NavEntry =
 const NAV: NavEntry[] = [
   { kind: "link", to: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { kind: "link", to: "/stream-studio", label: "Stream Studio", icon: PlayCircle },
+  { kind: "link", to: "/labels", label: "Label Command Center", icon: Crown },
   {
     kind: "group", key: "artists", label: "Artists", icon: Star,
     children: [
       { to: "/admin/artists", label: "Artist Directory" },
       { to: "/admin/artists", label: "Verification", search: { tab: "verification" } },
+      { to: "/admin/applications", label: "Account Applications" },
       { to: "/admin/users", label: "Account Management" },
       { to: "/admin/users", label: "Permissions", search: { tab: "permissions" } },
     ],
@@ -73,6 +75,7 @@ const NAV: NavEntry[] = [
   { kind: "link", to: "/admin/host-tiers", label: "Host Tiers", icon: BarChart3 },
   { kind: "link", to: "/admin/artist-referrals", label: "Artist Referrals", icon: BarChart3 },
   { kind: "link", to: "/admin/rights", label: "Music Rights", icon: ShieldCheck },
+  { kind: "link", to: "/admin/certifications", label: "Certifications", icon: Crown },
   { kind: "link", to: "/admin/nfc-orders", label: "NFC Tag Orders", icon: BarChart3 },
   { kind: "link", to: "/admin/merchandise", label: "Merchandise", icon: BarChart3 },
   { kind: "link", to: "/admin/assistant", label: "AI Assistant", icon: BarChart3 },
@@ -80,6 +83,7 @@ const NAV: NavEntry[] = [
   {
     kind: "group", key: "trust", label: "Trust & Safety", icon: ShieldCheck,
     children: [
+      { to: "/admin/reports", label: "Content Reports" },
       { to: "/admin/vote-attempts", label: "Battle Vote Attempts" },
       { to: "/admin/ops", label: "Live Ops Feed" },
       { to: "/admin/audit", label: "Audit Log" },

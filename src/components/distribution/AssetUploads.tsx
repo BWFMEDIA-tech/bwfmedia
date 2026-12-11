@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { cropImageToSquare } from "@/lib/square-image";
 import { ImagePlus, Music4, Upload, X, CheckCircle2 } from "lucide-react";
 import {
   AUDIO_ACCEPT, IMAGE_ACCEPT, ARTWORK_IDEAL_PX,
@@ -52,14 +53,15 @@ export function ArtworkUploader({
   async function handle(file: File | null) {
     if (!file) return;
     try {
-      const check = await validateArtworkFile(file);
-      setPreview(URL.createObjectURL(file));
-      setMeta(`${check.width}×${check.height} · ${formatBytes(file.size)}`);
+      const square = await cropImageToSquare(file);
+      const check = await validateArtworkFile(square);
+      setPreview(URL.createObjectURL(square));
+      setMeta(`${check.width}×${check.height} · ${formatBytes(square.size)}`);
       if (check.warning) toast.warning(check.warning);
       setPct(0);
-      const ref = await uploadDistributionFile(userId, file, "artwork", setPct);
+      const ref = await uploadDistributionFile(userId, square, "artwork", setPct);
       onChange(ref);
-      toast.success("Artwork uploaded");
+      toast.success(square === file ? "Artwork uploaded" : "Artwork cropped to a square and uploaded");
     } catch (e: any) {
       setPreview(null);
       toast.error(e?.message ?? "Artwork upload failed");
@@ -81,14 +83,14 @@ export function ArtworkUploader({
           aria-label="Upload cover artwork"
         >
           {shown ? (
-            <img src={shown} alt="Cover artwork preview" className="h-full w-full object-cover" />
+            <img src={shown} alt="Cover artwork preview" data-crop="cover" className="tv-square-artwork h-full w-full object-cover" />
           ) : (
             <ImagePlus className="h-6 w-6" />
           )}
         </button>
         <div className="min-w-0 flex-1">
           <div className="text-xs text-white/60">
-            Square JPG or PNG, {ARTWORK_IDEAL_PX}×{ARTWORK_IDEAL_PX} recommended.
+            Commercial album artwork, automatically cropped to a square. {ARTWORK_IDEAL_PX}×{ARTWORK_IDEAL_PX} recommended.
           </div>
           {meta && <div className="mt-1 text-[11px] text-white/40">{meta}</div>}
           {pct !== null && <ProgressBar pct={pct} />}
@@ -204,5 +206,5 @@ export function AudioUploader({
 export function ArtworkThumb({ value, className }: { value: string | null | undefined; className?: string }) {
   const url = useDistributionAsset(value);
   if (!url) return null;
-  return <img src={url} alt="" className={className ?? "h-12 w-12 rounded-lg object-cover"} />;
+  return <img src={url} alt="" data-crop="cover" className={`tv-square-artwork ${className ?? "h-12 w-12 rounded-lg object-cover"}`} />;
 }

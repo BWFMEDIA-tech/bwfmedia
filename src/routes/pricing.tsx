@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { isNativeIOS, purchaseApplePlan, withApplePurchases } from "@/lib/apple-purchases";
@@ -10,6 +10,9 @@ import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { useAuth } from "@/lib/auth-context";
 import { createTunevioCheckout, TUNEVIO_PLANS, type TunevioPlanId } from "@/lib/tunevio-subscriptions.functions";
 import { Button } from "@/components/ui/button";
+import { getPlanTrialDays } from "@/lib/trial";
+import { assertDigitalPurchaseAllowed, useDigitalPurchasesAvailable } from '@/lib/purchase-policy';
+import { ConsumptionNotice } from '@/components/purchases/ConsumptionNotice';
 
 export const Route = createFileRoute("/pricing")({
   component: PricingPage,
@@ -28,12 +31,12 @@ export const Route = createFileRoute("/pricing")({
 type Tab = "listener" | "artist";
 
 const FEATURES: Record<TunevioPlanId, string[]> = {
-  listener_premium:     ["Ad-free streaming", "Unlimited skips", "High-quality audio", "Offline listening"],
+  listener_premium:     ["Ad-free streaming", "Unlimited skips", "High-quality audio"],
   listener_fan_premium: ["Everything in Premium", "Exclusive fan-only drops", "Early access to releases", "Direct artist messaging"],
   listener_student:     ["Ad-free streaming", "Verified student discount", "Unlimited skips", "Cancel anytime"],
-  artist_starter:       ["Artist registration and public profile", "Upload eligible music to Tunevio", "Upload a limited number of music videos, subject to storage and moderation limits", "Basic streaming and audience analytics", "Join the Battle Arena and compete in eligible battles", "Join another artist's live stage when invited or permitted", "Go live with reasonable usage limits", "Receive eligible earnings and view payout statements"],
-  artist_pro:           ["Everything in Starter", "Advanced analytics and audience insights", "Promotional boosts and featured-placement tools", "Scheduled live events and promotional tools", "Enhanced artist profile customization", "Priority support", "Additional live-stream capabilities, if usage costs justify them"],
-  label_plan:           ["Manage multiple artists", "Label dashboard & roster tools", "Bulk uploads & scheduling", "Dedicated success manager"],
+  artist_starter:       ["Upload up to 5 songs to Tunevio", "Upload a limited number of music videos, subject to storage and moderation limits", "Basic streaming and audience analytics", "Join the Battle Arena and compete in eligible battles", "Join another artist's live stage when invited or permitted"],
+  artist_pro:           ["Everything in Starter", "Advanced analytics: streams, countries, cities and top tracks", "Promotional boosts and featured-placement tools", "Scheduled live events and promotional tools", "Enhanced artist profile customization", "Priority support", "Additional live-stream capabilities, if usage costs justify them"],
+  label_plan:           ["Manage multiple artists", "Label management panel & roster invites", "Team roles and combined roster earnings", "Everything in Artist Pro"],
 };
 
 const HIGHLIGHT: Partial<Record<TunevioPlanId, string>> = {
@@ -42,6 +45,8 @@ const HIGHLIGHT: Partial<Record<TunevioPlanId, string>> = {
 };
 
 function PricingPage() {
+  const hydrated = useHydrated();
+  const purchasesAvailable = useDigitalPurchasesAvailable();
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("listener");
   const [activePlan, setActivePlan] = useState<TunevioPlanId | null>(null);
@@ -92,6 +97,7 @@ function PricingPage() {
   );
 
   async function startCheckout(planId: TunevioPlanId) {
+    if (!isNativeIOS()) assertDigitalPurchaseAllowed();
     if (!user) {
       window.location.href = `/signup`;
       return;
@@ -128,6 +134,9 @@ function PricingPage() {
     setActivePlan(null);
   }
 
+  if (!hydrated) return <div className="grid min-h-64 place-items-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
+  if (!purchasesAvailable && !nativeIOS) return <ConsumptionNotice />;
+
   return (
     <div className="swara-pricing min-h-screen bg-background text-foreground pt-12 pb-24">
       <div className="mx-auto max-w-6xl px-6">
@@ -142,7 +151,7 @@ function PricingPage() {
             Premium streaming for fans. Pro tools for artists and labels. Cancel anytime.
           </p>
           <div className="mt-5 mx-auto max-w-xl">
-            <p className="text-sm text-muted-foreground">{nativeIOS ? "Artists can start free with Artist Starter. Apple displays your local price and any eligible introductory offer before you confirm." : "Artists can start free with Artist Starter. Paid plans include a 30-day free trial — you won't be charged until day 31. Cancel anytime."}</p>
+            <p className="text-sm text-muted-foreground">{nativeIOS ? "Artists can start free with Artist Starter. Apple displays your local price and any eligible introductory offer before you confirm." : "Card required to start. Artist Pro and Label plans include a 30-day free trial; listener plans include a 7-day free trial. Billing starts automatically when the trial ends. Cancel anytime."}</p>
           </div>
         </div>
 
@@ -197,7 +206,7 @@ function PricingPage() {
                   <span className="text-muted-foreground text-sm">/month</span>
                 </div>
                 <div className="mt-2 text-xs font-semibold text-muted-foreground">
-                  {plan.priceCents === 0 ? "Included free" : nativeIOS ? "Billed through Apple" : "First 30 days free"}
+                  {plan.priceCents === 0 ? "Included free" : nativeIOS ? "Billed through Apple" : getPlanTrialDays(planId) === 0 ? "Billed monthly" : `First ${getPlanTrialDays(planId)} days free`}
                 </div>
                 <ul className="mt-6 mb-6 flex-1 space-y-4 border-t border-border pt-5 text-sm">
                   {FEATURES[planId].map((f) => (
@@ -216,7 +225,7 @@ function PricingPage() {
                       : "bg-foreground text-background hover:bg-foreground/90"
                   }`}
                 >
-                  {loadingPlan === planId ? <Loader2 className="h-4 w-4 animate-spin" /> : plan.priceCents === 0 ? "Get started free" : nativeIOS ? user ? "Subscribe with Apple" : "Sign in to subscribe" : "Start 30-day free trial"}
+                  {loadingPlan === planId ? <Loader2 className="h-4 w-4 animate-spin" /> : plan.priceCents === 0 ? "Get started free" : nativeIOS ? user ? "Subscribe with Apple" : "Sign in to subscribe" : getPlanTrialDays(planId) === 0 ? "Subscribe" : `Start ${getPlanTrialDays(planId)}-day free trial`}
                 </Button>
               </div>
             );

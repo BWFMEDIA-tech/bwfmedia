@@ -6,7 +6,11 @@ export const Route = createFileRoute("/creator-agreement")({
     meta: [
       { title: "Creator Agreement — Tunevio" },
       { name: "description", content: "Terms governing creators who publish, monetize, and distribute content on Tunevio." },
-    ],
+
+{ property: "og:title", content: "Creator Agreement — Tunevio" },
+{ property: "og:description", content: "Terms governing creators who publish, monetize, and distribute content on Tunevio." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: CreatorAgreementPage,
 });

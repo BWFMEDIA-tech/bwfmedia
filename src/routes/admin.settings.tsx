@@ -3,7 +3,12 @@ import { Settings, Mail, Crown } from "lucide-react";
 import { SectionPage, Card } from "@/components/admin/SectionPage";
 
 export const Route = createFileRoute("/admin/settings")({
-  head: () => ({ meta: [{ title: "System Settings — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "System Settings — Admin" }, { name: "robots", content: "noindex" },
+{ name: "description", content: "Tunevio admin settings. Authorized administration and account management." },
+{ property: "og:title", content: "System Settings — Admin" },
+{ property: "og:description", content: "Tunevio admin settings. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: SettingsAdmin,
 });
 

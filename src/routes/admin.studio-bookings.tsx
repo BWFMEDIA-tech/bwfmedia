@@ -13,7 +13,12 @@ export const Route = createFileRoute("/admin/studio-bookings")({
     meta: [
       { title: "Studio Bookings - Admin" },
       { name: "robots", content: "noindex, nofollow" },
-    ],
+
+{ name: "description", content: "Tunevio admin studio bookings. Authorized administration and account management." },
+{ property: "og:title", content: "Studio Bookings - Admin" },
+{ property: "og:description", content: "Tunevio admin studio bookings. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: AdminStudioBookingsPage,
 });

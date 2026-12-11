@@ -9,7 +9,11 @@ export const Route = createFileRoute("/checkout/cancel")({
       { title: "Checkout Cancelled - Tunevio" },
       { name: "description", content: "Your checkout was cancelled. Your cart is still saved." },
       { name: "robots", content: "noindex" },
-    ],
+
+{ property: "og:title", content: "Checkout Cancelled - Tunevio" },
+{ property: "og:description", content: "Your checkout was cancelled. Your cart is still saved." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: CheckoutCancel,
 });

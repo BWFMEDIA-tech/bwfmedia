@@ -1,6 +1,6 @@
 // @auth-exempt: returns short-lived signed URLs for public-readable avatar paths only.
 import { createServerFn } from "@tanstack/react-start";
-import { avatarObjectPath, publicArtworkPaths, queuedArtworkPaths } from "./public-artwork";
+import { artworkOwner, avatarObjectPath, publicArtworkPaths, queuedArtworkPaths } from "./public-artwork";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 // Legacy queued covers may no longer have a profile-library row. Keep them
@@ -13,7 +13,7 @@ export const signQueuedArtworkUrls = createServerFn({ method: "POST" })
     const paths = urls.map(avatarObjectPath).filter((path): path is string => path !== null);
     const results: Record<string, string | null> = {};
     if (!paths.length) return { results, expiresIn: 600 };
-    const owners = [...new Set(paths.map((path) => path.split("/")[0]))];
+    const owners = [...new Set(paths.map(artworkOwner).filter((owner): owner is string => owner !== null))];
     const { data: tracks, error } = await context.supabase.from("play_tracks")
       .select("cover_url, artist_user_id")
       .eq("status", "queued")
@@ -22,12 +22,17 @@ export const signQueuedArtworkUrls = createServerFn({ method: "POST" })
     const allowed = queuedArtworkPaths(tracks ?? [], paths);
     if (!allowed.size) return { results, expiresIn: 600 };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: signed, error: signError } = await supabaseAdmin.storage.from("avatars")
-      .createSignedUrls([...allowed], 600);
-    if (signError) throw new Error("Unable to load queue artwork");
+    const { signApprovedMedia } = await import("./storage/sign-media.server");
+    const signed = await signApprovedMedia({ bucket: "avatars", references: [...allowed], expiresIn: 600,
+      signLegacy: async (legacy) => {
+        const { data: urls, error } = await supabaseAdmin.storage.from("avatars").createSignedUrls(legacy, 600);
+        if (error) throw new Error("Unable to load queue artwork");
+        return Object.fromEntries((urls ?? []).filter((item) => item.path).map((item) => [item.path, item.signedUrl ?? null]));
+      },
+    });
     for (const url of urls) {
       const path = avatarObjectPath(url);
-      results[url] = signed?.find((item) => item.path === path)?.signedUrl ?? null;
+      results[url] = path ? signed[path] ?? null : null;
     }
     return { results, expiresIn: 600 };
   });
@@ -46,12 +51,15 @@ export const signAvatarUrl = createServerFn({ method: "POST" })
     if (!path) return { url: null as string | null, expiresIn: 0 };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (!(await publicArtworkPaths(supabaseAdmin, [path])).has(path)) return { url: null as string | null, expiresIn: 0 };
-    const expiresIn = Math.min(Math.max(data.expiresIn ?? 3600, 60), 60 * 60 * 24);
-    const { data: signed, error } = await supabaseAdmin.storage
-      .from("avatars")
-      .createSignedUrl(path, expiresIn);
-    if (error || !signed?.signedUrl) return { url: null as string | null, expiresIn: 0 };
-    return { url: signed.signedUrl, expiresIn };
+    const expiresIn = Math.min(Math.max(data.expiresIn ?? 3600, 60), path.startsWith("r2:") ? 600 : 60 * 60 * 24);
+    const { signApprovedMedia } = await import("./storage/sign-media.server");
+    const signed = await signApprovedMedia({ bucket: "avatars", references: [path], expiresIn,
+      signLegacy: async (legacy) => {
+        const { data: urls } = await supabaseAdmin.storage.from("avatars").createSignedUrl(legacy[0] ?? "", expiresIn);
+        return { [path]: urls?.signedUrl ?? null };
+      },
+    }).catch(() => ({} as Record<string, string | null>));
+    return { url: signed[path] ?? null, expiresIn: signed[path] ? expiresIn : 0 };
   });
 
 /**
@@ -59,8 +67,10 @@ export const signAvatarUrl = createServerFn({ method: "POST" })
  * originalUrl -> signedUrl (or null when un-signable).
  */
 export const signAvatarUrls = createServerFn({ method: "POST" })
-  .inputValidator((data: { urls: string[]; expiresIn?: number }) => data)
+  .inputValidator((data: { urls: string[]; expiresIn?: number; width?: number }) => data)
   .handler(async ({ data }) => {
+    // Optional display width: serve a resized, compressed copy instead of the original upload.
+    const width = data.width ? Math.min(Math.max(Math.round(data.width), 64), 2000) : 0;
     const expiresIn = Math.min(Math.max(data.expiresIn ?? 3600, 60), 60 * 60 * 24);
     const out: Record<string, string | null> = {};
     const pathMap = new Map<string, string>(); // path -> originalUrl
@@ -79,17 +89,21 @@ export const signAvatarUrls = createServerFn({ method: "POST" })
     for (const [p, original] of pathMap) if (!allowed.has(p)) { out[original] = null; pathMap.delete(p); }
     if (pathMap.size === 0) return { results: out, expiresIn };
     const paths = Array.from(pathMap.keys());
-    const { data: signed, error } = await supabaseAdmin.storage
-      .from("avatars")
-      .createSignedUrls(paths, expiresIn);
-    if (error || !signed) {
-      for (const original of pathMap.values()) out[original] = null;
-      return { results: out, expiresIn };
-    }
-    for (const item of signed) {
-      const original = pathMap.get(item.path ?? "");
-      if (!original) continue;
-      out[original] = item.signedUrl ?? null;
-    }
+    const { signApprovedMedia } = await import("./storage/sign-media.server");
+    const signed = await signApprovedMedia({ bucket: "avatars", references: paths, expiresIn,
+      signLegacy: async (legacy) => {
+        const bucket = supabaseAdmin.storage.from("avatars");
+        if (width) {
+          const entries = await Promise.all(legacy.map(async (p) => {
+            const { data: one } = await bucket.createSignedUrl(p, expiresIn, { transform: { width, height: width, resize: "contain", quality: 75 } });
+            return [p, one?.signedUrl ?? null] as const;
+          }));
+          return Object.fromEntries(entries);
+        }
+        const { data: urls } = await bucket.createSignedUrls(legacy, expiresIn);
+        return Object.fromEntries((urls ?? []).filter((item) => item.path).map((item) => [item.path, item.signedUrl ?? null]));
+      },
+    }).catch(() => ({} as Record<string, string | null>));
+    for (const [path, original] of pathMap) out[original] = signed[path] ?? null;
     return { results: out, expiresIn };
   });

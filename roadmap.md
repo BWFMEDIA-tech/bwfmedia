@@ -1,5 +1,12 @@
 # Roadmap
 
+## Combine historical and current Tunevio work
+- [x] Restore November 26 features and Tuesday's saved application files without changing existing accounts, purchases or database state
+- [x] Reconcile shared pages with today's native audio, Apple subscriptions, unified video player, discovery and intro updates
+- [x] Keep fan payments separate from private artist/Tunevio revenue breakdowns, as confirmed during restoration
+- [x] Verify restored storefront, private sales access, profile controls and current player on desktop and mobile; 153 files and 1,022 regression tests passed
+- Historical migration SQL remains isolated in test fixtures only. Live migration history was not repaired or replayed because inspection did not identify a unique safe match.
+
 ## Home and Discover catalog expansion
 - [x] Restrict New Releases to one newest eligible song per artist and include owner-matched profile uploads; 26 distinct artists observed on public Home, 13 tests passed and preview build OK
 - [x] Show more real songs, releases and newly joined artists on Home; observed 30 songs, 28 releases and 9 artist cards

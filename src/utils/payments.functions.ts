@@ -44,7 +44,9 @@ export const createCartCheckoutSession = createServerFn({ method: "POST" })
       const price = priceMap.get(it.priceId);
       // Only active one-time catalog prices may be bought through the cart;
       // amounts always come from Stripe, never from the request.
-      if (!price || !price.active || price.type !== "one_time") {
+      // Prices must also be explicitly opted in to the public cart in Stripe
+      // (metadata cart_enabled=true), so hidden or internal prices cannot be bought.
+      if (!price || !price.active || price.type !== "one_time" || price.metadata?.["cart_enabled"] !== "true") {
         throw new Error(`Price not available: ${it.priceId}`);
       }
       return { price: price.id, quantity: it.quantity };
@@ -55,6 +57,7 @@ export const createCartCheckoutSession = createServerFn({ method: "POST" })
       mode: "payment",
       ui_mode: "embedded_page",
       return_url: data.returnUrl,
+      metadata: { kind: "merch_cart" },
       automatic_tax: { enabled: true },
       ...(data.customerEmail && { customer_email: data.customerEmail }),
     } as any);

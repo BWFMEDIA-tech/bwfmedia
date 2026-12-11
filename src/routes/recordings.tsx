@@ -12,7 +12,11 @@ export const Route = createFileRoute('/recordings')({
     meta: [
       { title: 'My Recordings — Tunevio Live' },
       { name: 'description', content: 'Watch and manage your saved Tunevio Live broadcasts.' },
-    ],
+
+{ property: "og:title", content: 'My Recordings — Tunevio Live' },
+{ property: "og:description", content: 'Watch and manage your saved Tunevio Live broadcasts.' },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: RecordingsPage,
 });

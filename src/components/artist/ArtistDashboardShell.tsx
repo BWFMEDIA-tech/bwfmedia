@@ -14,10 +14,13 @@ const GROUPS = [
     { to: "/upload", label: "Upload Music & Video" },
     { to: "/settings/music-media", label: "Tracks, Releases & Artwork" },
     { to: "/distribution", label: "Release Status & Distribution" },
+    { to: "/music-sales", label: "Music Sales" },
+    { to: "/music-store", label: "Fan Music Store" },
     { to: "/rights", label: "Music Rights & Royalties" },
     { to: "/import-catalog", label: "Import Catalog" },
   ] },
   { key: "live", label: "Live & Arena", icon: Radio, children: [
+    { to: "/mic-drop-booking", label: "Mic Drop Booking" },
     { to: "/go-live", label: "Go Live" },
     { to: "/live", label: "Live Stage" },
     { to: "/play", label: "Battles & Tournaments" },
@@ -26,6 +29,7 @@ const GROUPS = [
   ] },
   { key: "performance", label: "Performance", icon: BarChart3, children: [
     { to: "/artist-analytics", label: "Streams & Audience Growth" },
+    { to: "/certifications", label: "Certifications & Milestones" },
     { to: "/charts", label: "Charts" },
     { to: "/leaderboard", label: "Leaderboard" },
   ] },
@@ -34,8 +38,7 @@ const GROUPS = [
     { to: "/labels", label: "Labels & Teams" },
   ] },
   { key: "settings", label: "Settings", icon: Settings, children: [
-    { to: "/settings/artist-info", label: "Artist Profile" },
-    { to: "/settings/profile", label: "Photo, Banner & Biography" },
+    { to: "/settings/profile", label: "Edit Profile" },
     { to: "/settings/social-links", label: "Social Links" },
     { to: "/settings", label: "Account Preferences" },
     { to: "/artist-store/manage", label: "Store" },

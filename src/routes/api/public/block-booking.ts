@@ -45,7 +45,12 @@ export const Route = createFileRoute('/api/public/block-booking')({
         if (!parsed.success) {
           return Response.json({ error: 'Invalid input', issues: parsed.error.issues }, { status: 400 })
         }
-        const data = parsed.data
+        const accountEmail = userData.user.email
+        if (!accountEmail || !userData.user.email_confirmed_at) {
+          return Response.json({ error: 'Please confirm your email before booking' }, { status: 403 })
+        }
+        // Confirmation emails only ever go to the signed-in account's own address.
+        const data = { ...parsed.data, email: accountEmail }
         const supabase = createClient(supabaseUrl, serviceKey)
 
         const { data: inserted, error: insertError } = await supabase

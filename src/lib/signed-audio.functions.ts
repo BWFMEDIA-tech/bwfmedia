@@ -1,28 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest, getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 import { createIdempotencyKey, runIdempotent } from "@/lib/idempotency";
-
-const PATH_RE = /^[A-Za-z0-9_\-./]+$/;
+import { mediaIdentity, mediaObjectPath } from "./storage/media-reference";
 const BUCKET = "artist-audio";
-const MARKER = `/storage/v1/object/public/${BUCKET}/`;
-const SIGNED_MARKER = `/storage/v1/object/sign/${BUCKET}/`;
-
-function extractPath(input: string): string | null {
-  try {
-    let i = input.indexOf(MARKER);
-    let markerLen = MARKER.length;
-    if (i === -1) {
-      i = input.indexOf(SIGNED_MARKER);
-      markerLen = SIGNED_MARKER.length;
-    }
-    if (i === -1) return null;
-    const tail = input.slice(i + markerLen).split("?")[0];
-    if (!PATH_RE.test(tail)) return null;
-    return tail;
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Mint a short-lived signed URL for a private `artist-audio/` storage object.
@@ -103,11 +83,7 @@ export const signAudioUrl = createServerFn({ method: "POST" })
       }
     }
 
-    const path = data.url.includes("/storage/")
-      ? extractPath(data.url)
-      : PATH_RE.test(data.url)
-        ? data.url
-        : null;
+    const path = mediaIdentity(data.url, BUCKET);
     if (!path) {
       audit("invalid", "invalid_path", null, { input: data.url.slice(0, 200) });
       return { url: null as string | null, expiresIn: 0 };
@@ -116,7 +92,8 @@ export const signAudioUrl = createServerFn({ method: "POST" })
     // Authorization: allow if (a) caller owns the path under play/<userId>/,
     // (b) caller is an admin, or (c) path is referenced by a published
     // play_tracks row (queued/playing) so listeners can stream it.
-    const ownsPath = !!userId && path.startsWith(`play/${userId}/`);
+    const objectPath = mediaObjectPath(path, BUCKET);
+    const ownsPath = !!userId && !!objectPath && objectPath.startsWith(`play/${userId}/`);
     let authorized = ownsPath;
     let reason = ownsPath ? "owner" : "";
 
@@ -131,16 +108,22 @@ export const signAudioUrl = createServerFn({ method: "POST" })
       }
     }
 
+    const refersToPath = (u: unknown) =>
+      typeof u === "string" && mediaIdentity(u, BUCKET) === path;
+    if (path.includes("..")) {
+      audit("invalid", "invalid_path", null);
+      return { url: null as string | null, expiresIn: 0 };
+    }
+
     if (!authorized) {
       // Look up a published track whose audio_url contains this path.
       const { data: track } = await supabaseAdmin
         .from("play_tracks")
-        .select("id")
+        .select("id, audio_url")
         .in("status", ["queued", "playing", "completed"])
         .ilike("audio_url", `%${path}%`)
-        .limit(1)
-        .maybeSingle();
-      if (track?.id) {
+        .limit(20);
+      if ((track ?? []).some((t: any) => refersToPath(t.audio_url))) {
         authorized = true;
         reason = "published_track";
       }
@@ -150,15 +133,36 @@ export const signAudioUrl = createServerFn({ method: "POST" })
       // Song currently playing on a live artist's setlist.
       const { data: item } = await (supabaseAdmin as any)
         .from("live_setlist_items")
-        .select("id, streams!inner(status)")
+        .select("id, audio_url, streams!inner(status)")
         .eq("status", "playing")
         .eq("streams.status", "live")
         .ilike("audio_url", `%${path}%`)
-        .limit(1)
-        .maybeSingle();
-      if (item?.id) {
+        .limit(20);
+      if ((item ?? []).some((t: any) => refersToPath(t.audio_url))) {
         authorized = true;
         reason = "live_setlist";
+      }
+    }
+
+    if (!authorized && userId) {
+      // Paid music uses the immutable purchase snapshot, not current public
+      // visibility. Refunded and charged-back purchases no longer authorize.
+      const { data: candidates } = await supabaseAdmin
+        .from("play_tracks")
+        .select("id, audio_url")
+        .ilike("audio_url", `%${path}%`)
+        .limit(20);
+      for (const candidate of candidates ?? []) {
+        if (!refersToPath(candidate.audio_url)) continue;
+        const { data: purchased } = await supabaseAdmin.rpc("pwyw_purchased_track", {
+          _user_id: userId,
+          _track_id: candidate.id,
+        });
+        if (purchased) {
+          authorized = true;
+          reason = "pwyw_purchase";
+          break;
+        }
       }
     }
 
@@ -170,15 +174,19 @@ export const signAudioUrl = createServerFn({ method: "POST" })
     // Cap signed URL lifetime to 10 minutes for listener access.
     const expiresIn = Math.min(Math.max(data.expiresIn ?? 600, 60), 60 * 10);
     const sign = async () => {
-      const { data: signed, error } = await supabaseAdmin.storage
-        .from(BUCKET)
-        .createSignedUrl(path, expiresIn);
-      if (error || !signed?.signedUrl) {
-        audit("denied", "sign_failed", path, { error: error?.message });
+      const { signApprovedMedia } = await import("./storage/sign-media.server");
+      const signed = await signApprovedMedia({ bucket: BUCKET, references: [path], expiresIn,
+        signLegacy: async (paths) => {
+          const { data: urls } = await supabaseAdmin.storage.from(BUCKET).createSignedUrl(paths[0] ?? "", expiresIn);
+          return { [path]: urls?.signedUrl ?? null };
+        },
+      }).catch(() => ({} as Record<string, string | null>));
+      if (!signed[path]) {
+        audit("denied", "sign_failed", path);
         return { url: null as string | null, expiresIn: 0 };
       }
       audit("allowed", reason || "ok", path, { expires_in: expiresIn });
-      return { url: signed.signedUrl, expiresIn };
+      return { url: signed[path], expiresIn };
     };
 
     if (!userId) return sign();

@@ -51,7 +51,13 @@ export const updateStageState = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
       id: z.string().uuid(),
-      patch: z.record(z.string(), z.any()),
+      // Bounded flat settings only: short keys and simple values, no nested objects.
+      patch: z
+        .record(
+          z.string().regex(/^[a-z][a-z0-9_]{0,39}$/),
+          z.union([z.string().max(500), z.number().finite(), z.boolean(), z.null()]),
+        )
+        .refine((p) => Object.keys(p).length <= 20, "Too many settings"),
     }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -64,6 +70,7 @@ export const updateStageState = createServerFn({ method: "POST" })
     if (!existing) throw new Error("Stage room not found");
     if (existing.host_id !== userId) throw new Error("Not authorized");
     const merged = { ...(existing.stage_state as object ?? {}), ...data.patch };
+    if (Object.keys(merged).length > 40 || JSON.stringify(merged).length > 8000) throw new Error("Stage settings are too large");
     const { error } = await supabase
       .from("stage_rooms")
       .update({ stage_state: merged })
@@ -88,7 +95,7 @@ export const setStageStatus = createServerFn({ method: "POST" })
       .update(patch)
       .eq("id", data.id)
       .eq("host_id", userId).select("id").maybeSingle();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error("Could not change stage status. Please try again or create a new stage.");
     if (!updated) throw new Error("Only the stage owner can change its status");
     return { ok: true };
   });

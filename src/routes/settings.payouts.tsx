@@ -35,7 +35,11 @@ export const Route = createFileRoute("/settings/payouts")({
         content:
           "Connect your bank, view payout status, withdraw earnings, and manage auto payouts.",
       },
-    ],
+
+{ property: "og:title", content: "Payouts — Artist Settings — Tunevio" },
+{ property: "og:description", content: "Connect your bank, view payout status, withdraw earnings, and manage auto payouts." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: SettingsPayoutsPage,
 });

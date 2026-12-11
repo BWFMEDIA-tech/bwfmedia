@@ -6,7 +6,11 @@ export const Route = createFileRoute("/refund-policy")({
     meta: [
       { title: "Refund Policy — Tunevio" },
       { name: "description", content: "Refund and cancellation terms for Tunevio studio bookings, memberships, and digital services." },
-    ],
+
+{ property: "og:title", content: "Refund Policy — Tunevio" },
+{ property: "og:description", content: "Refund and cancellation terms for Tunevio studio bookings, memberships, and digital services." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: RefundPage,
 });

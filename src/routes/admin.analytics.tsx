@@ -11,7 +11,12 @@ export const Route = createFileRoute("/admin/analytics")({
     meta: [
       { title: "Global Analytics — Control Center" },
       { name: "robots", content: "noindex" },
-    ],
+
+{ name: "description", content: "Tunevio admin analytics. Authorized administration and account management." },
+{ property: "og:title", content: "Global Analytics — Control Center" },
+{ property: "og:description", content: "Tunevio admin analytics. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: AnalyticsPage,
 });

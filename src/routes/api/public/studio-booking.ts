@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { sendAndLog } from '@/lib/email-send-log'
+import { studioRequestOwner } from '@/lib/booking-access'
 const SITE_URL = 'https://tunevio.com'
 
 const Schema = z.object({
@@ -37,12 +38,20 @@ export const Route = createFileRoute('/api/public/studio-booking')({
         }
         const data = parsed.data
         const supabase = createClient(supabaseUrl, serviceKey)
+        const authHeader = request.headers.get('authorization') ?? ''
+        let userId: string | null = null
+        if (authHeader) {
+          if (!authHeader.startsWith('Bearer ')) return Response.json({ error: 'Please sign in again' }, { status: 401 })
+          const { data: identity, error: authError } = await supabase.auth.getUser(authHeader.slice(7))
+          if (authError || !identity.user) return Response.json({ error: 'Please sign in again' }, { status: 401 })
+          userId = studioRequestOwner({ id: identity.user.id, email: identity.user.email ?? null, emailConfirmed: !!identity.user.email_confirmed_at }, data.email)
+        }
 
-        // Rate limit public submissions: 3/hour per IP and 2/day per email.
+        // Rate limit public submissions: 3/hour per IP and 2/day per account (or per IP when signed out); never keyed by a typed email, so nobody can lock out someone else.
         const ip = request.headers.get('cf-connecting-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
         const [rlIp, rlEmail] = await Promise.all([
           supabase.rpc('check_rate_limit', { _bucket_key: `ip:${ip}`, _action: 'studio_booking', _max_hits: 3, _window_secs: 3600 }),
-          supabase.rpc('check_rate_limit', { _bucket_key: `email:${data.email.toLowerCase()}`, _action: 'studio_booking_email', _max_hits: 2, _window_secs: 86400 }),
+          supabase.rpc('check_rate_limit', { _bucket_key: userId ? `user:${userId}` : `ipday:${ip}`, _action: 'studio_booking_email', _max_hits: 2, _window_secs: 86400 }),
         ])
         const allowed = (r: { data: unknown; error: unknown }) =>
           !r.error && Array.isArray(r.data) && (r.data[0] as { allowed?: boolean } | undefined)?.allowed === true
@@ -54,6 +63,7 @@ export const Route = createFileRoute('/api/public/studio-booking')({
         const { data: inserted, error: insertError } = await supabase
           .from('studio_bookings')
           .insert({
+            user_id: userId,
             full_name: data.full_name,
             email: data.email,
             phone: data.phone ?? null,

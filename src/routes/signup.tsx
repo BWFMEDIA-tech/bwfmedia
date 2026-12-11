@@ -3,10 +3,30 @@ import { useEffect, useState } from "react";
 import { readHostReferral, saveHostReferral } from "@/lib/host-referral";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import avatarArtist from "@/assets/signup-avatar-artist.gif.asset.json";
+import avatarDj from "@/assets/signup-avatar-dj.gif.asset.json";
+import avatarHost from "@/assets/signup-avatar-host.gif.asset.json";
+import avatarLabel from "@/assets/signup-avatar-label.gif.asset.json";
+import avatarListener from "@/assets/signup-avatar-listener.gif.asset.json";
 import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
 import { accountErrorMessage } from "@/lib/account-access";
 import { useAuth } from "@/lib/auth-context";
 import { ActivateArtistButton } from "@/components/artist/ActivateArtistButton";
+import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
+import { Button } from "@/components/ui/button";
+import { lovable } from "@/integrations/lovable/index";
+import { finishAccountOAuth } from "@/lib/account-social";
+import { requireSafetyAgreement } from "@/lib/content-safety";
+import { Checkbox } from "@/components/ui/checkbox";
+
+type SignupPersona = "artist" | "dj" | "host" | "label" | "listener";
+const SIGNUP_PERSONAS: { key: SignupPersona; role: "artist" | "listener" | "host"; title: string; tagline: string; src: string }[] = [
+  { key: "artist", role: "artist", title: "Music Artist", tagline: "Create, release and perform", src: avatarArtist.url },
+  { key: "dj", role: "artist", title: "DJ", tagline: "Mix, spin and go live", src: avatarDj.url },
+  { key: "host", role: "host", title: "Live Host", tagline: "Host rooms and battles, and earn", src: avatarHost.url },
+  { key: "label", role: "artist", title: "Record Label", tagline: "Grow and manage your roster", src: avatarLabel.url },
+  { key: "listener", role: "listener", title: "Listener", tagline: "Watch, listen and engage", src: avatarListener.url },
+];
 
 export const Route = createFileRoute("/signup")({
   head: () => ({ meta: [
@@ -20,11 +40,14 @@ export const Route = createFileRoute("/signup")({
   component: SignupPage,
 });
 
+const FIELD = "rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors";
+
 function SignupPage() {
   const auth = useAuth();
   const nav = useNavigate();
   const [step, setStep] = useState<"role" | "details">("role");
   const [role, setRole] = useState<"artist" | "listener" | "host" | null>(null);
+  const [persona, setPersona] = useState<SignupPersona | null>(null);
   const [artistEntry, setArtistEntry] = useState(false);
   useEffect(() => {
     const qs = new URLSearchParams(window.location.search);
@@ -33,6 +56,7 @@ function SignupPage() {
     const as = qs.get("as");
     if (as === "artist" || as === "listener" || as === "host") {
       setRole(as);
+      setPersona(as);
       if (as === "artist") setArtistEntry(true);
     }
   }, []);
@@ -42,13 +66,40 @@ function SignupPage() {
   const [stageName, setStageName] = useState("");
   const [genre, setGenre] = useState("");
   const [interests, setInterests] = useState("");
+  const [app, setApp] = useState<Record<string, string>>({});
+  const setField = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setApp((a) => ({ ...a, [k]: e.target.value }));
   const [loading, setLoading] = useState(false);
   const [confirmationPending, setConfirmationPending] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<"google" | "apple" | null>(null);
+  const [safetyAccepted, setSafetyAccepted] = useState(false);
+
+  async function onSocial(provider: "google" | "apple") {
+    if (loading || socialLoading || auth.user) return;
+    try { requireSafetyAgreement(safetyAccepted); } catch (error) { toast.error(error instanceof Error ? error.message : 'Please accept the terms'); return; }
+    setSocialLoading(provider);
+    try {
+      // OAuth uses the existing confirmed-account/profile lifecycle. Never grant
+      // host or artist privileges from this client-side role picker.
+      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin + "/login" });
+      const outcome = await finishAccountOAuth(result, async () => {
+        const { data, error } = await supabase.auth.getUser();
+        return { user: data.user, error };
+      });
+      try { window.localStorage.setItem("tunevio:has-account", "1"); } catch { /* Optional browser preference. */ }
+      if (outcome.redirected) return;
+      await nav({ to: outcome.destination, replace: true });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to connect. Please try again.");
+    } finally {
+      setSocialLoading(null);
+    }
+  }
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (auth.user) return;
-    if (!role || loading) return;
+    if (!role || loading || socialLoading) return;
+    try { requireSafetyAgreement(safetyAccepted); } catch (error) { toast.error(error instanceof Error ? error.message : 'Please accept the terms'); return; }
     // Strong password: 8+ chars, upper, lower, number
     const strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
     if (!strong.test(password)) {
@@ -58,12 +109,17 @@ function SignupPage() {
     const meta: Record<string, unknown> = {
       display_name: displayName,
       role,
+      terms_accepted_at: new Date().toISOString(),
+      terms_version: '2026-11-23',
     };
     if (role === "artist") {
       if (stageName) meta.stage_name = stageName;
       if (genre) meta.genre = genre;
     } else {
       if (interests) meta.interests = interests.split(",").map((s) => s.trim()).filter(Boolean);
+    }
+    if (persona && persona !== "listener") {
+      meta.application = { ...app, account_type: persona };
     }
     const ref = readHostReferral();
     if (ref) {
@@ -110,22 +166,22 @@ function SignupPage() {
   </div>;
 
   return (
-    <div className="relative min-h-screen bg-black text-bone flex items-center justify-center p-6 overflow-x-hidden">
+    <div className="relative min-h-screen bg-black text-bone flex items-center justify-center p-4 sm:p-6 overflow-x-hidden">
       <video
-        className="absolute inset-0 w-full h-full object-cover opacity-40"
+        className="absolute inset-0 w-full h-full object-cover opacity-90 brightness-150 contrast-110 saturate-115"
         src={heroRapperVideo.url}
         autoPlay
         muted
         loop
         playsInline
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/80 to-black" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/10 to-black/35" />
       <div
-        className="absolute inset-0 opacity-40 pointer-events-none"
-        style={{ background: "radial-gradient(60% 50% at 50% 30%, rgba(225,29,42,0.35), transparent 70%)" }}
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: "radial-gradient(60% 50% at 50% 30%, rgba(0,230,255,0.14), transparent 70%)" }}
       />
 
-      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-blood/30 bg-black/60 backdrop-blur-md p-8">
+      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-white/10 bg-black/35 backdrop-blur-[3px] p-4 sm:p-8">
         <div className="inline-flex w-fit items-center gap-2 rounded-full bg-blood/90 px-3 py-1 mb-5">
           <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
           <span className="font-cond tracking-[0.3em] text-[10px] uppercase text-white font-bold">
@@ -142,42 +198,32 @@ function SignupPage() {
             {artistEntry ? "Sign Up." : "Stage."}
           </span>
         </h1>
-        <p className="mt-3 mb-6 text-sm text-bone/60">Your music. Your stage. Your audience.</p>
+        <p className="mt-3 mb-6 text-sm text-bone/85 [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">Your music. Your stage. Your audience.</p>
 
-        {confirmationPending && (
-          <div role="status" className="mt-4 text-sm text-bone">
-            <p>Check your email to confirm your account.</p>
-            <p className="mt-2 text-bone/60">Open the confirmation link in your inbox or spam folder, then sign in. If you already have an account, sign in or reset your password.</p>
-          </div>
-        )}
         {!confirmationPending && step === "role" && (
           <>
-            <p className="font-cond tracking-[0.3em] text-[10px] uppercase text-blood font-bold mb-3">I'm joining as a…</p>
-            <div className="grid grid-cols-1 gap-3 mb-5">
-              <button
-                type="button"
-                onClick={() => setRole("artist")}
-                className={`text-left rounded-xl border p-4 transition-colors ${role === "artist" ? "border-blood bg-blood/10" : "border-white/10 bg-black/40 hover:border-blood/40"}`}
-              >
-                <div className="font-display text-lg uppercase text-bone">🎤 Artist</div>
-                <div className="text-xs text-bone/60 mt-1">I create content, music, or perform</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole("listener")}
-                className={`text-left rounded-xl border p-4 transition-colors ${role === "listener" ? "border-blood bg-blood/10" : "border-white/10 bg-black/40 hover:border-blood/40"}`}
-              >
-                <div className="font-display text-lg uppercase text-bone">🎧 Listener</div>
-                <div className="text-xs text-bone/60 mt-1">I watch, listen, and engage</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole("host")}
-                className={`text-left rounded-xl border p-4 transition-colors ${role === "host" ? "border-blood bg-blood/10" : "border-white/10 bg-black/40 hover:border-blood/40"}`}
-              >
-                <div className="font-display text-lg uppercase text-bone">🎙️ Host</div>
-                <div className="text-xs text-bone/60 mt-1">I host live rooms and battles, and earn from it</div>
-              </button>
+            <p className="font-cond tracking-[0.3em] text-[10px] uppercase text-blood font-bold mb-3 [text-shadow:0_1px_10px_rgba(0,0,0,0.9)]">I'm joining as a…</p>
+            <div className="mt-1 mb-5 flex snap-x snap-mandatory gap-3 overflow-x-auto py-5" role="radiogroup" aria-label="Account type">
+              {SIGNUP_PERSONAS.map((p) => {
+                const active = persona === p.key;
+                return (
+                  <button
+                    key={p.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => { setPersona(p.key); setRole(p.role); }}
+                    className={`signup-persona-card relative w-[46%] max-w-[220px] shrink-0 snap-center overflow-hidden rounded-2xl text-left transition-all duration-300 ${active ? "z-10 scale-[1.08] -translate-y-1" : "opacity-80"}`}
+                    data-active={active}
+                  >
+                    <img src={p.src} alt={`${p.title} avatar`} loading="lazy" data-crop className="aspect-[3/4] w-full object-cover" />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent p-3">
+                      <div className="font-display text-sm uppercase leading-tight text-bone">{p.title}</div>
+                      <div className="text-[10px] leading-tight text-bone/70">{p.tagline}</div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
             <button
               type="button"
@@ -190,6 +236,19 @@ function SignupPage() {
           </>
         )}
 
+        {!confirmationPending && <div className="mb-5">
+          <Button type="button" variant="outline" className="h-11 w-full" onClick={() => onSocial("google")} disabled={loading || !!socialLoading}>
+            {socialLoading === "google" ? "Connecting…" : "Continue with Google"}
+          </Button>
+          <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
+        </div>}
+
+        {confirmationPending && (
+          <div role="status" className="mt-4 text-sm text-bone">
+            <p>Check your email to confirm your account.</p>
+            <p className="mt-2 text-bone/60">Open the confirmation link in your inbox or spam folder, then sign in. If you already have an account, sign in or reset your password.</p>
+          </div>
+        )}
         {!confirmationPending && step === "details" && (
           <>
             <button
@@ -197,7 +256,7 @@ function SignupPage() {
               onClick={() => setStep("role")}
               className="text-xs text-bone/60 hover:text-blood mb-3 transition-colors"
             >
-              ← Change role ({role})
+              ← Change account type ({SIGNUP_PERSONAS.find((p) => p.key === persona)?.title ?? role})
             </button>
             <form onSubmit={submit} className="flex flex-col gap-3">
               <input required placeholder={role === "listener" ? "Username" : "Display name"} value={displayName} onChange={(e) => setDisplayName(e.target.value)}
@@ -214,11 +273,55 @@ function SignupPage() {
                 <input placeholder="Interests, comma separated (optional)" value={interests} onChange={(e) => setInterests(e.target.value)}
                   className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
               )}
+              {persona === "artist" && (<>
+                  <input required placeholder="Independent or signed?" value={app.signed_status ?? ""} onChange={setField("signed_status")} className={FIELD} />
+                  <input placeholder="Secondary genre (optional)" value={app.secondary_genre ?? ""} onChange={setField("secondary_genre")} className={FIELD} />
+              </>)}
+              {persona === "dj" && (<>
+                  <input required placeholder="Years of DJ experience" value={app.years_experience ?? ""} onChange={setField("years_experience")} className={FIELD} />
+                  <input required placeholder="City / region" value={app.city ?? ""} onChange={setField("city")} className={FIELD} />
+                  <input placeholder="Equipment you use (optional)" value={app.equipment ?? ""} onChange={setField("equipment")} className={FIELD} />
+                  <input placeholder="Event availability (optional)" value={app.availability ?? ""} onChange={setField("availability")} className={FIELD} />
+              </>)}
+              {persona === "host" && (<>
+                  <input required placeholder="What do you host? (topic / show)" value={app.hosting_bio ?? ""} onChange={setField("hosting_bio")} className={FIELD} />
+                  <input required placeholder="Hosting experience" value={app.years_experience ?? ""} onChange={setField("years_experience")} className={FIELD} />
+                  <input placeholder="Demo or stream link (optional)" value={app.demo_link ?? ""} onChange={setField("demo_link")} className={FIELD} />
+                  <input placeholder="Availability (optional)" value={app.availability ?? ""} onChange={setField("availability")} className={FIELD} />
+              </>)}
+              {persona === "label" && (<>
+                  <input required placeholder="Label / company name" value={app.label_name ?? ""} onChange={setField("label_name")} className={FIELD} />
+                  <input placeholder="Website (optional)" value={app.website ?? ""} onChange={setField("website")} className={FIELD} />
+                  <input required placeholder="Business type (e.g. indie label, management)" value={app.business_type ?? ""} onChange={setField("business_type")} className={FIELD} />
+                  <input required placeholder="Number of artists represented" value={app.roster_size ?? ""} onChange={setField("roster_size")} className={FIELD} />
+              </>)}
+              {persona && persona !== "listener" && (
+                <fieldset className="mt-1 flex flex-col gap-3 rounded-md border border-white/10 p-3">
+                  <legend className="px-1 text-[10px] uppercase tracking-[0.2em] text-bone/70">Private — reviewed by Tunevio, never shown publicly</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input required placeholder="Legal first name" value={app.legal_first_name ?? ""} onChange={setField("legal_first_name")} className={FIELD} />
+                    <input required placeholder="Legal last name" value={app.legal_last_name ?? ""} onChange={setField("legal_last_name")} className={FIELD} />
+                  </div>
+                  <label className="text-xs text-bone/70">Date of birth
+                    <input required type="date" value={app.date_of_birth ?? ""} onChange={setField("date_of_birth")} className={`${FIELD} mt-1 w-full`} />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input required placeholder="Country" value={app.country ?? ""} onChange={setField("country")} className={FIELD} />
+                    <input placeholder="State / region" value={app.state_province ?? ""} onChange={setField("state_province")} className={FIELD} />
+                  </div>
+                  {persona === "artist" && (
+                    <label className="flex items-start gap-2 text-xs text-bone/80">
+                      <input required type="checkbox" checked={app.rights_ack === "yes"} onChange={(e) => setApp((a) => ({ ...a, rights_ack: e.target.checked ? "yes" : "" }))} className="mt-0.5" />
+                      I own or control the rights to the music I upload.
+                    </label>
+                  )}
+                </fieldset>
+              )}
               <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
                 className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
               <input type="password" required minLength={8} placeholder="Password (8+ chars, upper, lower, number)" value={password} onChange={(e) => setPassword(e.target.value)}
                 className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
-              <button disabled={loading} className="rounded-md bg-blood text-white py-3 font-cond font-bold tracking-[0.2em] text-xs uppercase hover:bg-blood-glow transition-colors disabled:opacity-50">
+              <button disabled={loading || !safetyAccepted} className="rounded-md bg-blood text-white py-3 font-cond font-bold tracking-[0.2em] text-xs uppercase hover:bg-blood-glow transition-colors disabled:opacity-50">
                 {loading ? "Creating…" : "Create account"}
               </button>
             </form>
@@ -228,6 +331,11 @@ function SignupPage() {
         <div className="mt-5 text-xs text-bone/60 text-center">
           Already have an account? <Link to="/login" className="text-blood hover:text-blood-glow transition-colors">Sign in</Link>
         </div>
+
+        {!confirmationPending && <div className="mt-4 flex items-start gap-3 border-t border-white/10 pt-4">
+          <Checkbox id="signup-safety-agreement" checked={safetyAccepted} onCheckedChange={value => setSafetyAccepted(value === true)} className="mt-1" />
+          <label htmlFor="signup-safety-agreement" className="text-xs leading-relaxed text-foreground">I agree to the <Link to="/terms" className="text-primary underline">Terms of Service</Link> and <Link to="/privacy" className="text-primary underline">Privacy Policy</Link>. TUNEVIO has zero tolerance for objectionable content or abusive users.</label>
+        </div>}
       </div>
     </div>
   );

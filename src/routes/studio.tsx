@@ -13,6 +13,7 @@ import heroVideo from "@/assets/studio-hero.mp4.asset.json";
 import { FuturisticCalendar } from "@/components/FuturisticCalendar";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/studio")({
   head: () => ({
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/studio")({
       { property: "og:title", content: "Tunevio Studio - Where Culture, Content & Creators Meet" },
       { property: "og:description", content: "Premium studio bookings for artists & creators. Professional sound, lighting, and brand-ready delivery." },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://tunevio.com/studio" },
     ],
     links: [{ rel: "canonical", href: "https://tunevio.com/studio" }],
@@ -315,7 +317,7 @@ function StudioPage() {
             {[
               { Icon: MapPin,    label: "Location Provided After Booking", href: "#" },
               { Icon: Instagram, label: "@bwfmediatv", href: "https://instagram.com/bwfmediatv" },
-              { Icon: Mail,      label: "bookbwfmedia@gmail.com", href: "mailto:bookbwfmedia@gmail.com" },
+              { Icon: Mail,      label: "tunevioapp@gmail.com", href: "mailto:tunevioapp@gmail.com" },
             ].map(({ Icon, label, href }) => (
               <a key={label} href={href} className="flex items-center gap-3 text-bone/85 hover:text-bone transition group">
                 <span className="w-8 h-8 grid place-items-center" style={{ border: `1px solid ${GOLD}55` }}>
@@ -377,9 +379,13 @@ function StudioBookingCalendar() {
     setSubmitting(true);
     let bookingId: string | null = null;
     try {
+      const { data: session } = await supabase.auth.getSession();
       const res = await fetch("/api/public/studio-booking", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(session.session ? { Authorization: `Bearer ${session.session.access_token}` } : {}),
+        },
         body: JSON.stringify({
           full_name: name,
           email,

@@ -24,6 +24,7 @@ const oauth = (supabase.auth as unknown as {
 }).oauth;
 
 export const Route = createFileRoute("/.lovable/oauth/consent")({
+  head: () => ({ meta: [{ title: "Connected Apps — Tunevio" }, { name: "description", content: "Tunevio connected apps. Music, artists and account information." }, { property: "og:title", content: "Connected Apps — Tunevio" }, { property: "og:description", content: "Tunevio connected apps. Music, artists and account information." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   ssr: false,
   validateSearch: (s: Record<string, unknown>) => ({
     authorization_id:

@@ -1,0 +1,1 @@
+- Historical SQL fixtures are immutable snapshots used only in isolated PGlite tests, never deployment migrations, because restoring application code must not replay live schema changes.

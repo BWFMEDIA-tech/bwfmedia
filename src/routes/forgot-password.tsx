@@ -5,7 +5,12 @@ import { toast } from "sonner";
 import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
 
 export const Route = createFileRoute("/forgot-password")({
-  head: () => ({ meta: [{ title: "Reset password — Tunevio" }] }),
+  head: () => ({ meta: [{ title: "Reset password — Tunevio" },
+{ name: "description", content: "Tunevio forgot password. Music, artists and account information." },
+{ property: "og:title", content: "Reset password — Tunevio" },
+{ property: "og:description", content: "Tunevio forgot password. Music, artists and account information." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: ForgotPage,
 });
 

@@ -6,31 +6,21 @@ import { LandingPage } from "@/components/tunevio/LandingPage";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Tunevio | Independent Music Streaming & Live Artist Battles" },
+      { title: "Tunevio | Stream Independent Music & Discover New Artists" },
       {
         name: "description",
         content:
-          "Discover independent music, stream songs and music videos, connect with unsigned artists, join live music events, and compete in real-time artist battles on Tunevio.",
+          "Discover independent music on Tunevio. Stream songs, watch music videos, connect with emerging artists, join live music events, and compete in exclusive artist battles.",
       },
-      { property: "og:title", content: "Tunevio | Independent Music Streaming & Live Artist Battles" },
+      { property: "og:title", content: "Tunevio | Stream Independent Music & Discover New Artists" },
       {
         property: "og:description",
         content:
-          "Discover independent music, stream songs and music videos, connect with unsigned artists, join live music events, and compete in real-time artist battles on Tunevio.",
+          "Discover independent music on Tunevio. Stream songs, watch music videos, connect with emerging artists, join live music events, and compete in exclusive artist battles.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://tunevio.com/" },
       { name: "twitter:card", content: "summary_large_image" },
-      {
-        property: "og:image",
-        content:
-          "https://tunevio.com/__l5e/assets-v1/0a151f95-7057-4a3e-84a7-b48a9ac7e819/tunevio-social.jpg",
-      },
-      {
-        name: "twitter:image",
-        content:
-          "https://tunevio.com/__l5e/assets-v1/0a151f95-7057-4a3e-84a7-b48a9ac7e819/tunevio-social.jpg",
-      },
     ],
     links: [{ rel: "canonical", href: "https://tunevio.com/" }],
   }),

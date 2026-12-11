@@ -12,7 +12,12 @@ export const Route = createFileRoute("/admin/ops")({
     meta: [
       { title: "Live Ops Feed — Control Center" },
       { name: "robots", content: "noindex" },
-    ],
+
+{ name: "description", content: "Tunevio admin ops. Authorized administration and account management." },
+{ property: "og:title", content: "Live Ops Feed — Control Center" },
+{ property: "og:description", content: "Tunevio admin ops. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: OpsFeedPage,
 });

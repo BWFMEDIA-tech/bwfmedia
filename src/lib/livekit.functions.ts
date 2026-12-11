@@ -57,7 +57,7 @@ export const getLiveKitToken = createServerFn({ method: "POST" })
         at.addGrant(previewGrant(data.roomName));
         return { token: await at.toJwt(), wsUrl, identity };
       }
-      const at = new AccessToken(apiKey, apiSecret, { identity: userId, name: profile?.display_name || "Listener", ttl: 60 * 60 * 6 });
+      const at = new AccessToken(apiKey, apiSecret, { identity: userId, name: profile?.display_name || "Listener", ttl: 60 * 10 });
       at.addGrant({ room: data.roomName, roomJoin: true, canSubscribe: true, canPublishData: true,
         canPublish: access.canPublish, roomAdmin: access.isHost, roomCreate: access.isHost,
         canPublishSources: [TrackSource.MICROPHONE, TrackSource.CAMERA, TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO] });
@@ -100,14 +100,14 @@ export const getLiveKitToken = createServerFn({ method: "POST" })
         // Freestyle artists: the two artists of a live battle or an accepted
         // matchup on this stream may publish camera + mic without a stage
         // promotion, so they can join their A/B video box.
-        if (!canPublish) {
+        if (!allowCamera) {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const pair = `artist_a_id.eq.${userId},artist_b_id.eq.${userId}`;
-          const [{ data: fb }, { data: fc }] = await Promise.all([
+          const [{ data: fb, error: battleError }, { data: fc, error: challengeError }] = await Promise.all([
             supabaseAdmin.from("freestyle_battles").select("id").eq("stream_id", streamIdRow.id).eq("status", "live").or(pair).limit(1),
             supabaseAdmin.from("freestyle_challenges").select("id").eq("stream_id", streamIdRow.id).in("status", ["accepted", "scheduled", "live"]).or(pair).limit(1),
           ]);
-          if ((fb?.length ?? 0) > 0 || (fc?.length ?? 0) > 0) { canPublish = true; allowCamera = true; }
+          if (!battleError && !challengeError && ((fb?.length ?? 0) > 0 || (fc?.length ?? 0) > 0)) { canPublish = true; allowCamera = true; }
         }
       }
     }
@@ -115,7 +115,7 @@ export const getLiveKitToken = createServerFn({ method: "POST" })
     const at = new AccessToken(apiKey, apiSecret, {
       identity: userId,
       name: profile?.display_name || "Guest",
-      ttl: 60 * 60 * 6,
+      ttl: 60 * 10,
     });
     at.addGrant({
       room: data.roomName,
@@ -198,7 +198,7 @@ export const getGuestLiveKitToken = createServerFn({ method: "POST" })
     const at = new AccessToken(apiKey, apiSecret, {
       identity,
       name: data.displayName,
-      ttl: 60 * 60 * 3,
+      ttl: 60 * 10,
     });
     at.addGrant({
       room: data.roomName,

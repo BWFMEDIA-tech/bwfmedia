@@ -6,7 +6,11 @@ export const Route = createFileRoute("/cookie-policy")({
     meta: [
       { title: "Cookie Policy — Tunevio" },
       { name: "description", content: "How Tunevio uses cookies and similar tracking technologies across the platform." },
-    ],
+
+{ property: "og:title", content: "Cookie Policy — Tunevio" },
+{ property: "og:description", content: "How Tunevio uses cookies and similar tracking technologies across the platform." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: CookiePage,
 });

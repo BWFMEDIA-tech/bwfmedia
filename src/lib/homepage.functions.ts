@@ -19,6 +19,7 @@ export const getHomepageData = createServerFn({ method: "GET" }).handler(async (
     sb
       .from("videos")
       .select("id, title, artist, thumbnail_path, storage_path, external_url, created_at")
+      .eq("is_published", true)
       .order("created_at", { ascending: false })
       .limit(8),
     sb.from("user_roles").select("user_id").eq("role", "artist").order("created_at", { ascending: false }).limit(1000),

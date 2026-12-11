@@ -7,7 +7,12 @@ import { getSectionStats } from "@/lib/admin-sections.functions";
 import { useAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/admin/payouts")({
-  head: () => ({ meta: [{ title: "Payouts — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Payouts — Admin" }, { name: "robots", content: "noindex" },
+{ name: "description", content: "Tunevio admin payouts. Authorized administration and account management." },
+{ property: "og:title", content: "Payouts — Admin" },
+{ property: "og:description", content: "Tunevio admin payouts. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: PayoutsAdmin,
 });
 

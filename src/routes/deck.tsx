@@ -19,7 +19,9 @@ export const Route = createFileRoute("/deck")({
       { name: "description", content: "Tunevio investor pitch deck. 687M+ views, 325K+ subscribers. Real Content. Real People. Real Reach." },
       { property: "og:title", content: "Tunevio, Investor Pitch Deck" },
       { property: "og:description", content: "Real Content. Real People. Real Reach. Private investor presentation from Tunevio" },
-    ],
+
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: DeckPage,
 });

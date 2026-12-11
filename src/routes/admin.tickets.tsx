@@ -3,7 +3,12 @@ import { LifeBuoy } from "lucide-react";
 import { SectionPage, EmptyState } from "@/components/admin/SectionPage";
 
 export const Route = createFileRoute("/admin/tickets")({
-  head: () => ({ meta: [{ title: "Support Tickets — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Support Tickets — Admin" }, { name: "robots", content: "noindex" },
+{ name: "description", content: "Tunevio admin tickets. Authorized administration and account management." },
+{ property: "og:title", content: "Support Tickets — Admin" },
+{ property: "og:description", content: "Tunevio admin tickets. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: TicketsAdmin,
 });
 

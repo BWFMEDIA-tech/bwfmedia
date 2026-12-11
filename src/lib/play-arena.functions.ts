@@ -94,7 +94,9 @@ export const getArenaDashboard = createServerFn({ method: "GET" }).handler(
 
       const battle = battleRes.data?.[0] ?? null;
       const streams = streamsRes.data ?? [];
-      const queueRows = queueRes.data ?? [];
+      // Only queue activity from public live streams is shown.
+      const liveStreamIds = new Set(streams.map((s) => s.id));
+      const queueRows = (queueRes.data ?? []).filter((r) => r.stream_id && liveStreamIds.has(r.stream_id));
 
       // Collect avatar lookups
       const ids = new Set<string>();
@@ -103,12 +105,14 @@ export const getArenaDashboard = createServerFn({ method: "GET" }).handler(
       queueRows.forEach((r) => r.artist_user_id && ids.add(r.artist_user_id));
 
       let avatars: Record<string, string | null> = {};
+      let publicIds: Record<string, string | null> = {};
       if (ids.size) {
         const { data: profs } = await supabaseAdmin
           .from("profiles")
-          .select("id, avatar_url")
+          .select("id, avatar_url, public_id")
           .in("id", Array.from(ids));
         avatars = Object.fromEntries((profs ?? []).map((p) => [p.id, p.avatar_url]));
+        publicIds = Object.fromEntries((profs ?? []).map((p: any) => [p.id, p.public_id ?? null]));
       }
 
       const trending = streams[0]
@@ -126,12 +130,12 @@ export const getArenaDashboard = createServerFn({ method: "GET" }).handler(
         ? {
             id: battle.id,
             artistA: {
-              id: battle.artist_a_id,
+              id: battle.artist_a_id ? publicIds[battle.artist_a_id] ?? null : null,
               name: battle.artist_a_name ?? "Artist A",
               avatar: battle.artist_a_id ? avatars[battle.artist_a_id] ?? null : null,
             },
             artistB: {
-              id: battle.artist_b_id,
+              id: battle.artist_b_id ? publicIds[battle.artist_b_id] ?? null : null,
               name: battle.artist_b_name ?? "Artist B",
               avatar: battle.artist_b_id ? avatars[battle.artist_b_id] ?? null : null,
             },
@@ -148,7 +152,8 @@ export const getArenaDashboard = createServerFn({ method: "GET" }).handler(
         id: r.id,
         position: r.position ?? idx + 1,
         artistName: r.artist_name ?? "Artist",
-        artistId: r.artist_user_id,
+        // Public profile id only; private account ids stay server-side.
+        artistId: r.artist_user_id ? publicIds[r.artist_user_id] ?? null : null,
         avatar: r.artist_user_id ? avatars[r.artist_user_id] ?? null : null,
         status: (r.status === "playing" ? "playing" : "queued") as "playing" | "queued",
       }));

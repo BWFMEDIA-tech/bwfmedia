@@ -40,7 +40,11 @@ export const Route = createFileRoute("/play/ranks")({
         content:
           "Climb the ranks. Activate power-ups. Earn XP by performing, engaging and winning battles in the Tunevio Play Arena.",
       },
-    ],
+
+{ property: "og:title", content: "Rank Progression — Tunevio Play Arena" },
+{ property: "og:description", content: "Climb the ranks. Activate power-ups. Earn XP by performing, engaging and winning battles in the Tunevio Play Arena." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: RanksPage,
 });

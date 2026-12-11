@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { SettingsShell, Card } from "@/components/settings/SettingsShell";
 
-export const Route = createFileRoute("/settings/membership")({ component: MembershipPage });
+export const Route = createFileRoute("/settings/membership")({
+  head: () => ({ meta: [{ title: "Settings Membership — Tunevio" }, { name: "description", content: "Tunevio settings membership. Music, artists and account information." }, { property: "og:title", content: "Settings Membership — Tunevio" }, { property: "og:description", content: "Tunevio settings membership. Music, artists and account information." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: MembershipPage });
 
 function MembershipPage() {
   const { user } = useAuth();

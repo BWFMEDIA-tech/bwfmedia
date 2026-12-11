@@ -12,7 +12,12 @@ import {
 } from "@/lib/admin-merch.functions";
 
 export const Route = createFileRoute("/admin/merch")({
-  head: () => ({ meta: [{ title: "Merch — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Merch — Admin" }, { name: "robots", content: "noindex" },
+{ name: "description", content: "Tunevio admin merch. Authorized administration and account management." },
+{ property: "og:title", content: "Merch — Admin" },
+{ property: "og:description", content: "Tunevio admin merch. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: AdminMerch,
 });
 
@@ -55,7 +60,7 @@ function AdminMerch() {
         </div>
 
         <div className="mb-8 grid gap-4 sm:grid-cols-3">
-          <Stat label="Connected Stores" value={(stores.data?.stores.length ?? 0).toString()} />
+          <Stat label="Connected Stores" value={(stores.data?.stores?.length ?? 0).toString()} />
           <Stat label="Total Orders" value={totals.orders.toString()} />
           <Stat label="Platform Commission" value={fmt(totals.commission, "USD")} hint={`Gross ${fmt(totals.gross, "USD")}`} />
         </div>
@@ -78,7 +83,7 @@ function AdminMerch() {
                       <td className="py-2">{s.last_synced_at ? new Date(s.last_synced_at).toLocaleString() : "—"}</td>
                     </tr>
                   ))}
-                  {!stores.data?.stores.length && <tr><td colSpan={5} className="py-6 text-center text-white/50">No connected stores yet.</td></tr>}
+                  {!stores.data?.stores?.length && <tr><td colSpan={5} className="py-6 text-center text-white/50">No connected stores yet.</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -115,7 +120,7 @@ function AdminMerch() {
                       </td>
                     </tr>
                   ))}
-                  {!comms.data?.commissions.length && <tr><td colSpan={9} className="py-6 text-center text-white/50">No commission events yet.</td></tr>}
+                  {!comms.data?.commissions?.length && <tr><td colSpan={9} className="py-6 text-center text-white/50">No commission events yet.</td></tr>}
                 </tbody>
               </table>
             </div>

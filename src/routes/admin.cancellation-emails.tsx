@@ -6,7 +6,12 @@ import { getCancellationEmailLog } from '@/lib/cancellation-email-admin.function
 import { AlertTriangle, CheckCircle2, Clock, Mail, RefreshCw, ShieldAlert } from 'lucide-react';
 
 export const Route = createFileRoute('/admin/cancellation-emails')({
-  head: () => ({ meta: [{ title: 'Cancellation Emails — Admin' }] }),
+  head: () => ({ meta: [{ title: 'Cancellation Emails — Admin' },
+{ name: "description", content: "Tunevio admin cancellation emails. Authorized administration and account management." },
+{ property: "og:title", content: 'Cancellation Emails — Admin' },
+{ property: "og:description", content: "Tunevio admin cancellation emails. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: AdminCancellationEmails,
 });
 

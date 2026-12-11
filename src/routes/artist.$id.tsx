@@ -3,13 +3,18 @@ import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { ArtistMerchSection } from "@/components/merch/ArtistMerchSection";
 import { ArtistStatusBeacon } from "@/components/artist/ArtistStatusBeacon";
 import { ArtistStoreSection } from "@/components/store/ArtistStoreSection";
+import { ArtistEventsSection } from "@/components/artist/ArtistEventsSection";
+import { PwywStorefront, PwywPriceDialog } from "@/components/pwyw/PwywStorefront";
+import { ProfilePwywPicker } from "@/components/pwyw/ProfilePwywPicker";
+import { listPwywProducts, listMyPurchasedTracks, createPwywDownload } from "@/lib/pwyw.functions";
+import { pwywProductForTrack } from "@/lib/pwyw-profile";
 import { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import {
   BadgeCheck, MapPin, Music2, Play, Pause, Heart, Share2, MoreHorizontal,
   UserPlus, Instagram, Youtube, Twitter, Facebook, Link2,
   ListMusic, ThumbsUp, Headphones, Settings,
   Upload, Image as ImageIcon, FileText, Music, Video as VideoIcon,
-  DollarSign as Dollar, Trophy, Flame, Crown, Camera,
+  DollarSign as Dollar, Trophy, Flame, Crown, Camera, Download, Loader2,
 } from "lucide-react";
 import { getArtistMeta } from "@/lib/artist-meta.functions";
 import { useSuspenseQuery, useQuery, useMutation, useQueryClient, queryOptions } from "@tanstack/react-query";
@@ -18,7 +23,7 @@ import { TrialGate } from "@/components/site/TrialGate";
 import { hasArtistTools } from "@/lib/artist-navigation";
 import { usePlayer } from "@/lib/player-context";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { RankBadge } from "@/components/rank/RankBadge";
+import { RankBadge, RankBadgeCollection } from "@/components/rank/RankBadge";
 import { getMyTrackLikes, toggleTrackLike } from "@/lib/track-likes.functions";
 import { PLAY_COUNT_EVENT } from "@/lib/player-context";
 import {
@@ -39,6 +44,7 @@ import { ActivateArtistButton } from "@/components/artist/ActivateArtistButton";
 import { ProfilePlatformLinks } from "@/components/artist/ProfilePlatformLinks";
 import { useSignedVideoUrl } from "@/lib/video-urls";
 import { Button } from "@/components/ui/button";
+import { ContentSafetyMenu } from "@/components/safety/ContentSafetyMenu";
 
 function ProfileVideoCard({ v }: { v: { id: string; title: string; thumbnail_path: string | null; created_at: string } }) {
   const thumb = useSignedVideoUrl(v.thumbnail_path && !/^https?:/.test(v.thumbnail_path) ? v.thumbnail_path : null);
@@ -58,19 +64,29 @@ function ProfileVideoCard({ v }: { v: { id: string; title: string; thumbnail_pat
 }
 import { useLiveStageFeed } from "@/lib/use-live-stage-navigation";
 import { profileLiveSession } from "@/lib/profile-live";
+import { listLiveStreams } from "@/lib/live-broadcast.functions";
+import { artistLivePreview, livePreviewImage } from "@/lib/live-card/preview";
 
 const artistMetaOptions = (id: string) =>
   queryOptions({
     queryKey: ["artist-meta", id],
     queryFn: () => getArtistMeta({ data: { id } }),
+    refetchInterval: 60_000,
   });
 
 export const Route = createFileRoute("/artist/$id")({
-  loader: ({ params }) => getArtistMeta({ data: { id: params.id } }),
+  loader: async ({ params }) => {
+    const [artist, directory] = await Promise.all([
+      getArtistMeta({ data: { id: params.id } }),
+      listLiveStreams({ data: {} }).catch(() => ({ streams: [] })),
+    ]);
+    return { ...artist, livePreview: artistLivePreview(directory.streams, artist.artistId) };
+  },
   head: ({ params, loaderData }) => {
     const name = loaderData?.name?.trim() || "Artist Profile";
-    const title = `${name} — TUNEVIO`;
-    const desc = `Stream ${name}'s music, watch live sessions, support with tips, and join the community on TUNEVIO — the creator-powered entertainment platform.`;
+    const live = loaderData?.livePreview ?? null;
+    const title = live ? `${name} is live — ${live.title} | TUNEVIO` : `${name} — TUNEVIO`;
+    const desc = live ? `Join ${name} live on TUNEVIO. ${live.title}. Watch, connect and grow.` : `Stream ${name}'s music, watch live sessions, support with tips, and join the community on TUNEVIO — the creator-powered entertainment platform.`;
     const url = `https://tunevio.com/artist/${params.id}`;
     const meta: Array<Record<string, string>> = [
       { title },
@@ -81,9 +97,13 @@ export const Route = createFileRoute("/artist/$id")({
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: url },
     ];
-    if (loaderData?.photo?.startsWith("https://")) {
-      meta.push({ property: "og:image", content: loaderData.photo });
-      meta.push({ name: "twitter:image", content: loaderData.photo });
+    const shareImage = livePreviewImage(loaderData?.artistId ?? params.id, live) ?? (loaderData?.photo?.startsWith("https://") ? loaderData.photo : null);
+    if (shareImage) {
+      meta.push({ property: "og:image", content: shareImage });
+      meta.push({ name: "twitter:image", content: shareImage });
+      if (live) {
+        meta.push({ property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" }, { property: "og:image:type", content: "image/png" }, { property: "og:image:alt", content: `${name} — ${live.title} — TUNEVIO live card` });
+      }
     }
     return {
       meta,
@@ -190,8 +210,8 @@ function ArtistProfilePage() {
         key={live.id}
         stream={live}
         artist={{ ...artist, genre: meta?.genre ?? null, featuredTrack: topTrack ? { title: topTrack.title, cover: topTrack.cover_url, plays: topTrack.play_count ?? 0 } : null, tracks: (meta?.tracks ?? []).map((t) => ({ id: t.id, title: t.title, cover_url: t.cover_url })) }}
-        followSlot={!isOwner ? <FollowButton artistId={id} /> : null}
-        platformSlot={<ProfilePlatformLinks links={meta.socials ?? []} isOwner={isOwner} />}
+        followSlot={!isOwner ? <><FollowButton artistId={id} /><ContentSafetyMenu target={{ targetType: 'profile', targetId: id }} userId={id} label={name} /></> : null}
+        platformSlot={<><RankBadgeCollection userId={id} /><ProfilePlatformLinks links={meta.socials ?? []} isOwner={isOwner} /><ArtistEventsSection artistId={id} isOwner={ownerTools} /></>}
         onEnded={onLiveEnded}
       />
     );
@@ -210,8 +230,10 @@ function ArtistProfilePage() {
             canUseTools={hasArtistTools(auth.roles)}
           />
           <ProfileLiveBar live={live} isOwner={ownerTools} />
+          <RankBadgeCollection userId={id} />
           {liveFeed.isError && <p role="status" className="text-sm text-muted-foreground">Live status is temporarily unconfirmed.</p>}
           <ProfilePlatformLinks links={meta.socials ?? []} isOwner={isOwner} />
+          <ArtistEventsSection artistId={id} isOwner={ownerTools} />
           {isOwner && !profileComplete && <OwnerSetupCard hasPhoto={!!artist.photo} hasBanner={!!artist.banner} hasBio={!!meta?.bio} hasTracks={(meta?.tracks?.length ?? 0) > 0} />}
           {(meta?.bio || (meta?.socials?.length ?? 0) > 0) && (
             <AboutBlock name={artist.name} bio={meta?.bio ?? null} />
@@ -225,8 +247,9 @@ function ArtistProfilePage() {
             <>
               <StatsRow stats={meta?.stats ?? { songs: 0, videos: 0, likes: 0, tipsCents: 0, battleWins: 0, currentStreak: 0, bestStreak: 0 }} title={meta?.title ?? null} />
               <ProfileBattleCard artistId={id} />
-              <PopularTracks tracks={meta?.tracks ?? []} isOwner={isOwner} artistName={artist.name} isAuthenticated={isAuthenticated} />
+              <PopularTracks artistId={id} tracks={meta?.tracks ?? []} isOwner={isOwner} artistName={artist.name} isAuthenticated={isAuthenticated} />
               <MusicVideos videos={meta?.videos ?? []} isOwner={isOwner} />
+              <PwywStorefront artistId={id} />
               <ArtistMerchSection userId={id} />
               <ArtistStoreSection artistId={id} />
             </>
@@ -333,6 +356,7 @@ function FollowButton({ artistId }: { artistId: string }) {
   const statsQ = useQuery({
     queryKey: ["artist-follow-stats", artistId],
     queryFn: () => fetchStats({ data: { artistId } }),
+    refetchInterval: 30_000,
   });
   const followingQ = useQuery({
     queryKey: ["artist-following", artistId],
@@ -433,7 +457,7 @@ function AboutBlock({ name, bio }: { name: string; bio: string | null }) {
   );
 }
 
-function StatsRow({ stats, title }: { stats: { songs: number; videos: number; likes: number; tipsCents: number; battleWins: number; currentStreak: number; bestStreak: number }; title: { key: string; label: string; minWins: number; color: string } | null }) {
+function StatsRow({ stats, title }: { stats: { songs: number; videos: number; likes: number; tipsCents: number; showTips?: boolean; battleWins: number; currentStreak: number; bestStreak: number }; title: { key: string; label: string; minWins: number; color: string } | null }) {
   const fmt = (n: number) => {
     if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
     if (n >= 1_000) return (n / 1_000).toFixed(1).replace(/\.0$/, "") + "K";
@@ -443,10 +467,8 @@ function StatsRow({ stats, title }: { stats: { songs: number; videos: number; li
     ? "$" + (stats.tipsCents / 100).toLocaleString(undefined, { maximumFractionDigits: 0 })
     : "$0";
   const items = [
-    { icon: ListMusic,  label: "Songs Uploaded",  value: fmt(stats.songs) },
-    { icon: VideoIcon,  label: "Videos",          value: fmt(stats.videos) },
     { icon: ThumbsUp,   label: "Likes Received",  value: fmt(stats.likes) },
-    { icon: Dollar,     label: "Tips Received",   value: tips },
+    ...(stats.showTips ? [{ icon: Dollar, label: "Tips Received", value: tips }] : []),
     { icon: Trophy,     label: "Battle Wins",     value: fmt(stats.battleWins) },
     { icon: Flame,      label: "Win Streak",      value: fmt(stats.currentStreak) },
   ];
@@ -476,7 +498,7 @@ function StatsRow({ stats, title }: { stats: { songs: number; videos: number; li
           ))}
         </div>
       )}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {items.map((s) => (
           <div key={s.label} className="flex items-center gap-3">
             <s.icon className="h-4 w-4 shrink-0" style={{ color: RED }} />
@@ -618,7 +640,7 @@ function TrackRowImpl({
   const dur = durationSec && durationSec > 0 ? durationSec : detectedDur;
 
   return (
-    <li className="grid grid-cols-[20px_36px_minmax(0,1fr)_140px] sm:grid-cols-[20px_36px_minmax(0,1fr)_140px_140px] gap-3 items-center py-2 text-sm group">
+    <div role="listitem" className="grid grid-cols-[20px_36px_minmax(0,1fr)_140px] sm:grid-cols-[20px_36px_minmax(0,1fr)_140px_140px] gap-3 items-center py-2 text-sm group">
       <span className="text-white/40 text-xs">{index}</span>
       <button
         type="button"
@@ -627,7 +649,7 @@ function TrackRowImpl({
         aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
         className="relative h-9 w-9 rounded overflow-hidden bg-gradient-to-br from-zinc-700 to-zinc-900 disabled:opacity-50"
       >
-        {coverUrl && <SignedImg src={coverUrl} alt="" className="h-full w-full object-cover" />}
+        {coverUrl && <SignedImg src={coverUrl} alt="" data-crop="cover" className="tv-square-artwork h-full w-full object-cover" />}
         {audioUrl && (
           <span className={`absolute inset-0 flex items-center justify-center bg-black/55 transition-opacity ${isPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
             {isPlaying
@@ -679,13 +701,16 @@ function TrackRowImpl({
           <span className="block h-3 w-3 bg-current rounded-[2px]" />
         </button>
       </div>
-    </li>
+    </div>
   );
 }
 
-function PopularTracks({ tracks, isOwner, artistName, isAuthenticated }: { tracks: Array<{ id: string; title: string; cover_url: string | null; like_count: number; play_count: number; duration_seconds: number | null; audio_url: string | null }>; isOwner: boolean; artistName: string; isAuthenticated: boolean }) {
+function PopularTracks({ artistId, tracks, isOwner, artistName, isAuthenticated }: { artistId: string; tracks: Array<{ id: string; title: string; cover_url: string | null; like_count: number; play_count: number; duration_seconds: number | null; audio_url: string | null }>; isOwner: boolean; artistName: string; isAuthenticated: boolean }) {
   const player = usePlayer();
   const preview = !isAuthenticated;
+  const pwywQuery = useQuery({ queryKey: ["pwyw-products", artistId], queryFn: () => listPwywProducts({ data: { artistId } }) });
+  const pwywProducts = (pwywQuery.data?.products ?? []) as any[];
+  const [buying, setBuying] = useState<any | null>(null);
   const [showSignInModal, setShowSignInModal] = useState(false);
   const playable = tracks.filter((t) => !!t.audio_url).map((t) => ({
     id: t.id,
@@ -711,6 +736,23 @@ function PopularTracks({ tracks, isOwner, artistName, isAuthenticated }: { track
     enabled: isAuthenticated && trackIds.length > 0,
   });
   const likedSet = new Set(myLikesQuery.data?.liked ?? []);
+  const ownedQuery = useQuery({
+    queryKey: ["my-purchased-tracks", trackIds],
+    queryFn: () => listMyPurchasedTracks({ data: { trackIds } }),
+    enabled: isAuthenticated && !isOwner && trackIds.length > 0,
+  });
+  const owned = ownedQuery.data?.owned ?? {};
+  const [downloadingId, setDownloadingId] = useState("");
+  async function downloadOwned(trackId: string) {
+    const purchaseId = owned[trackId];
+    if (!purchaseId) return;
+    setDownloadingId(trackId);
+    try {
+      const res = await createPwywDownload({ data: { purchaseId, trackId } });
+      window.location.assign(res.url);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Download unavailable"); }
+    finally { setDownloadingId(""); }
+  }
   const [likeOverrides, setLikeOverrides] = useState<Record<string, { liked: boolean; count: number }>>({});
   const [playOverrides, setPlayOverrides] = useState<Record<string, number>>({});
   // The shared player saves each real playback start; mirror the saved count here.
@@ -750,6 +792,7 @@ function PopularTracks({ tracks, isOwner, artistName, isAuthenticated }: { track
     <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-base font-semibold">Tracks</h2>
+        {isOwner && tracks.length > 0 && <ProfilePwywPicker tracks={tracks} />}
       </div>
       {tracks.length === 0 ? (
         <div className="py-8 text-center text-sm text-white/50">
@@ -766,16 +809,17 @@ function PopularTracks({ tracks, isOwner, artistName, isAuthenticated }: { track
           )}
         </div>
       ) : (
-        <ul className="divide-y divide-white/5">
+        <div role="list" className="divide-y divide-white/5">
           {tracks.map((t, i) => {
             const override = likeOverrides[t.id];
             const liked = override ? override.liked : likedSet.has(t.id);
             const likeCount = override ? override.count : t.like_count;
             const isCurrent = player.track?.id === t.id;
             const isThisPlaying = isCurrent && player.isPlaying;
+            const product = pwywProductForTrack(pwywProducts, t.id);
             return (
+              <div key={t.id}>
               <TrackRow
-                key={t.id}
                 id={t.id}
                 index={i + 1}
                 title={t.title}
@@ -802,10 +846,25 @@ function PopularTracks({ tracks, isOwner, artistName, isAuthenticated }: { track
                   likeMutation.mutate(t.id);
                 }}
               />
+              {owned[t.id] ? (
+                <div className="flex justify-end pb-2">
+                  <button type="button" onClick={() => void downloadOwned(t.id)} disabled={downloadingId === t.id} aria-label={`Download ${t.title}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-brand-cyan/50 bg-brand-cyan/10 px-3 text-xs font-semibold text-brand-cyan hover:bg-brand-cyan/20 disabled:opacity-60">
+                    {downloadingId === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />} Download
+                  </button>
+                </div>
+              ) : product && (
+                <div className="flex justify-end pb-2">
+                  <button type="button" onClick={() => setBuying(product)} aria-label={`Pay what you want for ${product.title}`} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-brand-cyan/50 px-3 text-xs font-semibold text-brand-cyan hover:bg-brand-cyan/10">
+                    $ Pay What You Want{product.product_type !== "single" ? ` · ${product.product_type === "ep" ? "EP" : "Album"}: ${product.title}` : ""}
+                  </button>
+                </div>
+              )}
+              </div>
             );
           })}
-        </ul>
+        </div>
       )}
+      {buying && <PwywPriceDialog product={buying} open={!!buying} onOpenChange={(o) => { if (!o) setBuying(null); }} />}
       <Dialog open={showSignInModal} onOpenChange={setShowSignInModal}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -872,7 +931,7 @@ function OwnerSetupCard({ hasPhoto, hasBanner, hasBio, hasTracks }: { hasPhoto: 
   const steps = [
     { done: hasPhoto,  icon: ImageIcon, label: "Upload profile photo", to: "/settings/profile" },
     { done: hasBanner, icon: ImageIcon, label: "Upload banner image",  to: "/settings/profile" },
-    { done: hasBio,    icon: FileText,  label: "Add your bio",         to: "/settings/artist-info" },
+    { done: hasBio,    icon: FileText,  label: "Add your bio",         to: "/settings/profile" },
     { done: hasTracks, icon: Music,     label: "Upload your first track", to: "/play" },
   ];
   return (
@@ -897,8 +956,7 @@ function OwnerQuickLinks() {
     <SideCard>
       <h3 className="text-sm font-semibold mb-3">Artist Tools</h3>
       <div className="space-y-2 text-sm">
-        <Link to="/settings/artist-info" className="block px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10">Edit artist info</Link>
-        <Link to="/settings/profile" className="block px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10">Edit profile & photo</Link>
+        <Link to="/settings/profile" className="block px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10">Edit Profile</Link>
         <Link to="/play" className="block px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10">Upload a track</Link>
         <Link to="/artist-analytics" className="block px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10">Streaming analytics</Link>
       </div>
@@ -1001,12 +1059,13 @@ function FollowCounts({ artistId }: { artistId: string }) {
   const q = useQuery({
     queryKey: ["artist-follow-stats", artistId],
     queryFn: () => fetchStats({ data: { artistId } }),
+    refetchInterval: 30_000,
   });
   const d = q.data as { count?: number; followingCount?: number } | undefined;
   return (
     <div className="mt-2 flex gap-5 text-sm">
-      <Link to="/artist/$id/connections" params={{ id: artistId }} search={{ tab: "followers" }} className="hover:underline"><b className="font-bold text-white tabular-nums">{fmtNum(d?.count ?? 0)}</b> <span className="text-white/60">followers</span></Link>
-      <Link to="/artist/$id/connections" params={{ id: artistId }} search={{ tab: "following" }} className="hover:underline"><b className="font-bold text-white tabular-nums">{fmtNum(d?.followingCount ?? 0)}</b> <span className="text-white/60">following</span></Link>
+      <Link to="/artist/$id/connections" params={{ id: artistId }} search={{ tab: "followers" }} className="hover:underline"><b className="font-bold text-foreground tabular-nums">{fmtNum(d?.count ?? 0)}</b> <span className="text-muted-foreground">followers</span></Link>
+      <Link to="/artist/$id/connections" params={{ id: artistId }} search={{ tab: "following" }} className="hover:underline"><b className="font-bold text-foreground tabular-nums">{fmtNum(d?.followingCount ?? 0)}</b> <span className="text-muted-foreground">following</span></Link>
     </div>
   );
 }

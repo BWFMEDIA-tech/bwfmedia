@@ -15,6 +15,7 @@ import { hasArtistTools } from "@/lib/artist-navigation";
 import { RIGHTS_ORGS, STATUS_LABEL, canAddSplit, countRights, splitTotal, type OrgKey, type RightsStatus } from "@/lib/rights";
 import shield from "@/assets/rights-shield.jpg";
 import { SignedImg } from "@/components/ui/signed-img";
+import { RoyaltyFinder } from "@/components/billing/RoyaltyFinder";
 
 export const Route = createFileRoute("/rights")({
   ssr: false,
@@ -140,6 +141,8 @@ function Dashboard({ userId }: { userId: string }) {
         </aside>
       </div>
 
+      <RoyaltyFinder userId={userId} />
+
       <div className={`${glass} flex flex-col gap-3 border-primary/50 p-4 sm:flex-row sm:items-center`}>
         <Info className="h-6 w-6 shrink-0 text-primary" />
         <div className="flex-1 text-sm"><div className="font-semibold">Tunevio does not register your work or collect royalties on your behalf.</div><div className="text-muted-foreground">We provide tools and resources to help you manage your rights. You must complete registration on the official websites.</div></div>
@@ -159,7 +162,7 @@ function Dashboard({ userId }: { userId: string }) {
                 const dispute = sr && d!.disputes.some((x: any) => x.song_rights_id === sr.id && (x.status === "open" || x.status === "under_review"));
                 return (
                   <button key={t.id} onClick={() => setSongOpen(t.id)} className="grid w-full grid-cols-2 gap-2 py-3 text-left text-sm hover:bg-muted/30 md:grid-cols-[2fr_2fr_1fr_1fr_1fr_1fr] md:gap-3">
-                    <span className="col-span-2 flex items-center gap-3 md:col-span-1">{t.cover_url ? <SignedImg src={t.cover_url} alt="" className="h-10 w-10 rounded object-cover" /> : <span className="h-10 w-10 rounded bg-muted" />}<span><span className="block font-medium">{t.title}</span><span className="text-xs text-muted-foreground">{t.artist_name}</span></span></span>
+                    <span className="col-span-2 flex items-center gap-3 md:col-span-1">{t.cover_url ? <SignedImg src={t.cover_url} alt="" data-crop="cover" className="tv-square-artwork h-10 w-10 rounded object-cover" /> : <span className="h-10 w-10 rounded bg-muted" />}<span><span className="block font-medium">{t.title}</span><span className="text-xs text-muted-foreground">{t.artist_name}</span></span></span>
                     <span className="text-muted-foreground">{sp.filter((x: any) => x.role !== "publisher").map((x: any) => x.name).join(", ") || "—"}</span>
                     <span>{sr?.iswc || "—"}</span>
                     <span>{sr?.isrc || d!.isrc[t.id] || "—"}</span>

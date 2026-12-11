@@ -18,6 +18,7 @@ import { Route as ArtistDashboardRouteImport } from './routes/artist-dashboard'
 import { Route as ArtistStoreRouteImport } from './routes/artist-store'
 import { Route as ArtistSubmissionRouteImport } from './routes/artist-submission'
 import { Route as ArtistsRouteImport } from './routes/artists'
+import { Route as CertificationsRouteImport } from './routes/certifications'
 import { Route as ChartsRouteImport } from './routes/charts'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
@@ -43,6 +44,9 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as MicDropRouteImport } from './routes/mic-drop'
+import { Route as MicDropBookingRouteImport } from './routes/mic-drop-booking'
+import { Route as MusicSalesRouteImport } from './routes/music-sales'
+import { Route as MusicStoreRouteImport } from './routes/music-store'
 import { Route as NetworkRouteImport } from './routes/network'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OffTheBlockRouteImport } from './routes/off-the-block'
@@ -62,6 +66,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StoreRouteImport } from './routes/store'
 import { Route as StreamStudioRouteImport } from './routes/stream-studio'
 import { Route as StudioRouteImport } from './routes/studio'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TunevioRouteImport } from './routes/tunevio'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
@@ -71,6 +76,7 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminAnnouncementsRouteImport } from './routes/admin.announcements'
+import { Route as AdminApplicationsRouteImport } from './routes/admin.applications'
 import { Route as AdminArtistReferralsRouteImport } from './routes/admin.artist-referrals'
 import { Route as AdminArtistsRouteImport } from './routes/admin.artists'
 import { Route as AdminAssistantRouteImport } from './routes/admin.assistant'
@@ -78,6 +84,7 @@ import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminBlockBookingsRouteImport } from './routes/admin.block-bookings'
 import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
 import { Route as AdminCancellationEmailsRouteImport } from './routes/admin.cancellation-emails'
+import { Route as AdminCertificationsRouteImport } from './routes/admin.certifications'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
@@ -86,11 +93,13 @@ import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminMerchRouteImport } from './routes/admin.merch'
 import { Route as AdminMerchandiseRouteImport } from './routes/admin.merchandise'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
+import { Route as AdminMicDropBookingsRouteImport } from './routes/admin.mic-drop-bookings'
 import { Route as AdminNavigationRouteImport } from './routes/admin.navigation'
 import { Route as AdminNfcOrdersRouteImport } from './routes/admin.nfc-orders'
 import { Route as AdminOpsRouteImport } from './routes/admin.ops'
 import { Route as AdminPayoutsRouteImport } from './routes/admin.payouts'
 import { Route as AdminProfileRouteImport } from './routes/admin.profile'
+import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminRightsRouteImport } from './routes/admin.rights'
 import { Route as AdminSecurityRouteImport } from './routes/admin.security'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
@@ -161,12 +170,15 @@ import { Route as ArtistStorePagesIndexRouteImport } from './routes/artist-store
 import { Route as ArtistStorePagesPageIdRouteImport } from './routes/artist-store.pages.$pageId'
 import { Route as ArtistIdConnectionsRouteImport } from './routes/artist_.$id.connections'
 import { Route as BroadcastBroadcastIdManageRouteImport } from './routes/broadcast.$broadcastId.manage'
+import { Route as LabelsLabelIdShowcasesRouteImport } from './routes/labels.$labelId.showcases'
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as PlayAudienceRoomRouteImport } from './routes/play.audience.$room'
 import { Route as ApiOauthPlatformCallbackRouteImport } from './routes/api/oauth/$platform.callback'
 import { Route as ApiPublicHooksProcessPayoutsRouteImport } from './routes/api/public/hooks/process-payouts'
 import { Route as ApiPublicHooksPushNotificationRouteImport } from './routes/api/public/hooks/push-notification'
 import { Route as ApiPublicHooksRevenuecatRouteImport } from './routes/api/public/hooks/revenuecat'
+import { Route as ApiPublicHooksRevenuecatWebhookRouteImport } from './routes/api/public/hooks/revenuecat-webhook'
+import { Route as ApiPublicLiveCardIdRouteImport } from './routes/api/public/live-card/$id'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -215,6 +227,11 @@ const ArtistSubmissionRoute = ArtistSubmissionRouteImport.update({
 const ArtistsRoute = ArtistsRouteImport.update({
   id: '/artists',
   path: '/artists',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CertificationsRoute = CertificationsRouteImport.update({
+  id: '/certifications',
+  path: '/certifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChartsRoute = ChartsRouteImport.update({
@@ -342,6 +359,21 @@ const MicDropRoute = MicDropRouteImport.update({
   path: '/mic-drop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MicDropBookingRoute = MicDropBookingRouteImport.update({
+  id: '/mic-drop-booking',
+  path: '/mic-drop-booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MusicSalesRoute = MusicSalesRouteImport.update({
+  id: '/music-sales',
+  path: '/music-sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MusicStoreRoute = MusicStoreRouteImport.update({
+  id: '/music-store',
+  path: '/music-store',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NetworkRoute = NetworkRouteImport.update({
   id: '/network',
   path: '/network',
@@ -437,6 +469,11 @@ const StudioRoute = StudioRouteImport.update({
   path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -484,6 +521,11 @@ const AdminAnnouncementsRoute = AdminAnnouncementsRouteImport.update({
   path: '/announcements',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminApplicationsRoute = AdminApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminArtistReferralsRoute = AdminArtistReferralsRouteImport.update({
   id: '/artist-referrals',
   path: '/artist-referrals',
@@ -517,6 +559,11 @@ const AdminBookingsRoute = AdminBookingsRouteImport.update({
 const AdminCancellationEmailsRoute = AdminCancellationEmailsRouteImport.update({
   id: '/cancellation-emails',
   path: '/cancellation-emails',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCertificationsRoute = AdminCertificationsRouteImport.update({
+  id: '/certifications',
+  path: '/certifications',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminContentRoute = AdminContentRouteImport.update({
@@ -559,6 +606,11 @@ const AdminMessagesRoute = AdminMessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminMicDropBookingsRoute = AdminMicDropBookingsRouteImport.update({
+  id: '/mic-drop-bookings',
+  path: '/mic-drop-bookings',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminNavigationRoute = AdminNavigationRouteImport.update({
   id: '/navigation',
   path: '/navigation',
@@ -582,6 +634,11 @@ const AdminPayoutsRoute = AdminPayoutsRouteImport.update({
 const AdminProfileRoute = AdminProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminRightsRoute = AdminRightsRouteImport.update({
@@ -941,6 +998,11 @@ const BroadcastBroadcastIdManageRoute =
     path: '/manage',
     getParentRoute: () => BroadcastBroadcastIdRoute,
   } as any)
+const LabelsLabelIdShowcasesRoute = LabelsLabelIdShowcasesRouteImport.update({
+  id: '/showcases',
+  path: '/showcases',
+  getParentRoute: () => LabelsLabelIdRoute,
+} as any)
 const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
   id: '/lovable/email/events',
   path: '/lovable/email/events',
@@ -975,6 +1037,17 @@ const ApiPublicHooksRevenuecatRoute =
     path: '/api/public/hooks/revenuecat',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksRevenuecatWebhookRoute =
+  ApiPublicHooksRevenuecatWebhookRouteImport.update({
+    id: '/api/public/hooks/revenuecat-webhook',
+    path: '/api/public/hooks/revenuecat-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicLiveCardIdRoute = ApiPublicLiveCardIdRouteImport.update({
+  id: '/api/public/live-card/$id',
+  path: '/api/public/live-card/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -1008,6 +1081,7 @@ export interface FileRoutesByFullPath {
   '/artist-store': typeof ArtistStoreRouteWithChildren
   '/artist-submission': typeof ArtistSubmissionRoute
   '/artists': typeof ArtistsRoute
+  '/certifications': typeof CertificationsRoute
   '/charts': typeof ChartsRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
@@ -1033,6 +1107,9 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/messages': typeof MessagesRoute
   '/mic-drop': typeof MicDropRoute
+  '/mic-drop-booking': typeof MicDropBookingRoute
+  '/music-sales': typeof MusicSalesRoute
+  '/music-store': typeof MusicStoreRoute
   '/network': typeof NetworkRoute
   '/notifications': typeof NotificationsRoute
   '/off-the-block': typeof OffTheBlockRoute
@@ -1052,6 +1129,7 @@ export interface FileRoutesByFullPath {
   '/store': typeof StoreRoute
   '/stream-studio': typeof StreamStudioRoute
   '/studio': typeof StudioRoute
+  '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/tunevio': typeof TunevioRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -1060,6 +1138,7 @@ export interface FileRoutesByFullPath {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/applications': typeof AdminApplicationsRoute
   '/admin/artist-referrals': typeof AdminArtistReferralsRoute
   '/admin/artists': typeof AdminArtistsRoute
   '/admin/assistant': typeof AdminAssistantRoute
@@ -1067,6 +1146,7 @@ export interface FileRoutesByFullPath {
   '/admin/block-bookings': typeof AdminBlockBookingsRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/cancellation-emails': typeof AdminCancellationEmailsRoute
+  '/admin/certifications': typeof AdminCertificationsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/events': typeof AdminEventsRoute
@@ -1075,11 +1155,13 @@ export interface FileRoutesByFullPath {
   '/admin/merch': typeof AdminMerchRoute
   '/admin/merchandise': typeof AdminMerchandiseRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/mic-drop-bookings': typeof AdminMicDropBookingsRoute
   '/admin/navigation': typeof AdminNavigationRoute
   '/admin/nfc-orders': typeof AdminNfcOrdersRoute
   '/admin/ops': typeof AdminOpsRoute
   '/admin/payouts': typeof AdminPayoutsRoute
   '/admin/profile': typeof AdminProfileRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/rights': typeof AdminRightsRoute
   '/admin/security': typeof AdminSecurityRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -1107,7 +1189,7 @@ export interface FileRoutesByFullPath {
   '/invite/$code': typeof InviteCodeRoute
   '/join/$username': typeof JoinUsernameRoute
   '/label-invite/$code': typeof LabelInviteCodeRoute
-  '/labels/$labelId': typeof LabelsLabelIdRoute
+  '/labels/$labelId': typeof LabelsLabelIdRouteWithChildren
   '/nfc/$code': typeof NfcCodeRoute
   '/p/$code': typeof PCodeRoute
   '/pay/$bookingId': typeof PayBookingIdRoute
@@ -1150,6 +1232,7 @@ export interface FileRoutesByFullPath {
   '/artist-store/pages/$pageId': typeof ArtistStorePagesPageIdRoute
   '/artist/$id/connections': typeof ArtistIdConnectionsRoute
   '/broadcast/$broadcastId/manage': typeof BroadcastBroadcastIdManageRoute
+  '/labels/$labelId/showcases': typeof LabelsLabelIdShowcasesRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/play/audience/$room': typeof PlayAudienceRoomRoute
   '/artist-store/pages/': typeof ArtistStorePagesIndexRoute
@@ -1157,6 +1240,8 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/process-payouts': typeof ApiPublicHooksProcessPayoutsRoute
   '/api/public/hooks/push-notification': typeof ApiPublicHooksPushNotificationRoute
   '/api/public/hooks/revenuecat': typeof ApiPublicHooksRevenuecatRoute
+  '/api/public/hooks/revenuecat-webhook': typeof ApiPublicHooksRevenuecatWebhookRoute
+  '/api/public/live-card/$id': typeof ApiPublicLiveCardIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -1170,6 +1255,7 @@ export interface FileRoutesByTo {
   '/artist-dashboard': typeof ArtistDashboardRoute
   '/artist-submission': typeof ArtistSubmissionRoute
   '/artists': typeof ArtistsRoute
+  '/certifications': typeof CertificationsRoute
   '/charts': typeof ChartsRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
@@ -1195,6 +1281,9 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/messages': typeof MessagesRoute
   '/mic-drop': typeof MicDropRoute
+  '/mic-drop-booking': typeof MicDropBookingRoute
+  '/music-sales': typeof MusicSalesRoute
+  '/music-store': typeof MusicStoreRoute
   '/network': typeof NetworkRoute
   '/notifications': typeof NotificationsRoute
   '/off-the-block': typeof OffTheBlockRoute
@@ -1213,6 +1302,7 @@ export interface FileRoutesByTo {
   '/store': typeof StoreRoute
   '/stream-studio': typeof StreamStudioRoute
   '/studio': typeof StudioRoute
+  '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/tunevio': typeof TunevioRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -1221,6 +1311,7 @@ export interface FileRoutesByTo {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/applications': typeof AdminApplicationsRoute
   '/admin/artist-referrals': typeof AdminArtistReferralsRoute
   '/admin/artists': typeof AdminArtistsRoute
   '/admin/assistant': typeof AdminAssistantRoute
@@ -1228,6 +1319,7 @@ export interface FileRoutesByTo {
   '/admin/block-bookings': typeof AdminBlockBookingsRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/cancellation-emails': typeof AdminCancellationEmailsRoute
+  '/admin/certifications': typeof AdminCertificationsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/events': typeof AdminEventsRoute
@@ -1236,11 +1328,13 @@ export interface FileRoutesByTo {
   '/admin/merch': typeof AdminMerchRoute
   '/admin/merchandise': typeof AdminMerchandiseRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/mic-drop-bookings': typeof AdminMicDropBookingsRoute
   '/admin/navigation': typeof AdminNavigationRoute
   '/admin/nfc-orders': typeof AdminNfcOrdersRoute
   '/admin/ops': typeof AdminOpsRoute
   '/admin/payouts': typeof AdminPayoutsRoute
   '/admin/profile': typeof AdminProfileRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/rights': typeof AdminRightsRoute
   '/admin/security': typeof AdminSecurityRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -1268,7 +1362,7 @@ export interface FileRoutesByTo {
   '/invite/$code': typeof InviteCodeRoute
   '/join/$username': typeof JoinUsernameRoute
   '/label-invite/$code': typeof LabelInviteCodeRoute
-  '/labels/$labelId': typeof LabelsLabelIdRoute
+  '/labels/$labelId': typeof LabelsLabelIdRouteWithChildren
   '/nfc/$code': typeof NfcCodeRoute
   '/p/$code': typeof PCodeRoute
   '/pay/$bookingId': typeof PayBookingIdRoute
@@ -1311,6 +1405,7 @@ export interface FileRoutesByTo {
   '/artist-store/pages/$pageId': typeof ArtistStorePagesPageIdRoute
   '/artist/$id/connections': typeof ArtistIdConnectionsRoute
   '/broadcast/$broadcastId/manage': typeof BroadcastBroadcastIdManageRoute
+  '/labels/$labelId/showcases': typeof LabelsLabelIdShowcasesRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/play/audience/$room': typeof PlayAudienceRoomRoute
   '/artist-store/pages': typeof ArtistStorePagesIndexRoute
@@ -1318,6 +1413,8 @@ export interface FileRoutesByTo {
   '/api/public/hooks/process-payouts': typeof ApiPublicHooksProcessPayoutsRoute
   '/api/public/hooks/push-notification': typeof ApiPublicHooksPushNotificationRoute
   '/api/public/hooks/revenuecat': typeof ApiPublicHooksRevenuecatRoute
+  '/api/public/hooks/revenuecat-webhook': typeof ApiPublicHooksRevenuecatWebhookRoute
+  '/api/public/live-card/$id': typeof ApiPublicLiveCardIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -1334,6 +1431,7 @@ export interface FileRoutesById {
   '/artist-store': typeof ArtistStoreRouteWithChildren
   '/artist-submission': typeof ArtistSubmissionRoute
   '/artists': typeof ArtistsRoute
+  '/certifications': typeof CertificationsRoute
   '/charts': typeof ChartsRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
@@ -1359,6 +1457,9 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/messages': typeof MessagesRoute
   '/mic-drop': typeof MicDropRoute
+  '/mic-drop-booking': typeof MicDropBookingRoute
+  '/music-sales': typeof MusicSalesRoute
+  '/music-store': typeof MusicStoreRoute
   '/network': typeof NetworkRoute
   '/notifications': typeof NotificationsRoute
   '/off-the-block': typeof OffTheBlockRoute
@@ -1378,6 +1479,7 @@ export interface FileRoutesById {
   '/store': typeof StoreRoute
   '/stream-studio': typeof StreamStudioRoute
   '/studio': typeof StudioRoute
+  '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/tunevio': typeof TunevioRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -1386,6 +1488,7 @@ export interface FileRoutesById {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/applications': typeof AdminApplicationsRoute
   '/admin/artist-referrals': typeof AdminArtistReferralsRoute
   '/admin/artists': typeof AdminArtistsRoute
   '/admin/assistant': typeof AdminAssistantRoute
@@ -1393,6 +1496,7 @@ export interface FileRoutesById {
   '/admin/block-bookings': typeof AdminBlockBookingsRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/cancellation-emails': typeof AdminCancellationEmailsRoute
+  '/admin/certifications': typeof AdminCertificationsRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/events': typeof AdminEventsRoute
@@ -1401,11 +1505,13 @@ export interface FileRoutesById {
   '/admin/merch': typeof AdminMerchRoute
   '/admin/merchandise': typeof AdminMerchandiseRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/mic-drop-bookings': typeof AdminMicDropBookingsRoute
   '/admin/navigation': typeof AdminNavigationRoute
   '/admin/nfc-orders': typeof AdminNfcOrdersRoute
   '/admin/ops': typeof AdminOpsRoute
   '/admin/payouts': typeof AdminPayoutsRoute
   '/admin/profile': typeof AdminProfileRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/rights': typeof AdminRightsRoute
   '/admin/security': typeof AdminSecurityRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -1433,7 +1539,7 @@ export interface FileRoutesById {
   '/invite/$code': typeof InviteCodeRoute
   '/join/$username': typeof JoinUsernameRoute
   '/label-invite/$code': typeof LabelInviteCodeRoute
-  '/labels/$labelId': typeof LabelsLabelIdRoute
+  '/labels/$labelId': typeof LabelsLabelIdRouteWithChildren
   '/nfc/$code': typeof NfcCodeRoute
   '/p/$code': typeof PCodeRoute
   '/pay/$bookingId': typeof PayBookingIdRoute
@@ -1476,6 +1582,7 @@ export interface FileRoutesById {
   '/artist-store/pages/$pageId': typeof ArtistStorePagesPageIdRoute
   '/artist_/$id/connections': typeof ArtistIdConnectionsRoute
   '/broadcast/$broadcastId/manage': typeof BroadcastBroadcastIdManageRoute
+  '/labels/$labelId/showcases': typeof LabelsLabelIdShowcasesRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/play/audience/$room': typeof PlayAudienceRoomRoute
   '/artist-store/pages/': typeof ArtistStorePagesIndexRoute
@@ -1483,6 +1590,8 @@ export interface FileRoutesById {
   '/api/public/hooks/process-payouts': typeof ApiPublicHooksProcessPayoutsRoute
   '/api/public/hooks/push-notification': typeof ApiPublicHooksPushNotificationRoute
   '/api/public/hooks/revenuecat': typeof ApiPublicHooksRevenuecatRoute
+  '/api/public/hooks/revenuecat-webhook': typeof ApiPublicHooksRevenuecatWebhookRoute
+  '/api/public/live-card/$id': typeof ApiPublicLiveCardIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -1500,6 +1609,7 @@ export interface FileRouteTypes {
     | '/artist-store'
     | '/artist-submission'
     | '/artists'
+    | '/certifications'
     | '/charts'
     | '/contact'
     | '/cookie-policy'
@@ -1525,6 +1635,9 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/messages'
     | '/mic-drop'
+    | '/mic-drop-booking'
+    | '/music-sales'
+    | '/music-store'
     | '/network'
     | '/notifications'
     | '/off-the-block'
@@ -1544,6 +1657,7 @@ export interface FileRouteTypes {
     | '/store'
     | '/stream-studio'
     | '/studio'
+    | '/support'
     | '/terms'
     | '/tunevio'
     | '/unsubscribe'
@@ -1552,6 +1666,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/admin/analytics'
     | '/admin/announcements'
+    | '/admin/applications'
     | '/admin/artist-referrals'
     | '/admin/artists'
     | '/admin/assistant'
@@ -1559,6 +1674,7 @@ export interface FileRouteTypes {
     | '/admin/block-bookings'
     | '/admin/bookings'
     | '/admin/cancellation-emails'
+    | '/admin/certifications'
     | '/admin/content'
     | '/admin/dashboard'
     | '/admin/events'
@@ -1567,11 +1683,13 @@ export interface FileRouteTypes {
     | '/admin/merch'
     | '/admin/merchandise'
     | '/admin/messages'
+    | '/admin/mic-drop-bookings'
     | '/admin/navigation'
     | '/admin/nfc-orders'
     | '/admin/ops'
     | '/admin/payouts'
     | '/admin/profile'
+    | '/admin/reports'
     | '/admin/rights'
     | '/admin/security'
     | '/admin/settings'
@@ -1642,6 +1760,7 @@ export interface FileRouteTypes {
     | '/artist-store/pages/$pageId'
     | '/artist/$id/connections'
     | '/broadcast/$broadcastId/manage'
+    | '/labels/$labelId/showcases'
     | '/lovable/email/events'
     | '/play/audience/$room'
     | '/artist-store/pages/'
@@ -1649,6 +1768,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/process-payouts'
     | '/api/public/hooks/push-notification'
     | '/api/public/hooks/revenuecat'
+    | '/api/public/hooks/revenuecat-webhook'
+    | '/api/public/live-card/$id'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -1662,6 +1783,7 @@ export interface FileRouteTypes {
     | '/artist-dashboard'
     | '/artist-submission'
     | '/artists'
+    | '/certifications'
     | '/charts'
     | '/contact'
     | '/cookie-policy'
@@ -1687,6 +1809,9 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/messages'
     | '/mic-drop'
+    | '/mic-drop-booking'
+    | '/music-sales'
+    | '/music-store'
     | '/network'
     | '/notifications'
     | '/off-the-block'
@@ -1705,6 +1830,7 @@ export interface FileRouteTypes {
     | '/store'
     | '/stream-studio'
     | '/studio'
+    | '/support'
     | '/terms'
     | '/tunevio'
     | '/unsubscribe'
@@ -1713,6 +1839,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/admin/analytics'
     | '/admin/announcements'
+    | '/admin/applications'
     | '/admin/artist-referrals'
     | '/admin/artists'
     | '/admin/assistant'
@@ -1720,6 +1847,7 @@ export interface FileRouteTypes {
     | '/admin/block-bookings'
     | '/admin/bookings'
     | '/admin/cancellation-emails'
+    | '/admin/certifications'
     | '/admin/content'
     | '/admin/dashboard'
     | '/admin/events'
@@ -1728,11 +1856,13 @@ export interface FileRouteTypes {
     | '/admin/merch'
     | '/admin/merchandise'
     | '/admin/messages'
+    | '/admin/mic-drop-bookings'
     | '/admin/navigation'
     | '/admin/nfc-orders'
     | '/admin/ops'
     | '/admin/payouts'
     | '/admin/profile'
+    | '/admin/reports'
     | '/admin/rights'
     | '/admin/security'
     | '/admin/settings'
@@ -1803,6 +1933,7 @@ export interface FileRouteTypes {
     | '/artist-store/pages/$pageId'
     | '/artist/$id/connections'
     | '/broadcast/$broadcastId/manage'
+    | '/labels/$labelId/showcases'
     | '/lovable/email/events'
     | '/play/audience/$room'
     | '/artist-store/pages'
@@ -1810,6 +1941,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/process-payouts'
     | '/api/public/hooks/push-notification'
     | '/api/public/hooks/revenuecat'
+    | '/api/public/hooks/revenuecat-webhook'
+    | '/api/public/live-card/$id'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -1825,6 +1958,7 @@ export interface FileRouteTypes {
     | '/artist-store'
     | '/artist-submission'
     | '/artists'
+    | '/certifications'
     | '/charts'
     | '/contact'
     | '/cookie-policy'
@@ -1850,6 +1984,9 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/messages'
     | '/mic-drop'
+    | '/mic-drop-booking'
+    | '/music-sales'
+    | '/music-store'
     | '/network'
     | '/notifications'
     | '/off-the-block'
@@ -1869,6 +2006,7 @@ export interface FileRouteTypes {
     | '/store'
     | '/stream-studio'
     | '/studio'
+    | '/support'
     | '/terms'
     | '/tunevio'
     | '/unsubscribe'
@@ -1877,6 +2015,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/admin/analytics'
     | '/admin/announcements'
+    | '/admin/applications'
     | '/admin/artist-referrals'
     | '/admin/artists'
     | '/admin/assistant'
@@ -1884,6 +2023,7 @@ export interface FileRouteTypes {
     | '/admin/block-bookings'
     | '/admin/bookings'
     | '/admin/cancellation-emails'
+    | '/admin/certifications'
     | '/admin/content'
     | '/admin/dashboard'
     | '/admin/events'
@@ -1892,11 +2032,13 @@ export interface FileRouteTypes {
     | '/admin/merch'
     | '/admin/merchandise'
     | '/admin/messages'
+    | '/admin/mic-drop-bookings'
     | '/admin/navigation'
     | '/admin/nfc-orders'
     | '/admin/ops'
     | '/admin/payouts'
     | '/admin/profile'
+    | '/admin/reports'
     | '/admin/rights'
     | '/admin/security'
     | '/admin/settings'
@@ -1967,6 +2109,7 @@ export interface FileRouteTypes {
     | '/artist-store/pages/$pageId'
     | '/artist_/$id/connections'
     | '/broadcast/$broadcastId/manage'
+    | '/labels/$labelId/showcases'
     | '/lovable/email/events'
     | '/play/audience/$room'
     | '/artist-store/pages/'
@@ -1974,6 +2117,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/process-payouts'
     | '/api/public/hooks/push-notification'
     | '/api/public/hooks/revenuecat'
+    | '/api/public/hooks/revenuecat-webhook'
+    | '/api/public/live-card/$id'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -1990,6 +2135,7 @@ export interface RootRouteChildren {
   ArtistStoreRoute: typeof ArtistStoreRouteWithChildren
   ArtistSubmissionRoute: typeof ArtistSubmissionRoute
   ArtistsRoute: typeof ArtistsRoute
+  CertificationsRoute: typeof CertificationsRoute
   ChartsRoute: typeof ChartsRoute
   ContactRoute: typeof ContactRoute
   CookiePolicyRoute: typeof CookiePolicyRoute
@@ -2015,6 +2161,9 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   MessagesRoute: typeof MessagesRoute
   MicDropRoute: typeof MicDropRoute
+  MicDropBookingRoute: typeof MicDropBookingRoute
+  MusicSalesRoute: typeof MusicSalesRoute
+  MusicStoreRoute: typeof MusicStoreRoute
   NetworkRoute: typeof NetworkRoute
   NotificationsRoute: typeof NotificationsRoute
   OffTheBlockRoute: typeof OffTheBlockRoute
@@ -2034,6 +2183,7 @@ export interface RootRouteChildren {
   StoreRoute: typeof StoreRoute
   StreamStudioRoute: typeof StreamStudioRoute
   StudioRoute: typeof StudioRoute
+  SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
   TunevioRoute: typeof TunevioRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
@@ -2054,7 +2204,7 @@ export interface RootRouteChildren {
   InviteCodeRoute: typeof InviteCodeRoute
   JoinUsernameRoute: typeof JoinUsernameRoute
   LabelInviteCodeRoute: typeof LabelInviteCodeRoute
-  LabelsLabelIdRoute: typeof LabelsLabelIdRoute
+  LabelsLabelIdRoute: typeof LabelsLabelIdRouteWithChildren
   NfcCodeRoute: typeof NfcCodeRoute
   PCodeRoute: typeof PCodeRoute
   PayBookingIdRoute: typeof PayBookingIdRoute
@@ -2085,6 +2235,8 @@ export interface RootRouteChildren {
   ApiPublicHooksProcessPayoutsRoute: typeof ApiPublicHooksProcessPayoutsRoute
   ApiPublicHooksPushNotificationRoute: typeof ApiPublicHooksPushNotificationRoute
   ApiPublicHooksRevenuecatRoute: typeof ApiPublicHooksRevenuecatRoute
+  ApiPublicHooksRevenuecatWebhookRoute: typeof ApiPublicHooksRevenuecatWebhookRoute
+  ApiPublicLiveCardIdRoute: typeof ApiPublicLiveCardIdRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -2154,6 +2306,13 @@ declare module '@tanstack/react-router' {
       path: '/artists'
       fullPath: '/artists'
       preLoaderRoute: typeof ArtistsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/certifications': {
+      id: '/certifications'
+      path: '/certifications'
+      fullPath: '/certifications'
+      preLoaderRoute: typeof CertificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/charts': {
@@ -2331,6 +2490,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MicDropRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mic-drop-booking': {
+      id: '/mic-drop-booking'
+      path: '/mic-drop-booking'
+      fullPath: '/mic-drop-booking'
+      preLoaderRoute: typeof MicDropBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/music-sales': {
+      id: '/music-sales'
+      path: '/music-sales'
+      fullPath: '/music-sales'
+      preLoaderRoute: typeof MusicSalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/music-store': {
+      id: '/music-store'
+      path: '/music-store'
+      fullPath: '/music-store'
+      preLoaderRoute: typeof MusicStoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/network': {
       id: '/network'
       path: '/network'
@@ -2464,6 +2644,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -2527,6 +2714,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAnnouncementsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/applications': {
+      id: '/admin/applications'
+      path: '/applications'
+      fullPath: '/admin/applications'
+      preLoaderRoute: typeof AdminApplicationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/artist-referrals': {
       id: '/admin/artist-referrals'
       path: '/artist-referrals'
@@ -2574,6 +2768,13 @@ declare module '@tanstack/react-router' {
       path: '/cancellation-emails'
       fullPath: '/admin/cancellation-emails'
       preLoaderRoute: typeof AdminCancellationEmailsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/certifications': {
+      id: '/admin/certifications'
+      path: '/certifications'
+      fullPath: '/admin/certifications'
+      preLoaderRoute: typeof AdminCertificationsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/content': {
@@ -2632,6 +2833,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMessagesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/mic-drop-bookings': {
+      id: '/admin/mic-drop-bookings'
+      path: '/mic-drop-bookings'
+      fullPath: '/admin/mic-drop-bookings'
+      preLoaderRoute: typeof AdminMicDropBookingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/navigation': {
       id: '/admin/navigation'
       path: '/navigation'
@@ -2665,6 +2873,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/admin/profile'
       preLoaderRoute: typeof AdminProfileRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/rights': {
@@ -3157,6 +3372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BroadcastBroadcastIdManageRouteImport
       parentRoute: typeof BroadcastBroadcastIdRoute
     }
+    '/labels/$labelId/showcases': {
+      id: '/labels/$labelId/showcases'
+      path: '/showcases'
+      fullPath: '/labels/$labelId/showcases'
+      preLoaderRoute: typeof LabelsLabelIdShowcasesRouteImport
+      parentRoute: typeof LabelsLabelIdRoute
+    }
     '/lovable/email/events': {
       id: '/lovable/email/events'
       path: '/lovable/email/events'
@@ -3199,6 +3421,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksRevenuecatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/revenuecat-webhook': {
+      id: '/api/public/hooks/revenuecat-webhook'
+      path: '/api/public/hooks/revenuecat-webhook'
+      fullPath: '/api/public/hooks/revenuecat-webhook'
+      preLoaderRoute: typeof ApiPublicHooksRevenuecatWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/live-card/$id': {
+      id: '/api/public/live-card/$id'
+      path: '/api/public/live-card/$id'
+      fullPath: '/api/public/live-card/$id'
+      preLoaderRoute: typeof ApiPublicLiveCardIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -3233,6 +3469,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminAnnouncementsRoute: typeof AdminAnnouncementsRoute
+  AdminApplicationsRoute: typeof AdminApplicationsRoute
   AdminArtistReferralsRoute: typeof AdminArtistReferralsRoute
   AdminArtistsRoute: typeof AdminArtistsRoute
   AdminAssistantRoute: typeof AdminAssistantRoute
@@ -3240,6 +3477,7 @@ interface AdminRouteChildren {
   AdminBlockBookingsRoute: typeof AdminBlockBookingsRoute
   AdminBookingsRoute: typeof AdminBookingsRoute
   AdminCancellationEmailsRoute: typeof AdminCancellationEmailsRoute
+  AdminCertificationsRoute: typeof AdminCertificationsRoute
   AdminContentRoute: typeof AdminContentRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
   AdminEventsRoute: typeof AdminEventsRoute
@@ -3248,11 +3486,13 @@ interface AdminRouteChildren {
   AdminMerchRoute: typeof AdminMerchRoute
   AdminMerchandiseRoute: typeof AdminMerchandiseRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
+  AdminMicDropBookingsRoute: typeof AdminMicDropBookingsRoute
   AdminNavigationRoute: typeof AdminNavigationRoute
   AdminNfcOrdersRoute: typeof AdminNfcOrdersRoute
   AdminOpsRoute: typeof AdminOpsRoute
   AdminPayoutsRoute: typeof AdminPayoutsRoute
   AdminProfileRoute: typeof AdminProfileRoute
+  AdminReportsRoute: typeof AdminReportsRoute
   AdminRightsRoute: typeof AdminRightsRoute
   AdminSecurityRoute: typeof AdminSecurityRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
@@ -3268,6 +3508,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminAnnouncementsRoute: AdminAnnouncementsRoute,
+  AdminApplicationsRoute: AdminApplicationsRoute,
   AdminArtistReferralsRoute: AdminArtistReferralsRoute,
   AdminArtistsRoute: AdminArtistsRoute,
   AdminAssistantRoute: AdminAssistantRoute,
@@ -3275,6 +3516,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBlockBookingsRoute: AdminBlockBookingsRoute,
   AdminBookingsRoute: AdminBookingsRoute,
   AdminCancellationEmailsRoute: AdminCancellationEmailsRoute,
+  AdminCertificationsRoute: AdminCertificationsRoute,
   AdminContentRoute: AdminContentRoute,
   AdminDashboardRoute: AdminDashboardRoute,
   AdminEventsRoute: AdminEventsRoute,
@@ -3283,11 +3525,13 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminMerchRoute: AdminMerchRoute,
   AdminMerchandiseRoute: AdminMerchandiseRoute,
   AdminMessagesRoute: AdminMessagesRoute,
+  AdminMicDropBookingsRoute: AdminMicDropBookingsRoute,
   AdminNavigationRoute: AdminNavigationRoute,
   AdminNfcOrdersRoute: AdminNfcOrdersRoute,
   AdminOpsRoute: AdminOpsRoute,
   AdminPayoutsRoute: AdminPayoutsRoute,
   AdminProfileRoute: AdminProfileRoute,
+  AdminReportsRoute: AdminReportsRoute,
   AdminRightsRoute: AdminRightsRoute,
   AdminSecurityRoute: AdminSecurityRoute,
   AdminSettingsRoute: AdminSettingsRoute,
@@ -3375,6 +3619,18 @@ const BroadcastBroadcastIdRouteChildren: BroadcastBroadcastIdRouteChildren = {
 const BroadcastBroadcastIdRouteWithChildren =
   BroadcastBroadcastIdRoute._addFileChildren(BroadcastBroadcastIdRouteChildren)
 
+interface LabelsLabelIdRouteChildren {
+  LabelsLabelIdShowcasesRoute: typeof LabelsLabelIdShowcasesRoute
+}
+
+const LabelsLabelIdRouteChildren: LabelsLabelIdRouteChildren = {
+  LabelsLabelIdShowcasesRoute: LabelsLabelIdShowcasesRoute,
+}
+
+const LabelsLabelIdRouteWithChildren = LabelsLabelIdRoute._addFileChildren(
+  LabelsLabelIdRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AcceptableUseRoute: AcceptableUseRoute,
@@ -3385,6 +3641,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArtistStoreRoute: ArtistStoreRouteWithChildren,
   ArtistSubmissionRoute: ArtistSubmissionRoute,
   ArtistsRoute: ArtistsRoute,
+  CertificationsRoute: CertificationsRoute,
   ChartsRoute: ChartsRoute,
   ContactRoute: ContactRoute,
   CookiePolicyRoute: CookiePolicyRoute,
@@ -3410,6 +3667,9 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   MessagesRoute: MessagesRoute,
   MicDropRoute: MicDropRoute,
+  MicDropBookingRoute: MicDropBookingRoute,
+  MusicSalesRoute: MusicSalesRoute,
+  MusicStoreRoute: MusicStoreRoute,
   NetworkRoute: NetworkRoute,
   NotificationsRoute: NotificationsRoute,
   OffTheBlockRoute: OffTheBlockRoute,
@@ -3429,6 +3689,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoreRoute: StoreRoute,
   StreamStudioRoute: StreamStudioRoute,
   StudioRoute: StudioRoute,
+  SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
   TunevioRoute: TunevioRoute,
   UnsubscribeRoute: UnsubscribeRoute,
@@ -3452,7 +3713,7 @@ const rootRouteChildren: RootRouteChildren = {
   InviteCodeRoute: InviteCodeRoute,
   JoinUsernameRoute: JoinUsernameRoute,
   LabelInviteCodeRoute: LabelInviteCodeRoute,
-  LabelsLabelIdRoute: LabelsLabelIdRoute,
+  LabelsLabelIdRoute: LabelsLabelIdRouteWithChildren,
   NfcCodeRoute: NfcCodeRoute,
   PCodeRoute: PCodeRoute,
   PayBookingIdRoute: PayBookingIdRoute,
@@ -3484,6 +3745,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksProcessPayoutsRoute: ApiPublicHooksProcessPayoutsRoute,
   ApiPublicHooksPushNotificationRoute: ApiPublicHooksPushNotificationRoute,
   ApiPublicHooksRevenuecatRoute: ApiPublicHooksRevenuecatRoute,
+  ApiPublicHooksRevenuecatWebhookRoute: ApiPublicHooksRevenuecatWebhookRoute,
+  ApiPublicLiveCardIdRoute: ApiPublicLiveCardIdRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

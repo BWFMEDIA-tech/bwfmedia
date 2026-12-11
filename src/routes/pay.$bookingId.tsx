@@ -1,4 +1,5 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useRef, useState } from 'react';
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from '@stripe/react-stripe-js';
 import { getStripe, getStripeEnvironment } from '@/lib/stripe';
@@ -6,16 +7,28 @@ import { createBookingCheckout } from '@/lib/booking-checkout.functions';
 import { BOOKING_PACKAGES, packagesForTable, type BookingTable } from '@/lib/booking-packages';
 import { Button } from '@/components/ui/button';
 import { PaymentTestModeBanner } from '@/components/PaymentTestModeBanner';
+import { useAuth } from '@/lib/auth-context';
 
 export const Route = createFileRoute('/pay/$bookingId')({
   validateSearch: (s: Record<string, unknown>) => ({
     table: (s.table === 'block_bookings' ? 'block_bookings' : 'studio_bookings') as BookingTable,
     pkg: typeof s.pkg === 'string' ? s.pkg : undefined,
   }),
+  head: () => ({ meta: [
+    { title: 'Booking Payment — Tunevio' },
+    { name: 'description', content: 'Securely pay for your Tunevio studio or production booking.' },
+    { property: 'og:title', content: 'Booking Payment — Tunevio' },
+    { property: 'og:description', content: 'Complete payment for your Tunevio booking.' },
+    { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary' },
+    { name: 'robots', content: 'noindex' },
+  ] }),
   component: PayPage,
 });
 
 function PayPage() {
+  const { user, loading: authLoading } = useAuth();
+  const checkout = useServerFn(createBookingCheckout);
   const { bookingId } = Route.useParams();
   const { table, pkg } = Route.useSearch();
   const [selected, setSelected] = useState<string | null>(pkg ?? null);
@@ -72,7 +85,7 @@ function PayPage() {
     setLoading(true);
     setError(null);
     try {
-      const cs = await createBookingCheckout({
+      const cs = await checkout({
         data: {
           bookingId,
           packageId,
@@ -91,12 +104,21 @@ function PayPage() {
   // Auto-start checkout when a package is preselected via search param
   const autoStarted = useRef(false);
   useEffect(() => {
-    if (!autoStarted.current && pkg && BOOKING_PACKAGES[pkg] && !clientSecret && !loading) {
+    if (user && !authLoading && !autoStarted.current && pkg && BOOKING_PACKAGES[pkg] && !clientSecret && !loading) {
       autoStarted.current = true;
       void startCheckout(pkg);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pkg]);
+  }, [pkg, user, authLoading]);
+
+  if (authLoading) return <p role="status" className="p-8">Loading your booking…</p>;
+  if (!user) return (
+    <main className="mx-auto max-w-xl px-6 py-16 text-center">
+      <h1 className="text-3xl font-semibold">Sign in to pay for your booking</h1>
+      <p className="my-6 text-muted-foreground">For studio requests, use the account with the verified email that received your booking link.</p>
+      <Button asChild><Link to="/login" search={{ next: `/pay/${bookingId}?table=${table}${pkg ? `&pkg=${encodeURIComponent(pkg)}` : ''}` }}>Sign in</Link></Button>
+    </main>
+  );
 
   if (clientSecret) {
     return (

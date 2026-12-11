@@ -10,7 +10,12 @@ import { RIGHTS_ORGS, STATUS_LABEL } from "@/lib/rights";
 import { useAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/admin/rights")({
-  head: () => ({ meta: [{ title: "Music Rights — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Music Rights — Admin" }, { name: "robots", content: "noindex" },
+{ name: "description", content: "Tunevio admin rights. Authorized administration and account management." },
+{ property: "og:title", content: "Music Rights — Admin" },
+{ property: "og:description", content: "Tunevio admin rights. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: RightsAdmin,
 });
 

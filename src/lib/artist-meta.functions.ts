@@ -1,5 +1,7 @@
 // @auth-exempt: public read of non-sensitive data via anon-readable tables / narrow RLS.
+import { countProfileListeners } from "@/lib/profile-listeners";
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { computeStreaks, getArtistTitle } from "@/lib/artist-titles";
 import { dedupeArtistTracks } from "@/lib/artist-profile-tracks";
 import { avatarObjectPath, publicArtworkPaths } from "@/lib/public-artwork";
@@ -18,7 +20,7 @@ export const getArtistMeta = createServerFn({ method: "GET" })
     // Directory links use public_id; older links use the account id.
     // Resolve either before querying account-owned music, live rooms, and stats.
     const profileRes = await sb.from("profiles")
-      .select("id, display_name, stage_name, avatar_url, banner_url, bio, genre, genres, member_since, created_at")
+      .select("id, display_name, stage_name, avatar_url, banner_url, bio, genre, genres, member_since, created_at, show_tips")
       .or(`id.eq.${data.id},public_id.eq.${data.id}`).maybeSingle();
     if (profileRes.error) throw new Error("Unable to load artist profile. Please try again.");
     const id: string = profileRes.data?.id ?? data.id;
@@ -30,19 +32,27 @@ export const getArtistMeta = createServerFn({ method: "GET" })
       const [queueRes, tracksRes, videosRes, streamsRes, socialsRes, trackListRes, videoListRes, profileStreamRes] = await Promise.all([
         sb.from("live_queue_public").select("artist_name, photo_url").eq("id", id).maybeSingle(),
         sb.from("play_tracks").select("like_count, dislike_count, stream_id").eq("artist_user_id", id),
-        sb.from("videos").select("id", { count: "exact", head: true }).eq("user_id", id),
+        sb.from("videos").select("id", { count: "exact", head: true }).eq("user_id", id).eq("is_published", true),
         sb.from("streams").select("id").eq("host_id", id),
         sb.from("user_social_links")
           .select("provider, url, handle, sort_order")
           .eq("user_id", id).eq("enabled", true).order("sort_order", { ascending: true }),
-        sb.from("play_tracks")
-          .select("id, title, cover_url, like_count, dislike_count, play_count, duration_seconds, created_at, audio_url, stream_id")
-          .eq("artist_user_id", id)
-          .order("like_count", { ascending: false })
-          .limit(200),
+        (() => {
+          let q = sb.from("play_tracks")
+            .select("id, source_track_id, title, cover_url, like_count, dislike_count, play_count, duration_seconds, created_at, audio_url, stream_id")
+            .eq("artist_user_id", id);
+          // Songs that played in the arena are public; profile-library
+          // uploads stay "queued" and must show on the artist's profile too.
+          // Queued rows in other streams (arena submission mirrors) stay hidden.
+          q = profileLibraryId
+            ? q.or(`status.in.(playing,completed),and(status.eq.queued,stream_id.eq.${profileLibraryId})`)
+            : q.in("status", ["playing", "completed"]);
+          return q.order("like_count", { ascending: false }).limit(200);
+        })(),
         sb.from("videos")
           .select("id, title, thumbnail_path, external_url, created_at")
           .eq("user_id", id)
+          .eq("is_published", true)
           .order("created_at", { ascending: false })
           .limit(8),
         // The artist's profile library lives in a dedicated hidden stream
@@ -71,8 +81,16 @@ export const getArtistMeta = createServerFn({ method: "GET" })
         heartLikes = count ?? 0;
       }
 
+      // Tip earnings are private: only the artist viewing their own profile sees them.
+      let viewerId: string | null = null;
+      try {
+        const auth = getRequestHeader("authorization") ?? "";
+        const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+        if (token) viewerId = (await supabaseAdmin.auth.getUser(token)).data.user?.id ?? null;
+      } catch { viewerId = null; }
       let tipsCents = 0;
-      if (streamIds.length) {
+      const showTips = !!(profileRes.data as any)?.show_tips;
+      if (streamIds.length && (viewerId === id || showTips)) {
         const { data: tipsRows } = await sb
           .from("tips").select("amount_cents")
           .in("stream_id", streamIds).eq("status", "paid");
@@ -139,7 +157,22 @@ export const getArtistMeta = createServerFn({ method: "GET" })
       ]);
       const tracksSigned = trackList.map((t, i) => ({ ...t, cover_url: trackCovers[i] }));
 
+      // Only a public aggregate leaves this handler; private listener IDs stay server-side.
+      let monthlyListeners: number | null = null;
+      const listeners: Array<{ user_id: string | null }> = [];
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      for (let page = 0; page < 100; page++) {
+        const result = await sb.from("stream_events").select("user_id")
+          .eq("artist_id", id).eq("valid_stream", true).eq("is_suspicious", false)
+          .eq("stream_environment", "live").gte("created_at", since)
+          .order("id").range(page * 1000, page * 1000 + 999);
+        if (result.error) break;
+        const rows = result.data ?? [];
+        listeners.push(...rows);
+        if (rows.length < 1000) { monthlyListeners = countProfileListeners(listeners, id); break; }
+      }
       return {
+        monthlyListeners,
         artistId: id,
         exists: !!profileRes.data,
         name: (p.stage_name as string | null) ?? (p.display_name as string | null) ?? (q.artist_name as string | null) ?? null,
@@ -154,6 +187,7 @@ export const getArtistMeta = createServerFn({ method: "GET" })
           videos: videosRes.count ?? 0,
           likes: likeCount,
           tipsCents,
+          showTips,
           battleWins,
           currentStreak,
           bestStreak,
@@ -174,6 +208,7 @@ export const getArtistMeta = createServerFn({ method: "GET" })
     } catch {
       return {
         artistId: id,
+        monthlyListeners: null as number | null,
         exists: false,
         name: null as string | null, photo: null as string | null,
         banner: null as string | null, bio: null as string | null,

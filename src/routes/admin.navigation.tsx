@@ -10,7 +10,12 @@ import { useAuth } from "@/lib/auth-context";
 import { adminSaveNavItems, getSiteNav, type NavRow } from "@/lib/site-nav.functions";
 
 export const Route = createFileRoute("/admin/navigation")({
-  head: () => ({ meta: [{ title: "Navigation Bar — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Navigation Bar — Admin" }, { name: "robots", content: "noindex" },
+{ name: "description", content: "Tunevio admin navigation. Authorized administration and account management." },
+{ property: "og:title", content: "Navigation Bar — Admin" },
+{ property: "og:description", content: "Tunevio admin navigation. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: NavigationEditor,
 });
 

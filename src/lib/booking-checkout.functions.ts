@@ -1,10 +1,10 @@
 import { createServerFn } from '@tanstack/react-start';
-import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { createStripeClient, type StripeEnv } from '@/lib/stripe.server';
+import type { StripeEnv } from '@/lib/stripe.server';
 import { BOOKING_PACKAGES } from '@/lib/booking-packages';
 import { validateReturnUrl } from '@/lib/validate-return-url';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { canAccessBooking } from '@/lib/booking-access';
 
 const Schema = z.object({
   bookingId: z.string().uuid(),
@@ -22,33 +22,31 @@ export const createBookingCheckout = createServerFn({ method: 'POST' })
     const pkg = BOOKING_PACKAGES[data.packageId];
     if (!pkg) throw new Error('Unknown package');
 
-    const supabaseUrl = process.env.SUPABASE_URL!;
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
+    if (roleError) throw new Error('Booking is unavailable');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const supabase = supabaseAdmin;
+    const { data: booking, error } = await supabase.from(pkg.table)
+      .select('id, user_id, email, full_name, status, stripe_session_id, package_id, paid_at, stripe_payment_intent_id')
+      .eq('id', data.bookingId).maybeSingle();
+    if (error || !booking) throw new Error('Booking is unavailable');
+    const { verifiedBookingIdentity } = await import('@/lib/booking-access.server');
+    const identity = isAdmin
+      ? { id: context.userId, email: null, emailConfirmed: false }
+      : await verifiedBookingIdentity(context.supabase, context.userId);
+    if (!canAccessBooking(pkg.table, booking, identity, isAdmin === true)) throw new Error('Booking is unavailable');
 
-    const { data: booking, error } = await supabase
-      .from(pkg.table)
-      .select('id, email, full_name, status, stripe_session_id')
-      .eq('id', data.bookingId)
-      .maybeSingle();
-    if (error || !booking) throw new Error('Booking not found');
-
-    // Ownership: the booking's email must match the authenticated user, OR
-    // the caller must be an admin. Prevents a stranger who guesses/learns a
-    // booking UUID from initiating checkout and locking out the real payer.
-    const { data: userRow } = await context.supabase.auth.getUser();
-    const callerEmail = userRow.user?.email?.toLowerCase() ?? null;
-    const callerId = userRow.user?.id ?? null;
-    const { data: adminRow } = callerId
-      ? await supabase.from('user_roles').select('role').eq('user_id', callerId).eq('role', 'admin').maybeSingle()
-      : { data: null };
-    const isAdmin = !!adminRow;
-    if (!isAdmin && (!callerEmail || !booking.email || booking.email.toLowerCase() !== callerEmail)) {
-      throw new Error('Not authorized for this booking');
-    }
-
-    if (booking.status === 'confirmed' || booking.status === 'delivered') {
+    if (booking.paid_at || booking.stripe_payment_intent_id || booking.status === 'confirmed' || booking.status === 'delivered') {
       throw new Error('Booking is already paid');
+    }
+    const { createStripeClient } = await import('@/lib/stripe.server');
+    const stripe = createStripeClient(data.environment);
+    if (booking.status === 'awaiting_payment' && booking.stripe_session_id && booking.package_id === pkg.id) {
+      const original = await stripe.checkout.sessions.retrieve(booking.stripe_session_id);
+      if (original.livemode === (data.environment === 'live') && original.status === 'open' &&
+        original.mode === 'payment' && original.metadata?.['bookingId'] === booking.id &&
+        original.metadata?.['bookingTable'] === pkg.table && original.client_secret) return original.client_secret;
+      throw new Error('The original checkout is no longer available. Please check your booking payment status.');
     }
     // Ownership/idempotency guard: only allow checkout creation for fresh,
     // unpaid bookings. Prevents an attacker who guesses a booking UUID from
@@ -58,24 +56,14 @@ export const createBookingCheckout = createServerFn({ method: 'POST' })
       throw new Error('Checkout already started for this booking. Please use the original payment link or contact support.');
     }
 
-    const stripe = createStripeClient(data.environment);
     const prices = await stripe.prices.list({ lookup_keys: [pkg.id], limit: 1 });
-    if (!prices.data.length) throw new Error('Price not configured in Stripe');
     const stripePrice = prices.data[0];
+    if (!stripePrice || !stripePrice.active || stripePrice.type !== 'one_time' ||
+      stripePrice.unit_amount !== pkg.amountCents || stripePrice.currency !== 'usd') throw new Error('Booking price is unavailable');
 
-    // Find or create a Customer keyed on email so repeat bookers don't duplicate.
-    let customerId: string | undefined;
-    const existing = await stripe.customers.list({ email: booking.email, limit: 1 });
-    if (existing.data.length) {
-      customerId = existing.data[0].id;
-    } else {
-      const created = await stripe.customers.create({
-        email: booking.email,
-        name: booking.full_name,
-        metadata: { bookingTable: pkg.table, bookingId: booking.id },
-      });
-      customerId = created.id;
-    }
+    // Booking contact email is not a billing ownership credential, even for admin-assisted bookings.
+    const { resolveBillingCustomer } = await import('@/lib/billing-ownership.server');
+    const customerId = await resolveBillingCustomer(stripe, context, data.environment);
 
     const session = await stripe.checkout.sessions.create({
       line_items: [{ price: stripePrice.id, quantity: 1 }],
@@ -95,19 +83,29 @@ export const createBookingCheckout = createServerFn({ method: 'POST' })
           packageId: pkg.id,
         },
       },
-    });
+    }, { idempotencyKey: `booking:${data.environment}:${booking.id}:${pkg.id}:${context.userId}` });
 
-    await supabase
+    let save = supabase
       .from(pkg.table)
       .update({
+        ...(!isAdmin && booking.user_id === null ? { user_id: context.userId } : {}),
         status: 'awaiting_payment',
         package_id: pkg.id,
         amount_cents: pkg.amountCents,
         stripe_session_id: session.id,
       })
-      .eq('id', booking.id);
+      .eq('id', booking.id).eq('status', 'pending')
+      .is('stripe_session_id', null).is('paid_at', null).is('stripe_payment_intent_id', null);
+    save = booking.user_id === null ? save.is('user_id', null) : save.eq('user_id', booking.user_id);
+    const saved = await save.select('id').maybeSingle();
+    if (saved.error || !saved.data || !session.client_secret) {
+      // A concurrent attempt must not replace the first saved checkout.
+      const current = await supabase.from(pkg.table).select('stripe_session_id').eq('id', booking.id).maybeSingle();
+      if (current.data?.stripe_session_id !== session.id) await stripe.checkout.sessions.expire(session.id).catch(() => {});
+      throw new Error('Could not save checkout. Please reopen your original booking payment link.');
+    }
 
-    return session.client_secret as string;
+    return session.client_secret;
   });
 
 export const getBookingByStripeSession = createServerFn({ method: 'GET' })
@@ -117,37 +115,23 @@ export const getBookingByStripeSession = createServerFn({ method: 'GET' })
     return data;
   })
   .handler(async ({ data, context }) => {
-    const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
-    const { data: userRow } = await context.supabase.auth.getUser();
-    const userEmail = userRow.user?.email?.toLowerCase() ?? null;
-    const userId = userRow.user?.id ?? null;
-    const { data: adminRow } = userId
-      ? await supabase.from('user_roles').select('role').eq('user_id', userId).eq('role', 'admin').maybeSingle()
-      : { data: null };
-    const isAdmin = !!adminRow;
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
+    if (roleError) return null;
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const supabase = supabaseAdmin;
+    const { verifiedBookingIdentity } = await import('@/lib/booking-access.server');
+    const identity = isAdmin
+      ? { id: context.userId, email: null, emailConfirmed: false }
+      : await verifiedBookingIdentity(context.supabase, context.userId);
     for (const table of ['studio_bookings', 'block_bookings'] as const) {
-      const { data: row } = await supabase
+      const query = supabase
         .from(table)
-        .select('id, full_name, email, status, package_id, amount_cents, amount_paid_cents, paid_at')
-        .eq('stripe_session_id', data.sessionId)
-        .maybeSingle();
-      if (row) {
-        const owns = isAdmin || (userEmail && row.email && row.email.toLowerCase() === userEmail);
-        if (!owns) {
-          // Return only non-PII status info
-          return {
-            table,
-            booking: {
-              id: row.id,
-              status: row.status,
-              package_id: row.package_id,
-              amount_cents: row.amount_cents,
-              amount_paid_cents: row.amount_paid_cents,
-              paid_at: row.paid_at,
-            },
-          };
-        }
-        return { table, booking: row };
+        .select('id, user_id, full_name, email, status, package_id, amount_cents, amount_paid_cents, paid_at')
+        .eq('stripe_session_id', data.sessionId);
+      const { data: row } = await query.maybeSingle();
+      if (row && canAccessBooking(table, row, identity, isAdmin === true)) {
+        const { user_id: _owner, ...booking } = row;
+        return { table, booking };
       }
     }
     return null;

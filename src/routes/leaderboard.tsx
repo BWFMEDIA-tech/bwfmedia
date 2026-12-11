@@ -20,7 +20,9 @@ export const Route = createFileRoute("/leaderboard")({
       { name: "description", content: "The top artists on Tunevio ranked by XP, battle wins, and audience votes. Climb the ranks." },
       { property: "og:title", content: "Artist Leaderboard — Tunevio" },
       { property: "og:description", content: "The top artists on Tunevio ranked by XP, battle wins, and audience votes." },
-    ],
+
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   errorComponent: ({ error }) => (
     <div className="min-h-screen bg-[#05050a] text-white p-10">
@@ -102,7 +104,7 @@ function LeaderboardPage() {
                 </span>
               </h1>
               <p className="max-w-md text-sm text-white/60 sm:text-base">
-                Every vote, every win, every stream — calculated live. Only the loudest survive.
+                Every vote, every win, every stream - calculated live. Only the loudest survive.
               </p>
             </div>
             <div className="grid grid-cols-3 gap-2 sm:gap-3 sm:w-auto">

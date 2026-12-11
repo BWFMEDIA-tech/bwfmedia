@@ -5,7 +5,12 @@ import { toast } from "sonner";
 import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "Set new password — Tunevio" }] }),
+  head: () => ({ meta: [{ title: "Set new password — Tunevio" },
+{ name: "description", content: "Tunevio reset password. Music, artists and account information." },
+{ property: "og:title", content: "Set new password — Tunevio" },
+{ property: "og:description", content: "Tunevio reset password. Music, artists and account information." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: ResetPage,
 });
 

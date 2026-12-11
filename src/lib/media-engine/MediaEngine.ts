@@ -273,9 +273,16 @@ export class MediaEngine {
     }
     let stream: MediaStream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
-      });
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+        });
+      } catch (first) {
+        // "Could not start video source": retry once with a lighter request.
+        if (!/NotReadable|TrackStart|Overconstrained|AbortError/i.test((first as Error)?.name ?? "")) throw first;
+        await new Promise((r) => setTimeout(r, 400));
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 360 } } });
+      }
     } catch (e) {
       this.pushError(e, "camera");
       throw e;

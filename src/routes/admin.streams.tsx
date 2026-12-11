@@ -13,7 +13,12 @@ export const Route = createFileRoute("/admin/streams")({
     meta: [
       { title: "Network Streams — Control Center" },
       { name: "robots", content: "noindex" },
-    ],
+
+{ name: "description", content: "Tunevio admin streams. Authorized administration and account management." },
+{ property: "og:title", content: "Network Streams — Control Center" },
+{ property: "og:description", content: "Tunevio admin streams. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: NetworkStreamsPage,
 });

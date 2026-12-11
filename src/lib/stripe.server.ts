@@ -11,14 +11,33 @@ export type StripeEnv = 'sandbox' | 'live';
 
 const GATEWAY_STRIPE_BASE = 'https://connector-gateway.lovable.dev/stripe';
 
+const firstEnv = (keys: string[]): string => {
+  for (const key of keys) {
+    const value = process.env[key];
+    if (value) return value;
+  }
+  throw new Error(`${keys[0]} is not configured`);
+};
+
 export function getConnectionApiKey(env: StripeEnv): string {
-  return env === 'sandbox'
-    ? getEnv('STRIPE_SANDBOX_API_KEY')
-    : getEnv('STRIPE_LIVE_API_KEY');
+  if (env !== 'sandbox' && env !== 'live') throw new Error('Invalid payment environment');
+  const key = env === 'sandbox'
+    ? firstEnv(['STRIPE_TEST_API_KEY', 'STRIPE_SANDBOX_API_KEY'])
+    : firstEnv(['STRIPE_RESTRICTED_API_KEY', 'STRIPE_SECRET_KEY', 'STRIPE_LIVE_API_KEY']);
+  const mode = /^(?:sk|rk)_(live|test)_/.exec(key)?.[1];
+  if (mode && mode !== (env === 'live' ? 'live' : 'test')) throw new Error('Stripe key does not match the payment environment');
+  return key;
 }
 
 export function createStripeClient(env: StripeEnv): Stripe {
   const connectionApiKey = getConnectionApiKey(env);
+  // Real Stripe keys (sk_/rk_) talk to Stripe directly; the managed gateway does not know them.
+  if (/^(sk|rk)_(live|test)_/.test(connectionApiKey)) {
+    return new Stripe(connectionApiKey, {
+      apiVersion: '2026-03-25.dahlia',
+      httpClient: Stripe.createFetchHttpClient(),
+    });
+  }
   const lovableApiKey = getEnv('LOVABLE_API_KEY');
 
   return new Stripe(connectionApiKey, {

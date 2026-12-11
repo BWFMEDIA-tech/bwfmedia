@@ -9,7 +9,12 @@ export const Route = createFileRoute("/admin/login")({
     meta: [
       { title: "Admin Login - Tunevio" },
       { name: "robots", content: "noindex, nofollow" },
-    ],
+
+{ name: "description", content: "Tunevio admin login. Authorized administration and account management." },
+{ property: "og:title", content: "Admin Login - Tunevio" },
+{ property: "og:description", content: "Tunevio admin login. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: AdminLoginPage,
 });

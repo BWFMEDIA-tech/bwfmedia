@@ -41,6 +41,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           const { data } = await supabaseAdmin
             .from("videos")
             .select("id, created_at")
+            .eq("is_published", true)
             .order("created_at", { ascending: false });
           if (data) {
             for (const v of data) {

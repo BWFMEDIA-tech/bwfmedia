@@ -1,3 +1,5 @@
+import { useCameraView } from "@/lib/camera/camera-view-store";
+import { CAMERA_BUSY_MESSAGE, enableCameraWithFallback, isCameraBusyError } from "@/lib/camera-start";
 /** Stream Studio-owned fork of the video stage. Intentionally independent of components/stream/StudioLiveStage.tsx — Studio and profile stages must evolve separately. */
 import {
   LiveKitRoom,
@@ -33,6 +35,7 @@ import { SelfMicrophoneButton } from "@/components/stream/SelfMicrophoneButton";
 import { StageMuteEnforcement } from "@/components/stream/StageMuteEnforcement";
 import { AudioPlaybackUnblocker } from "@/components/stream/AudioPlaybackUnblocker";
 import { useLiveBattleArtistIds } from "@/lib/freestyle-stage";
+import { ContentSafetyMenu } from "@/components/safety/ContentSafetyMenu";
 
 const PURPLE = "#00E6FF";
 const BLUE = "#0000FF";
@@ -107,6 +110,7 @@ export function StudioLiveStage({ token, serverUrl, onEnd, onInvite, hostImage, 
     >
       <RoomAudioRenderer />
       <AudioPlaybackUnblocker />
+      {streamId && <div className="flex justify-end"><ContentSafetyMenu target={{ targetType: 'stream', targetId: streamId }} label="Live stage" /></div>}
       <StageConnectionProvider>
         {profileHost ? <ProfileStage host={profileHost} streamId={streamId} showHostTools={showHostTools} publish={publish} onEnd={onEnd} onInvite={onInvite} onViewerCount={onViewerCount} audioOnly={audioOnly} /> : <StageInner onEnd={onEnd} onInvite={onInvite} hostImage={hostImage} guestImage={guestImage} onViewerCount={onViewerCount} streamId={streamId} publish={publish} showHostTools={showHostTools} />}
         <PublishSync publish={publish} camera={!audioOnly} />
@@ -267,14 +271,13 @@ function useResilientLocalMediaPublish({
             localParticipant
               .setCameraEnabled(false)
               .catch(() => undefined)
-              .then(() => localParticipant.setCameraEnabled(true))
+              .then(() => enableCameraWithFallback(localParticipant))
               .then(() => undefined),
           );
         }
 
         if (!jobs.length) return;
 
-        console.log("[live-stage] restoring local media", { reason, labels });
         const results = await Promise.allSettled(jobs);
         let restored = false;
         let retryableFailure = false;
@@ -371,6 +374,7 @@ function isRetryableDeviceError(error: unknown) {
 function friendlyDeviceError(error: unknown) {
   const message = error instanceof Error ? error.message : String(error ?? "");
   const name = error instanceof Error ? error.name : "";
+  if (isCameraBusyError(error)) return CAMERA_BUSY_MESSAGE;
   if (/notfound|requested device not found|no device/i.test(`${name} ${message}`)) {
     return "No camera or microphone was found. You can still stay live and connect a device anytime.";
   }
@@ -576,6 +580,7 @@ export function ProfileStage({ host, streamId, showHostTools, publish, onEnd, on
   const featured = spotlight.artist ? guests.find(p => p.identity === spotlight.artist) : undefined;
   const cohost = spotlight.cohost ? guests.find(p => p.identity === spotlight.cohost) : undefined;
   const guest = spotlight.guest ? guests.find(p => p.identity === spotlight.guest) : undefined;
+  const camView = useCameraView();
   const slots = [
     { label: "Host", icon: Crown, identity: host.id, name: host.name, photo: host.photo },
     ...(featured ? [{ label: "Artist", icon: Music2, identity: featured.identity, name: featured.name, photo: null }] : []),
@@ -598,7 +603,10 @@ export function ProfileStage({ host, streamId, showHostTools, publish, onEnd, on
         const profile = identity ? profiles[identity] : undefined;
         const avatar = profile?.avatar_url ?? photo;
         const displayName = profile?.display_name ?? name;
-        return <div key={label} className="profile-video-tile">
+        const isLocalCam = !!(track && publication && !publication.isMuted && track.participant.isLocal);
+        const dims = publication && "dimensions" in publication ? (publication as any).dimensions as { width: number; height: number } | undefined : undefined;
+        const landscape = isLocalCam ? camView.orientation === "landscape" : !!(dims && dims.width > dims.height);
+        return <div key={label} className={cn("profile-video-tile", landscape && "is-landscape")}>
           {track && publication && !publication.isMuted ? <TrackRefContext.Provider value={track}><ParticipantTile className="!h-full !w-full" /></TrackRefContext.Provider> : avatar ? <SignedImg src={avatar} alt={displayName ?? label} className="h-full w-full object-cover" /> : <div className="profile-video-empty"><Icon className="h-10 w-10" /><span>{identity ? "Camera off" : `Waiting for ${label.toLowerCase()}`}</span></div>}
           <span className="profile-video-badge"><Icon className="h-4 w-4" />{label}</span>
           {displayName && <div className="profile-video-identity">{avatar && <div className="relative shrink-0"><SignedImg src={avatar} alt="" className="h-9 w-9 rounded-full object-cover" />{profile && <ArtistStatusBeacon userId={profile.id} />}</div>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{displayName}</p><p className="text-xs text-muted-foreground">{label === "Host" ? "Live host" : "On stage"}</p></div><AudioLines className={cn("h-6 w-6 text-primary", track?.participant.isSpeaking ? "opacity-100" : "opacity-30")} /></div>}
@@ -614,7 +622,7 @@ function ProfileMediaControls({ streamId, owner, onEnd, onInvite }: { streamId?:
   const toggle = async (kind: "mic" | "cam" | "screen") => {
     try {
       if (kind === "mic") await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
-      if (kind === "cam") await localParticipant.setCameraEnabled(!isCameraEnabled);
+      if (kind === "cam") { if (isCameraEnabled) await localParticipant.setCameraEnabled(false); else await enableCameraWithFallback(localParticipant); }
       if (kind === "screen") await localParticipant.setScreenShareEnabled(!isScreenShareEnabled);
     } catch (error) { toast.error(friendlyDeviceError(error)); }
   };
@@ -778,8 +786,11 @@ function StreamControlBar({ onEnd, onInvite, streamId }: { onEnd: () => void; on
   };
   const toggleCam = async () => {
     const next = !camOn;
-    await localParticipant.setCameraEnabled(next);
-    setCamOn(next);
+    try {
+      if (next) await enableCameraWithFallback(localParticipant);
+      else await localParticipant.setCameraEnabled(false);
+      setCamOn(next);
+    } catch (error) { toast.error(friendlyDeviceError(error)); }
   };
   const toggleShare = async () => {
     const next = !sharing;

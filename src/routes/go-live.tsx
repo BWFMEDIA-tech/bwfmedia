@@ -1,9 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { createStreamInvite } from "@/lib/invites.functions";
 import { toast } from "sonner";
-import { Radio, Copy, Check, Users, Headphones, Music2, Twitch, Youtube, Facebook, Link2 } from "lucide-react";
+import { Radio, Copy, Check, Share2, Users, Headphones, Music2, Twitch, Youtube, Facebook, Link2 } from "lucide-react";
+import { LiveShareCard } from "@/components/artist/LiveShareCard";
 import { useAuth } from "@/lib/auth-context";
 import { canGoLive } from "@/lib/artist-navigation";
 import { ActivateArtistButton } from "@/components/artist/ActivateArtistButton";
@@ -22,6 +23,15 @@ import { LIVE_CATEGORIES } from "@/lib/live-categories";
 import { Button } from "@/components/ui/button";
 import { SignedImg } from "@/components/ui/signed-img";
 import { IDENTITY_COLUMNS, effectiveIdentity } from "@/lib/host-identity";
+import { setStreamDestinations } from "@/lib/stream-platforms.functions";
+import { getPlatform, type StreamPlatformKey } from "@/lib/stream-platforms/registry";
+import {
+  readSavedDestinations,
+  StreamDestinationSelector,
+  StreamDestinationStatusList,
+  writeSavedDestinations,
+} from "@/components/stream/StreamDestinationSelector";
+import { ConnectedPlatformsSection } from "@/components/stream/ConnectedPlatformsSection";
 
 export const Route = createFileRoute("/go-live")({
   head: () => ({
@@ -49,6 +59,7 @@ function GoLivePage() {
   const resumeFn = useServerFn(getMyActiveStream);
   const tokenFn = useServerFn(getLiveKitToken);
   const makeInvite = useServerFn(createStreamInvite);
+  const setDestinationsFn = useServerFn(setStreamDestinations);
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<string>(LIVE_CATEGORIES[0].id);
@@ -57,13 +68,28 @@ function GoLivePage() {
   const [going, setGoing] = useState(false);
   const [viewerCount, setViewerCount] = useState(0);
   const [startedAt, setStartedAt] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [artist, setArtist] = useState<{ name: string; photo: string | null }>({ name: "", photo: null });
   const [platforms, setPlatforms] = useState<ProfilePlatformLink[]>([]);
   const [copiedPlatform, setCopiedPlatform] = useState<string | null>(null);
+  const [selectedDestinations, setSelectedDestinations] = useState<StreamPlatformKey[]>([]);
+  const [connectionsOpen, setConnectionsOpen] = useState(false);
+  const [connectionsVersion, setConnectionsVersion] = useState(0);
+  const connectionsRef = useRef<HTMLDivElement | null>(null);
   const { participants, hands } = useStageState(stream?.id ?? null);
   const updateModeFn = useServerFn(updateStreamMode);
   const [podcast, setPodcast] = useState(false);
+  useEffect(() => {
+    setSelectedDestinations(readSavedDestinations().filter((key) => getPlatform(key)?.supportsBroadcast));
+  }, []);
+  const updateDestinations = (next: StreamPlatformKey[]) => {
+    setSelectedDestinations(next);
+    writeSavedDestinations(next);
+  };
+  const openConnections = () => {
+    setConnectionsOpen(true);
+    window.requestAnimationFrame(() => connectionsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
   const switchMode = async (next: boolean) => {
     setPodcast(next);
     if (!stream) return;
@@ -130,8 +156,6 @@ function GoLivePage() {
     return () => { cancelled = true; };
   }, [auth.user?.id]);
 
-  const shareUrl = stream && auth.user ? `${typeof window !== "undefined" ? window.location.origin : ""}/artist/${auth.user.id}` : "";
-
   const goLive = async () => {
     if (going) return;
     setGoing(true);
@@ -151,6 +175,11 @@ function GoLivePage() {
         );
       }
       toast.success("You're live");
+      if (selectedDestinations.length > 0) {
+        void setDestinationsFn({ data: { streamId: s.id, platforms: selectedDestinations } }).catch(() => {
+          toast.error("Tunevio is live, but the external destinations could not be started.");
+        });
+      }
     } catch (e: any) {
       toast.error(e?.message ?? "Could not start your live stream");
     } finally {
@@ -182,20 +211,9 @@ function GoLivePage() {
     }
   };
 
-  const copyLink = async () => {
-    if (!shareUrl) return;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      toast.error("Could not copy the link");
-    }
-  };
-
   if (auth.loading || !auth.isAuthenticated) {
     return (
-      <div className="min-h-screen grid place-items-center bg-[#050509] text-sm text-white/60">Loading…</div>
+      <div className="min-h-screen grid place-items-center tunevio-branded-bg text-sm text-muted-foreground">Loading…</div>
     );
   }
 
@@ -212,7 +230,8 @@ function GoLivePage() {
 
   if (stream && lk && auth.user) {
     return (
-      <main className="artist-live-room mx-auto w-full max-w-5xl px-3 pb-24 pt-4 text-foreground md:px-4">
+      <main className="artist-live-room tunevio-branded-bg mx-auto w-full max-w-5xl px-3 pb-24 pt-4 text-foreground md:px-4">
+          <LiveShareCard open={shareOpen} onOpenChange={setShareOpen} artistId={auth.user.id} name={artist.name} photo={artist.photo} title={stream.title} viewers={viewerCount} />
           <header className="live-header mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-border p-3">
             <div className="flex min-w-0 flex-auto items-center gap-3">
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-trust px-3 py-1.5 text-xs font-bold text-accent-foreground">
@@ -225,11 +244,14 @@ function GoLivePage() {
             </div>
             <div className="ml-auto flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground"><Users className="h-4 w-4" />{viewerCount}</span>
-              <Button variant="outline" size="sm" onClick={copyLink} aria-label="Share live profile">
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} Share link
+              <Button variant="outline" size="sm" onClick={() => setShareOpen(true)} aria-label="Share live profile">
+                <Share2 className="h-3.5 w-3.5" /> Share Broadcast
               </Button>
             </div>
           </header>
+            <div className="mb-4">
+              <StreamDestinationStatusList streamId={stream.id} />
+            </div>
 
             <div className="mb-4 grid grid-cols-2 gap-2">
               <Button variant={podcast ? "outline" : "default"} onClick={() => switchMode(false)} aria-pressed={!podcast}>
@@ -373,6 +395,17 @@ function GoLivePage() {
             </p>
           )}
         </div>
+        <StreamDestinationSelector
+          selected={selectedDestinations}
+          onChange={updateDestinations}
+          onWantsConnect={openConnections}
+          refreshKey={connectionsVersion}
+        />
+        {connectionsOpen && (
+          <div ref={connectionsRef} className="scroll-mt-4">
+            <ConnectedPlatformsSection onConnectionsChanged={() => setConnectionsVersion((version) => version + 1)} />
+          </div>
+        )}
         <button
           onClick={goLive}
           disabled={going}

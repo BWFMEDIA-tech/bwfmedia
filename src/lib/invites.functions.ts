@@ -95,7 +95,6 @@ export const resolveInvite = createServerFn({ method: "POST" })
       return { ok: false, reason: "not_found" };
     }
 
-    console.log("[invite] opened", { streamId, allowed_role: row.allowed_role });
     return {
       ok: true,
       code: row.code,
@@ -129,11 +128,13 @@ export const recordInviteJoin = createServerFn({ method: "POST" })
     if (!row || !row.stream_id) return { ok: true };
     const { data: participant } = await client
       .from("stage_participants")
-      .select("user_id, invite_counted")
+      .select("user_id, invite_counted, invite_code")
       .eq("stream_id", row.stream_id)
       .eq("user_id", context.userId)
       .maybeSingle();
     if (!participant || (participant as any).invite_counted) return { ok: true };
+    // Only the code the caller actually joined with may be counted.
+    if ((participant as any).invite_code !== data.code.toLowerCase()) return { ok: true };
     const { error: markErr } = await client
       .from("stage_participants")
       .update({ invite_counted: true } as any)
@@ -165,7 +166,7 @@ export const joinStageFromInvite = createServerFn({ method: "POST" })
     const client = adminClient();
     const { data: row } = await client
       .from("invite_codes")
-      .select("stream_id, allowed_role, expires_at")
+      .select("stream_id, allowed_role, expires_at, uses, max_uses")
       .eq("code", data.code.toLowerCase())
       .maybeSingle();
     if (!row) throw new Error("Invite not found");
@@ -183,10 +184,22 @@ export const joinStageFromInvite = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!stream || stream.status !== "live" || stream.mode !== "stage") throw new Error("Live is not available");
 
+    // Enforce the invite's use limit atomically (optimistic on the current count).
+    const { data: already } = await client.from("stage_participants").select("id")
+      .eq("stream_id", data.streamId).eq("user_id", context.userId).eq("invite_code", data.code.toLowerCase()).maybeSingle();
+    if (!already) {
+      const used = Number((row as any).uses ?? 0);
+      const max = (row as any).max_uses as number | null;
+      if (max != null && used >= max) throw new Error("Invite has already been used");
+      const { data: claimed } = await client.from("invite_codes").update({ uses: used + 1 } as any)
+        .eq("code", data.code.toLowerCase()).eq("uses", used).select("code").maybeSingle();
+      if (!claimed) throw new Error("Invite has already been used");
+    }
+
     const { error } = await client
       .from("stage_participants")
       .upsert(
-        { stream_id: data.streamId, user_id: context.userId, stage_role: data.role },
+        { stream_id: data.streamId, user_id: context.userId, stage_role: data.role, invite_code: data.code.toLowerCase() } as any,
         { onConflict: "stream_id,user_id" },
       );
     if (error) throw new Error("Could not join the stage");

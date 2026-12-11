@@ -12,7 +12,9 @@ export const getFreestyleState = createServerFn({ method: 'POST' })
     if (error) throw new Error(error.message);
     if (!initial) return { battle: null, artists: [], myVote: null, serverTime: Date.now() };
     if (initial.status === 'live' && Date.parse(initial.ends_at) <= Date.now()) {
-      const { error: finishError } = await supabase.rpc('finalize_freestyle_battle', { _id: initial.id });
+      // Finalizing is server-only; the database only completes battles whose deadline has passed.
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      const { error: finishError } = await supabaseAdmin.rpc('finalize_freestyle_battle', { _id: initial.id });
       if (finishError) throw new Error(finishError.message);
     }
     const [battleResult, profiles, vote] = await Promise.all([
@@ -46,6 +48,40 @@ export const startFreestyle = createServerFn({ method: 'POST' })
     const { data: id, error } = await context.supabase.rpc('start_freestyle_battle', { _stream_id: data.streamId, _artist_a: data.artistA, _artist_b: data.artistB, _duration: data.duration });
     if (error) throw new Error(error.message);
     return id;
+  });
+
+/** Bind an already accepted pair to its video room without starting or rescheduling it. */
+export const prepareFreestyle = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(input => streamInput.extend({ challengeId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const [stream, admin, host] = await Promise.all([
+      context.supabase.from('streams').select('host_id,status').eq('id', data.streamId).single(),
+      context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' }),
+      context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'host' }),
+    ]);
+    if (stream.error || admin.error || host.error || !stream.data || !(admin.data === true || (host.data === true && stream.data.host_id === context.userId))) throw new Error('Only the authorized host can place this matchup');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const live = await supabaseAdmin.from('freestyle_battles').select('id').eq('stream_id', data.streamId).eq('status', 'live').limit(1);
+    if (live.error || live.data?.length) throw new Error('Finish the current battle before selecting another matchup');
+    // A matchup bound to a stream that has since ended (host restarted the live)
+    // may move to this live stage; one bound to another still-live stage may not.
+    const current = await supabaseAdmin.from('freestyle_challenges').select('stream_id').eq('id', data.challengeId).maybeSingle();
+    if (current.error || !current.data) throw new Error('This accepted matchup is no longer available for this stage');
+    const boundId = current.data.stream_id;
+    if (boundId && boundId !== data.streamId) {
+      const bound = await supabaseAdmin.from('streams').select('status').eq('id', boundId).maybeSingle();
+      if (bound.error || bound.data?.status === 'live') throw new Error('This matchup is already placed on another live stage');
+      // A host may only re-home a matchup they previously placed; admins may move any.
+      const boundHost = await supabaseAdmin.from('streams').select('host_id').eq('id', boundId).maybeSingle();
+      if (admin.data !== true && boundHost.data?.host_id !== context.userId) throw new Error('This matchup belongs to another host');
+    }
+    let update = supabaseAdmin.from('freestyle_challenges').update({ stream_id: data.streamId })
+      .eq('id', data.challengeId).in('status', ['accepted', 'scheduled']).not('slot_number', 'is', null);
+    update = boundId ? update.eq('stream_id', boundId) : update.is('stream_id', null);
+    const result = await update.select('id').maybeSingle();
+    if (result.error || !result.data) throw new Error('This accepted matchup is no longer available for this stage');
+    return { ok: true };
   });
 
 export const getFreestyleQueue = createServerFn({ method: 'POST' })

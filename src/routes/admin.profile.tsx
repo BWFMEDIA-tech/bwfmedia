@@ -10,7 +10,12 @@ import { getAdminProfile, updateAdminProfile, getAdminOverview } from "@/lib/adm
 import { SignedImg } from "@/components/ui/signed-img";
 
 export const Route = createFileRoute("/admin/profile")({
-  head: () => ({ meta: [{ title: "Admin Profile — Tunevio" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Admin Profile — Tunevio" }, { name: "robots", content: "noindex" },
+{ name: "description", content: "Tunevio admin profile. Authorized administration and account management." },
+{ property: "og:title", content: "Admin Profile — Tunevio" },
+{ property: "og:description", content: "Tunevio admin profile. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }] }),
   component: AdminProfilePage,
 });
 
@@ -145,7 +150,7 @@ function AdminProfilePage() {
 
           <Card>
             <h3 className="mb-4 text-lg font-bold">Recent Admin Activity</h3>
-            {!data?.recentActions.length ? (
+            {!data?.recentActions?.length ? (
               <div className="py-6 text-center text-xs text-white/40">No actions yet</div>
             ) : (
               <div className="space-y-3">

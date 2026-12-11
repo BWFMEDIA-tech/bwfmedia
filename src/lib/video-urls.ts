@@ -23,7 +23,7 @@ async function flushVideoPaths() {
           : await signPublicVideoPaths({ data: { paths } });
         for (const [path, resolve] of group) {
           const url = response.results[path] ?? null;
-          if (url) cache.set(path, { url, expiresAt: Date.now() + 3600_000 });
+          if (url) cache.set(path, { url, expiresAt: Date.now() + (path.startsWith("r2:") ? 600_000 : 3600_000) });
           resolve(url);
         }
       } catch {

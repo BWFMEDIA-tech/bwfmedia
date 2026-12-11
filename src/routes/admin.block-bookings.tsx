@@ -12,7 +12,12 @@ export const Route = createFileRoute("/admin/block-bookings")({
     meta: [
       { title: "Off The Block Bookings - Admin" },
       { name: "robots", content: "noindex, nofollow" },
-    ],
+
+{ name: "description", content: "Tunevio admin block bookings. Authorized administration and account management." },
+{ property: "og:title", content: "Off The Block Bookings - Admin" },
+{ property: "og:description", content: "Tunevio admin block bookings. Authorized administration and account management." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: AdminBlockBookingsPage,
 });

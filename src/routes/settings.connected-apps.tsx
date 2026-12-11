@@ -17,7 +17,7 @@ import type { Tables } from "@/integrations/supabase/types";
 export const Route = createFileRoute("/settings/connected-apps")({
   head: () => ({ meta: [
     { title: "Connected Platforms — TUNEVIO" },
-    { name: "description", content: "Manage Twitch, YouTube, Facebook, TikTok and Kick links on your Tunevio profile." },
+    { name: "description", content: "Manage Twitch, YouTube, Facebook, Instagram Live, Kick, X and other platform connections on Tunevio." },
     { property: "og:title", content: "Connected Platforms — TUNEVIO" },
     { property: "og:description", content: "Manage your artist and host platform links on Tunevio." },
     { property: "og:type", content: "website" },

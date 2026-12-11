@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
 import { artistDashboardDestination } from "@/lib/artist-navigation";
+import { MicDropBookingStatus } from "@/components/artist/MicDropBookingStatus";
 
 export const Route = createFileRoute("/artist-dashboard")({
   head: () => ({
@@ -117,6 +118,8 @@ function ArtistOverview() {
         <Stat icon={TrendingUp} label="Est. this month" value={fmtUsd(estimate)} sub="Updates as streams accrue" />
         <Stat icon={Music2} label="Weighted streams" value={weighted.toLocaleString(undefined,{maximumFractionDigits:2})} sub={`${rawStreams.toLocaleString()} valid plays`} />
       </div>
+
+      <div className="mt-6"><MicDropBookingStatus /></div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <div className="rounded-lg border border-border bg-card p-5">

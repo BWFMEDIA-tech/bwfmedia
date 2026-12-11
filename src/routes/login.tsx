@@ -5,6 +5,9 @@ import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
 import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
 import { accountErrorMessage, safeAccountDestination } from "@/lib/account-access";
+import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
+import { Button } from "@/components/ui/button";
+import { finishAccountOAuth } from "@/lib/account-social";
 
 export const Route = createFileRoute("/login")({
   ssr: false,
@@ -34,8 +37,7 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
-  const [appleLoading, setAppleLoading] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<"google" | "apple" | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
 
   // If a session already exists (e.g. returning from Google OAuth), move on.
@@ -69,43 +71,19 @@ function LoginPage() {
     };
   }, [next, nav]);
 
-  const onApple = async () => {
+  const onSocial = async (provider: "google" | "apple") => {
+    if (loading || socialLoading) return;
     setFailed(null);
-    setAppleLoading(true);
+    setSocialLoading(provider);
     try {
       try { if (next) sessionStorage.setItem("bwf:post-login", next); } catch { /* Optional storage. */ }
-      const result = await lovable.auth.signInWithOAuth("apple", {
+      const result = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: window.location.origin + "/login",
       });
-      if (result.error) {
-        toast.error(result.error.message ?? "Apple sign-in failed");
-        return;
-      }
-      try { window.localStorage.setItem("tunevio:has-account", "1"); } catch { /* Storage unavailable. */ }
-      if (result.redirected) return;
-      const { data, error } = await supabase.auth.getUser();
-      if (error || !data.user) throw new Error("Sign-in did not complete");
-      await nav({ to: next ?? "/home", replace: true });
-    } catch {
-      toast.error("Unable to connect to Apple. Please try again.");
-    } finally {
-      setAppleLoading(false);
-    }
-  };
-
-  const onGoogle = async () => {
-    setFailed(null);
-    setGoogleLoading(true);
-    try {
-      try { if (next) sessionStorage.setItem("bwf:post-login", next); } catch { /* Optional storage. */ }
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin + "/login",
-      });
-      if (result.error) {
-        setGoogleLoading(false);
-        toast.error(result.error.message ?? "Google sign-in failed");
-        return;
-      }
+      const outcome = await finishAccountOAuth(result, async () => {
+        const { data, error } = await supabase.auth.getUser();
+        return { user: data.user, error };
+      }, next);
       // They chose to sign in, so remember on this device that an account
       // exists and future visits to the public welcome page go to sign-in.
       try {
@@ -113,21 +91,19 @@ function LoginPage() {
       } catch {
         // Storage unavailable — skip the remember step.
       }
-      if (result.redirected) return;
-      const { data, error } = await supabase.auth.getUser();
-      if (error || !data.user) throw new Error("Sign-in did not complete");
-      await nav({ to: next ?? "/home", replace: true });
+      if (outcome.redirected) return;
+      await nav({ to: outcome.destination, replace: true });
     } catch {
-      setGoogleLoading(false);
-      toast.error("Unable to connect to Google. Please try again.");
+      setSocialLoading(null);
+      toast.error(`Unable to connect to ${provider === "apple" ? "Apple" : "Google"}. Please try again.`);
     } finally {
-      setGoogleLoading(false);
+      setSocialLoading(null);
     }
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading || googleLoading) return;
+    if (loading || socialLoading) return;
     setLoading(true);
     setFailed(null);
     try {
@@ -178,7 +154,7 @@ function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-black text-bone flex items-center justify-center p-6 overflow-hidden">
+    <div className="relative min-h-screen bg-black text-bone flex items-center justify-center p-4 sm:p-6 overflow-hidden">
       <video
         className="absolute inset-0 w-full h-full object-cover opacity-40"
         src={heroRapperVideo.url}
@@ -193,7 +169,7 @@ function LoginPage() {
         style={{ background: "radial-gradient(60% 50% at 50% 30%, rgba(225,29,42,0.35), transparent 70%)" }}
       />
 
-      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-blood/30 bg-black/60 backdrop-blur-md p-8">
+      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-blood/30 bg-black/60 backdrop-blur-md p-4 sm:p-8">
         <div className="inline-flex w-fit items-center gap-2 rounded-full bg-blood/90 px-3 py-1 mb-5">
           <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
           <span className="font-cond tracking-[0.3em] text-[10px] uppercase text-white font-bold">
@@ -212,38 +188,13 @@ function LoginPage() {
         </h1>
         <p className="mt-3 mb-6 text-sm text-bone/60">Welcome back to the stage.</p>
 
-        <form onSubmit={submit} className="flex flex-col gap-3">
-          <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
-            className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
-          <input type="password" required placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)}
-            className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
-          <button disabled={loading} className="rounded-md bg-blood text-white py-3 font-cond font-bold tracking-[0.2em] text-xs uppercase hover:bg-blood-glow transition-colors disabled:opacity-50">
-            {loading ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
-
-        <div className="my-4 flex items-center gap-3">
-          <span className="h-px flex-1 bg-white/10" />
-          <span className="font-cond text-[10px] uppercase tracking-[0.3em] text-bone/40">or</span>
-          <span className="h-px flex-1 bg-white/10" />
-        </div>
-
-        {/* Apple Guideline 4.8: Sign in with Apple sits beside Google at the same size. */}
-        <button
+        <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
+        <Button
           type="button"
-          onClick={onApple}
-          disabled={appleLoading}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-white text-sm font-medium text-black transition-opacity hover:opacity-90 disabled:opacity-50"
-          style={{ fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif" }}
-        >
-          {appleLoading ? "Connecting…" : "Continue with Apple"}
-        </button>
-
-        <button
-          type="button"
-          onClick={onGoogle}
-          disabled={googleLoading}
-          className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 font-cond text-xs font-bold uppercase tracking-[0.2em] text-bone transition-colors hover:bg-white/10 disabled:opacity-50"
+          variant="outline"
+          onClick={() => onSocial("google")}
+          disabled={loading || !!socialLoading}
+          className="h-11 w-full"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -251,8 +202,23 @@ function LoginPage() {
             <path fill="#FBBC05" d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.83z"/>
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.83C6.71 7.31 9.14 5.38 12 5.38z"/>
           </svg>
-          {googleLoading ? "Connecting…" : "Continue with Google"}
-        </button>
+          {socialLoading === "google" ? "Connecting…" : "Continue with Google"}
+        </Button>
+
+        <div className="my-4 flex items-center gap-3">
+          <span className="h-px flex-1 bg-border" />
+          <span className="text-xs text-muted-foreground">or</span>
+          <span className="h-px flex-1 bg-border" />
+        </div>
+        <form onSubmit={submit} className="flex flex-col gap-3">
+          <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
+            className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
+          <input type="password" required placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)}
+            className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
+          <Button disabled={loading || !!socialLoading} type="submit" className="h-11 w-full">
+            {loading ? "Signing in…" : "Sign in"}
+          </Button>
+        </form>
 
         {failed && (
           <div className="mt-4 rounded-md border border-blood/40 bg-blood/10 p-3 text-center">

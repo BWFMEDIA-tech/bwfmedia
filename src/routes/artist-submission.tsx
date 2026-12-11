@@ -6,7 +6,11 @@ export const Route = createFileRoute("/artist-submission")({
     meta: [
       { title: "Artist Submission Terms — Tunevio" },
       { name: "description", content: "Terms for artists submitting music, videos, and promotional materials to Tunevio." },
-    ],
+
+{ property: "og:title", content: "Artist Submission Terms — Tunevio" },
+{ property: "og:description", content: "Terms for artists submitting music, videos, and promotional materials to Tunevio." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: ArtistSubmissionPage,
 });

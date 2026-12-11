@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { mediaIdentity, mediaObjectPath } from "./storage/media-reference";
 
 /**
  * Signs files in the private `videos` bucket for signed-in viewers.
@@ -13,8 +14,8 @@ export const signVideoPaths = createServerFn({ method: "POST" })
     z.object({ paths: z.array(z.string().min(1).max(500)).min(1).max(50) }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const paths = Array.from(new Set(data.paths));
-    const own = paths.filter((p) => p.startsWith(`${context.userId}/`));
+    const paths = Array.from(new Set(data.paths)).filter((p) => mediaIdentity(p, "videos") === p);
+    const own = paths.filter((p) => mediaObjectPath(p, "videos")?.startsWith(`${context.userId}/`));
     const others = paths.filter((p) => !own.includes(p));
     const allowed = new Set<string>(own);
     if (others.length) {
@@ -30,11 +31,16 @@ export const signVideoPaths = createServerFn({ method: "POST" })
     }
     const toSign = paths.filter((p) => allowed.has(p));
     const results: Record<string, string | null> = {};
-    for (const p of paths) results[p] = null;
+    for (const p of data.paths) results[p] = null;
     if (!toSign.length) return { results };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: signed } = await supabaseAdmin.storage.from("videos").createSignedUrls(toSign, 3600);
-    for (const s of signed ?? []) if (s.path) results[s.path] = s.signedUrl ?? null;
+    const { signApprovedMedia } = await import("./storage/sign-media.server");
+    Object.assign(results, await signApprovedMedia({ bucket: "videos", references: toSign, expiresIn: 3600,
+      signLegacy: async (legacy) => {
+        const { data: signed } = await supabaseAdmin.storage.from("videos").createSignedUrls(legacy, 3600);
+        return Object.fromEntries((signed ?? []).filter((s) => s.path).map((s) => [s.path, s.signedUrl ?? null]));
+      },
+    }).catch(() => ({})));
     return { results };
   });
 
@@ -47,14 +53,14 @@ export const signPublicVideoPaths = createServerFn({ method: "POST" })
     z.object({ paths: z.array(z.string().min(1).max(500)).min(1).max(50) }).parse(d),
   )
   .handler(async ({ data }) => {
-    const paths = Array.from(new Set(data.paths));
+    const paths = Array.from(new Set(data.paths)).filter((p) => mediaIdentity(p, "videos") === p);
     const results: Record<string, string | null> = {};
-    for (const p of paths) results[p] = null;
+    for (const p of data.paths) results[p] = null;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Parameterised .in() filters: path strings can never inject filter syntax.
     const [a, b] = await Promise.all([
-      supabaseAdmin.from("videos").select("storage_path, thumbnail_path").in("storage_path", paths),
-      supabaseAdmin.from("videos").select("storage_path, thumbnail_path").in("thumbnail_path", paths),
+      supabaseAdmin.from("videos").select("storage_path, thumbnail_path").eq("is_published", true).in("storage_path", paths),
+      supabaseAdmin.from("videos").select("storage_path, thumbnail_path").eq("is_published", true).in("thumbnail_path", paths),
     ]);
     const rows = [...(a.data ?? []), ...(b.data ?? [])];
     const allowed = new Set<string>();
@@ -64,7 +70,12 @@ export const signPublicVideoPaths = createServerFn({ method: "POST" })
     }
     const toSign = paths.filter((p) => allowed.has(p));
     if (!toSign.length) return { results };
-    const { data: signed } = await supabaseAdmin.storage.from("videos").createSignedUrls(toSign, 3600);
-    for (const s of signed ?? []) if (s.path) results[s.path] = s.signedUrl ?? null;
+    const { signApprovedMedia } = await import("./storage/sign-media.server");
+    Object.assign(results, await signApprovedMedia({ bucket: "videos", references: toSign, expiresIn: 3600,
+      signLegacy: async (legacy) => {
+        const { data: signed } = await supabaseAdmin.storage.from("videos").createSignedUrls(legacy, 3600);
+        return Object.fromEntries((signed ?? []).filter((s) => s.path).map((s) => [s.path, s.signedUrl ?? null]));
+      },
+    }).catch(() => ({})));
     return { results };
   });

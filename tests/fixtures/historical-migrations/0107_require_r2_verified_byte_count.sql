@@ -1,0 +1,1 @@
+ALTER TABLE public.r2_media_uploads ADD CONSTRAINT r2_verified_size_required CHECK (state <> 'verified' OR verified_size IS NOT NULL);

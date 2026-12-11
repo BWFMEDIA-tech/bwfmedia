@@ -14,7 +14,8 @@ export const Route = createFileRoute("/blog/")({
       { property: "og:description", content: "Interviews, BTS, and culture commentary from Tunevio." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://tunevio.com/blog" },
-    ],
+
+{ name: "twitter:card", content: "summary_large_image" }],
     links: [{ rel: "canonical", href: "https://tunevio.com/blog" }],
     scripts: [{
       type: "application/ld+json",

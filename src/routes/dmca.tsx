@@ -6,7 +6,11 @@ export const Route = createFileRoute("/dmca")({
     meta: [
       { title: "DMCA Policy — Tunevio" },
       { name: "description", content: "How to submit copyright infringement notices and counter-notices to Tunevio under the DMCA." },
-    ],
+
+{ property: "og:title", content: "DMCA Policy — Tunevio" },
+{ property: "og:description", content: "How to submit copyright infringement notices and counter-notices to Tunevio under the DMCA." },
+{ property: "og:type", content: "website" },
+{ name: "twitter:card", content: "summary_large_image" }],
   }),
   component: DmcaPage,
 });
