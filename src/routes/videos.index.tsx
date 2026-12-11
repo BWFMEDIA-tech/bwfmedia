@@ -11,6 +11,7 @@ import { Upload, Play, Pause, Plus, Check, Search, ChevronLeft, ChevronRight, Ar
 import logo from "@/assets/tunevio-logo.png.asset.json";
 import { usePlayer, type PlayerTrack } from "@/lib/player-context";
 import { OFF_THE_BLOCK_VIDEOS } from "@/lib/off-the-block-videos";
+import { visibleVideoRows } from "@/lib/video-shelf";
 
 export const Route = createFileRoute("/videos/")({
   validateSearch: (s: Record<string, unknown>): { upload?: boolean } => (s.upload ? { upload: true } : {}),
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/videos/")({
     { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "canonical", href: "https://tunevio.com/videos" }] }),
 });
-type VideoRow = { id: string; user_id: string; title: string; artist: string | null; description: string | null; genre: string | null; category: "music" | "sponsored"; storage_path: string; external_url: string | null; thumbnail_path: string | null; created_at: string; };
+type VideoRow = { id: string; user_id: string; is_published: boolean; title: string; artist: string | null; description: string | null; genre: string | null; category: "music" | "sponsored"; storage_path: string; external_url: string | null; thumbnail_path: string | null; created_at: string; };
 function VideoThumb({ v, className = "h-full w-full object-cover", eager = false }: { v: VideoRow; className?: string; eager?: boolean }) {
   const thumb = useSignedVideoUrl(v.thumbnail_path);
   const fallback = useSignedVideoUrl(v.thumbnail_path ? null : v.storage_path);
@@ -99,6 +100,7 @@ function matches(v: VideoRow, pattern: RegExp) { return pattern.test(`${v.title}
 function formatSeconds(n: number) { const t = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0; return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; }
 function VideosPage() {
   const player = usePlayer();
+  const loadId = useRef(0);
   const [videos, setVideos] = useState<VideoRow[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true), [error, setError] = useState("");
@@ -111,7 +113,8 @@ function VideosPage() {
   const [interviewId, setInterviewId] = useState<string | null>(null);
   const interview = OFF_THE_BLOCK_VIDEOS.find(v => v.id === interviewId);
   const interviews = OFF_THE_BLOCK_VIDEOS.filter(v => `${v.title} ${v.subtitle}`.toLowerCase().includes(search.trim().toLowerCase()));
-  const hero = videos[0];
+  const visibleVideos = visibleVideoRows(videos, tab, userId);
+  const hero = visibleVideos[0];
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id ?? null));
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
@@ -129,13 +132,18 @@ function VideosPage() {
     return () => { active = false; };
   }, [userId, wantsUpload]);
   const load = async () => {
+    const requestId = ++loadId.current;
     setLoading(true); setError("");
-    const { data, error: err } = await supabase.from("videos").select("*").order("created_at", { ascending: false });
+    let query = supabase.from("videos").select("*").order("created_at", { ascending: false }).limit(100);
+    if (tab === "My Videos" && userId) query = query.eq("user_id", userId);
+    else query = query.eq("is_published", true);
+    const { data, error: err } = await query;
+    if (requestId !== loadId.current) return;
     if (err) setError("Videos could not load. Please try again.");
     else setVideos((data as VideoRow[]) ?? []);
     setLoading(false);
   };
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [tab, userId]);
   const toggleSaved = async (v: VideoRow) => {
     if (!userId) { window.location.assign(`/login?redirect=${encodeURIComponent("/videos")}`); return; }
     if (saving) return;
@@ -145,8 +153,8 @@ function VideosPage() {
     finally { setSaving(false); }
   };
   const toTrack = (v: VideoRow): PlayerTrack => ({ id: v.id, title: v.title, artist: v.artist ?? "Tunevio artist", artistId: v.user_id, audioUrl: "", mediaType: "video", videoUrl: v.storage_path, coverUrl: v.thumbnail_path });
-  const playVideo = (v: VideoRow) => { const track = toTrack(v), queue = videos.map(toTrack); player.play(track, queue); player.openDetails(track, queue); setError(""); };
-  const filtered = videos.filter(v => videoMatchesGenre(v, genre)
+  const playVideo = (v: VideoRow) => { const track = toTrack(v), queue = visibleVideos.map(toTrack); player.play(track, queue); player.openDetails(track, queue); setError(""); };
+  const filtered = visibleVideos.filter(v => videoMatchesGenre(v, genre)
     && `${v.title} ${v.artist ?? ""} ${v.description ?? ""}`.toLowerCase().includes(search.trim().toLowerCase())
     && (tab !== "My List" || savedIds.includes(v.id)) && (tab !== "My Videos" || v.user_id === userId));
   const music = filtered.filter(v => v.category === "music");

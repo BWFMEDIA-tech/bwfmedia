@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
+import { getPublicVideoDetail } from "@/lib/public-videos.functions";
 import {
   getVideoDetail,
   getVideoEngagement,
@@ -62,6 +63,7 @@ function VideoDetailPage() {
   const router = useRouter(),
     qc = useQueryClient();
   const fetch = useServerFn(getVideoDetail),
+    fetchPublic = useServerFn(getPublicVideoDetail),
     engagement = useServerFn(getVideoEngagement),
     react = useServerFn(setVideoReaction),
     save = useServerFn(setVideoSaved),
@@ -73,8 +75,8 @@ function VideoDetailPage() {
   const lock = useRef(false);
   const detail = useQuery({
     queryKey: ["video-detail", id, user?.id],
-    enabled: !!user,
-    queryFn: () => fetch({ data: { id } }),
+    enabled: !loading,
+    queryFn: () => user ? fetch({ data: { id } }) : fetchPublic({ data: { id } }),
   });
   const stats = useQuery({
     queryKey: ["video-engagement", id, "toolbar", user?.id],
@@ -149,18 +151,11 @@ function VideoDetailPage() {
         </div>
       </nav>
       <main className="mx-auto min-w-0 max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-        {loading || (user && detail.isLoading) ? (
+        {loading || detail.isLoading ? (
           <p className="flex items-center gap-2 py-16 text-muted-foreground">
             <LoaderCircle className="animate-spin" />
             Loading video…
           </p>
-        ) : !user ? (
-          <div className="py-16">
-            <h1 className="font-display text-3xl uppercase">TUNEVIO Music Videos</h1>
-            <Button asChild className="mt-5">
-              <Link to="/login">Sign in to watch</Link>
-            </Button>
-          </div>
         ) : detail.error ? (
           <div role="alert" className="py-16">
             <p>Video could not load.</p>
@@ -276,7 +271,7 @@ function VideoDetailPage() {
                   <DropdownMenuItem onSelect={() => void share()}>
                     Copy / share link
                   </DropdownMenuItem>
-                  {(user.id === v.user_id || roles.includes("admin")) && (
+                  {(user?.id === v.user_id || roles.includes("admin")) && (
                     <DropdownMenuItem disabled={busy} onSelect={() => void deleteVideo()}>
                       Delete video
                     </DropdownMenuItem>

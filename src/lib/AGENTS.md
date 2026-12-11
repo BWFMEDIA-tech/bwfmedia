@@ -34,3 +34,8 @@
 - Run test:security before script-based production builds and in repository automation; require its successful check for external releases, because critical access regressions must not deploy.
 - Extend existing events and block_bookings for Mic Drop, using profile track IDs, immutable admin schedule snapshots and session/mode/owner/amount-verified Stripe confirmation, because booking must not duplicate accounts, uploads or payment records.
 - Recover unowned studio bookings only through a matching Auth-verified email, with shared checkout/receipt authorization and conditional unpaid writes; verify guest cart receipts read-only by Stripe session and catalog identity, because booking contact emails cannot prove billing ownership or activate account entitlements.
+
+- Use anonymous-policy video reads for Discover, public details and public signing, and keep My Videos and authenticated details owner-scoped, because unpublished videos must remain manageable without entering public shelves.
+- Send both RevenueCat webhook addresses through apple-webhook.server with verified provider rereads before acknowledgment, because legacy deliveries must update memberships and failures must retry.
+- Share cart identity and quantity limits through cart-policy while keeping legacy receipt recognition and paid/mode checks server-side, because checkout and guest confirmation must not diverge.
+- Keep TestFlight signing temporary and gate release automation on security tests, because native audio and Apple purchases require a signed iOS binary.

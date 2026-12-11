@@ -134,3 +134,13 @@
 ## Restore artist profile presentation
 - [x] Restore the saved cinematic cover, overlapping portrait, large artist name and owner photo controls without reverting other features
 - [x] Verified real public profiles on desktop and 390px mobile with loaded photos and no overflow/errors; signed-in owner's photo controls open the existing editor; 14 regression tests passed and preview build OK
+
+## Video, Apple notice and cart consistency
+- [x] Align public video reads/signing with effective published-only policies and preserve owner/admin reads; existing live policies already enforce the correct rule, no migration needed
+- [x] Route both Apple notice addresses through verified membership refresh with retry and refund tests; both live preview addresses deny unsigned requests
+- [x] Share cart identity/limits and verify guest paid return and legacy receipt compatibility; controlled paid receipt clears the guest cart, pending/expired receipts retain it
+- [x] Restore TestFlight automation with security checks, temporary signing, background audio configuration and automatic main/native-change trigger
+- [ ] Confirm the newly uploaded TestFlight version after repository sync; external GitHub signing and Apple processing have not run against this commit yet
+- [ ] Publish website corrections so the HTTPS iPhone app receives them; publishing has not been requested
+
+- Validation: 159 test files and 1,065 tests passed, plus five Apple signing checks; preview build OK, real guest video playback and signed-in owner library verified, cart UI verified with controlled receipt responses. Actual Apple renewal/refund delivery and new binary availability remain external verification steps.

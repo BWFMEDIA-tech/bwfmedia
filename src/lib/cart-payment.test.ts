@@ -62,3 +62,18 @@ describe("Guest cart verified receipt", () => {
     expect(await readCartPayment(stripe, base.id, "sandbox")).toEqual({ kind: "other_checkout" });
   });
 });
+describe("shared receipt quantity limits", () => {
+  it("confirms the maximum paid new cart for a guest", async () => {
+    const { stripe } = mockStripe(base, [{ ...line, quantity: 10 }, { ...line, quantity: 10 }]);
+    expect(await readCartPayment(stripe, base.id, "sandbox")).toEqual({ kind: "cart", status: "paid" });
+  });
+  it.each([[11], [10, 10, 1], [1.5]].map(quantities => ({ quantities })))("rejects invalid receipt quantities $quantities", async ({ quantities }) => {
+    const { stripe } = mockStripe(base, quantities.map(quantity => ({ ...line, quantity })));
+    expect(await readCartPayment(stripe, base.id, "sandbox")).toEqual({ kind: "other_checkout" });
+  });
+  it("does not accept truncated line item results", async () => {
+    const { stripe, listLineItems } = mockStripe();
+    listLineItems.mockResolvedValue({ data: [line], has_more: true });
+    expect(await readCartPayment(stripe, base.id, "sandbox")).toEqual({ kind: "other_checkout" });
+  });
+});
