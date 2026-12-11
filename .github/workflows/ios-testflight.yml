@@ -6,7 +6,7 @@ on:
       version:
         description: 'App version, for example 1.0.0 (must exist in App Store Connect)'
         required: true
-        default: '1.0.1'
+        default: '1.0.2'
         type: string
   push:
     tags: ['ios-v*']
@@ -54,7 +54,7 @@ jobs:
       APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || '6V4844R2VV' }}
       ASC_KEY_ID: ${{ vars.ASC_KEY_ID || 'V8AKK5Q7AD' }}
       ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID || '59fb9a24-e1c0-4269-a556-63d21cb59df4' }}
-      REQUESTED_VERSION: ${{ inputs.version || '1.0.1' }}
+      REQUESTED_VERSION: ${{ inputs.version || '1.0.2' }}
     steps:
       - uses: actions/checkout@v4
         with:
