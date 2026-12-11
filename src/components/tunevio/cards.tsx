@@ -231,6 +231,12 @@ export function MediaCard({
   return body;
 }
 
+export function sameArtistQueue<T extends { id: string; artistUserId?: string | null; artistName?: string | null }>(track: T, queue?: readonly T[]): T[] {
+  const key = (t: T) => t.artistUserId || t.artistName || "";
+  const list = (queue ?? []).filter((t) => key(t) === key(track));
+  return list.some((t) => t.id === track.id) ? list : [track, ...list];
+}
+
 /* ── AlbumCard ──────────────────────────────────────────────────── */
 
 export function AlbumCard({
@@ -244,6 +250,8 @@ export function AlbumCard({
 }) {
   const player = usePlayer();
   const isCurrent = player.track?.id === track.id;
+  // Opening a release lists only that artist's songs, never a mixed shelf.
+  const artistQueue = sameArtistQueue(track, queue);
   return (
     <MediaCard
       title={track.title}
@@ -251,10 +259,10 @@ export function AlbumCard({
       imageUrl={track.coverUrl}
       badge={badge}
       playing={isCurrent && player.isPlaying}
-      onOpen={() => player.openDetails(toPlayerTrack(track), (queue ?? [track]).map(toPlayerTrack))}
+      onOpen={() => player.openDetails(toPlayerTrack(track), artistQueue.map(toPlayerTrack))}
       onPlay={() => {
         if (isCurrent) return player.toggle();
-        player.play(toPlayerTrack(track), (queue ?? [track]).map(toPlayerTrack));
+        player.play(toPlayerTrack(track), artistQueue.map(toPlayerTrack));
       }}
     />
   );
