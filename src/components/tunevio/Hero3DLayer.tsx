@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import tunevioLogo from "@/assets/tunevio-icon.png.asset.json";
 
 /**
- * Decorative 3D hero layer: chrome orbs, electric-blue sound waves, floating
+ * Decorative 3D hero layer: chrome orbs, floating
  * artwork tiles and the Tunevio logo, tilted by pointer/touch. CSS transforms
  * only (no WebGL) so phones stay fast; honors reduced motion.
  */
@@ -38,16 +38,10 @@ export function Hero3DLayer({ artwork = [] }: { artwork?: string[] }) {
       <div className="hero3d-scene">
         <span className="hero3d-orb hero3d-orb-a" />
         <span className="hero3d-orb hero3d-orb-b" />
-        <span className="hero3d-ring" />
         {artwork.slice(0, 4).map((src, i) => (
           <img key={src + i} src={src} alt="" loading="lazy" className={`hero3d-art hero3d-art-${i}`} />
         ))}
         <img src={tunevioLogo.url} alt="" className="hero3d-logo" />
-      </div>
-      <div className="hero3d-waves">
-        {Array.from({ length: 28 }).map((_, i) => (
-          <span key={i} style={{ animationDelay: `${(i % 7) * -0.18}s` }} />
-        ))}
       </div>
     </div>
   );
