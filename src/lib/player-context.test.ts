@@ -121,3 +121,23 @@ describe("same-player track transitions", () => {
     expect(player().videoMode).toBe(false);
   });
 });
+describe("shared video canvas handoff", () => {
+  function host() {
+    const h: { children: unknown[]; isConnected: boolean; appendChild: (el: { parentElement?: unknown }) => void } = { children: [], isConnected: true, appendChild(el) { el.parentElement = h; } };
+    return h;
+  }
+  it("returns the video to the page after the full player closes, every time", async () => {
+    const page = host();
+    const releasePage = player().mountVideo(page as unknown as HTMLElement);
+    const video = player().getVideoElement() as unknown as { parentElement?: unknown };
+    expect(video.parentElement).toBe(page);
+    for (let i = 0; i < 10; i++) {
+      const modal = host();
+      const releaseModal = player().mountVideo(modal as unknown as HTMLElement);
+      expect(video.parentElement).toBe(modal);
+      releaseModal();
+      expect(video.parentElement).toBe(page);
+    }
+    releasePage();
+  });
+});

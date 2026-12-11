@@ -80,10 +80,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const parkingRef = useRef<HTMLDivElement | null>(null);
   const [videoMode, setVideoMode] = useState(true);
   const [playbackError, setPlaybackError] = useState("");
+  // Stack of mounted video canvases: when the top one (e.g. the expanded player)
+  // unmounts, the shared element returns to the previous still-mounted canvas.
+  const videoHostsRef = useRef<HTMLElement[]>([]);
   const mountVideo = useCallback((container: HTMLElement) => {
     const video = videoRef.current;
+    videoHostsRef.current = [...videoHostsRef.current.filter((c) => c !== container), container];
     if (video) container.appendChild(video);
-    return () => { if (video && video.parentElement === container) parkingRef.current?.appendChild(video); };
+    return () => {
+      videoHostsRef.current = videoHostsRef.current.filter((c) => c !== container);
+      if (!video || video.parentElement !== container) return;
+      const previous = [...videoHostsRef.current].reverse().find((c) => c.isConnected !== false);
+      (previous ?? parkingRef.current)?.appendChild(video);
+    };
   }, []);
   const stateRef = useRef<PlayerState | null>(null);
   const playTokenRef = useRef(0);
