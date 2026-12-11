@@ -1,0 +1,1 @@
+- Scope the restored cinematic artist header to artist-profile-page and artist-cinematic selectors, because normal profile styling must not change live stages or shared music playback.

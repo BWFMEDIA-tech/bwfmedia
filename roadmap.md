@@ -123,3 +123,7 @@
 - [x] Consolidate uploaded video and music ownership and remove the competing video modal
 - [x] Share Now Playing controls, retain visible queue and preserve existing video engagement
 - [x] Verified real video/audio playback, mode switches, seeking, pause/resume, video saves/comments, minimize/reopen, continued video playback across navigation and 390px layout; six tests passed and preview build OK. Track switching updates artwork/title/queue; next source was still loading during the timed check. Physical iPhone background/fullscreen behavior remains unverified.
+
+## Restore artist profile presentation
+- [x] Restore the saved cinematic cover, overlapping portrait, large artist name and owner photo controls without reverting other features
+- [x] Verified real public profiles on desktop and 390px mobile with loaded photos and no overflow/errors; signed-in owner's photo controls open the existing editor; 14 regression tests passed and preview build OK
