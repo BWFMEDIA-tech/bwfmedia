@@ -16,6 +16,7 @@ import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
 import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable/index";
 import { finishAccountOAuth } from "@/lib/account-social";
+import { isNativeApp } from "@/lib/native-app";
 import { requireSafetyAgreement } from "@/lib/content-safety";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -43,6 +44,9 @@ export const Route = createFileRoute("/signup")({
 const FIELD = "rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors";
 
 function SignupPage() {
+  // Google blocks sign-in inside app web views, which sends users to Safari (App Review 4.0).
+  const [inApp, setInApp] = useState(isNativeApp);
+  useEffect(() => setInApp(isNativeApp()), []);
   const auth = useAuth();
   const nav = useNavigate();
   const [step, setStep] = useState<"role" | "details">("role");
@@ -237,9 +241,9 @@ function SignupPage() {
         )}
 
         {!confirmationPending && <div className="mb-5">
-          <Button type="button" variant="outline" className="h-11 w-full" data-web-only-auth="" onClick={() => onSocial("google")} disabled={loading || !!socialLoading}>
+          {!inApp && (<Button type="button" variant="outline" className="h-11 w-full" data-web-only-auth="" onClick={() => onSocial("google")} disabled={loading || !!socialLoading}>
             {socialLoading === "google" ? "Connecting…" : "Continue with Google"}
-          </Button>
+          </Button>)}
           <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
         </div>}
 

@@ -8,6 +8,7 @@ import { accountErrorMessage, safeAccountDestination } from "@/lib/account-acces
 import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
 import { Button } from "@/components/ui/button";
 import { finishAccountOAuth } from "@/lib/account-social";
+import { isNativeApp } from "@/lib/native-app";
 
 export const Route = createFileRoute("/login")({
   ssr: false,
@@ -32,6 +33,9 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
+  // Google blocks sign-in inside app web views, which sends users to Safari (App Review 4.0).
+  const [inApp, setInApp] = useState(isNativeApp);
+  useEffect(() => setInApp(isNativeApp()), []);
   const nav = useNavigate();
   const { next } = Route.useSearch();
   const [email, setEmail] = useState("");
@@ -189,7 +193,7 @@ function LoginPage() {
         <p className="mt-3 mb-6 text-sm text-bone/60">Welcome back to the stage.</p>
 
         <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
-        <Button
+        {!inApp && (<Button
           type="button"
           variant="outline"
           data-web-only-auth=""
@@ -204,7 +208,7 @@ function LoginPage() {
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.83C6.71 7.31 9.14 5.38 12 5.38z"/>
           </svg>
           {socialLoading === "google" ? "Connecting…" : "Continue with Google"}
-        </Button>
+        </Button>)}
 
         <div className="my-4 flex items-center gap-3">
           <span className="h-px flex-1 bg-border" />
