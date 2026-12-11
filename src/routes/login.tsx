@@ -192,6 +192,7 @@ function LoginPage() {
         <Button
           type="button"
           variant="outline"
+          data-web-only-auth=""
           onClick={() => onSocial("google")}
           disabled={loading || !!socialLoading}
           className="h-11 w-full"

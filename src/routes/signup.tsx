@@ -237,7 +237,7 @@ function SignupPage() {
         )}
 
         {!confirmationPending && <div className="mb-5">
-          <Button type="button" variant="outline" className="h-11 w-full" onClick={() => onSocial("google")} disabled={loading || !!socialLoading}>
+          <Button type="button" variant="outline" className="h-11 w-full" data-web-only-auth="" onClick={() => onSocial("google")} disabled={loading || !!socialLoading}>
             {socialLoading === "google" ? "Connecting…" : "Continue with Google"}
           </Button>
           <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />

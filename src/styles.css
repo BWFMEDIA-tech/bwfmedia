@@ -2112,3 +2112,6 @@ img.object-cover.rounded-full {
 @media (hover: hover) {
   .swara-home .swara-home-tools a:hover, .tunevio-welcome .welcome-feature:hover { transform: translateY(-4px) perspective(800px) rotateX(3deg); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--brand-silver) 40%, transparent), 0 26px 50px -24px var(--brand-cyan); }
 }
+
+/* Google blocks sign-in inside app web views, so the app shell offers Apple and email instead. */
+html.native-app [data-web-only-auth] { display: none !important; }
