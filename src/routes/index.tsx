@@ -1,7 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { LandingPage } from "@/components/tunevio/LandingPage";
+import { isNativeApp } from "@/lib/native-app";
+import { appEntryDestination } from "@/lib/app-entry";
+
+const subscribeNative = () => () => {};
+const serverNativeSnapshot = () => false;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,10 +34,10 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const nav = useNavigate();
+  const native = useSyncExternalStore(subscribeNative, isNativeApp, serverNativeSnapshot);
 
   // Signed-in visitors go straight to the app home. Signed-out visitors who
-  // already created an account on this device are sent to sign in; the landing
-  // page is only for people who have never signed up.
+  // Native visitors skip the welcome page. Website account routing stays intact.
   useEffect(() => {
     let cancelled = false;
     supabase.auth.getSession().then(({ data }) => {
@@ -47,12 +52,13 @@ function Index() {
       } catch {
         hasAccount = false;
       }
-      if (hasAccount) nav({ to: "/login", replace: true });
+      const destination = appEntryDestination(isNativeApp(), false, hasAccount);
+      if (destination) nav({ to: destination, replace: true });
     });
     return () => {
       cancelled = true;
     };
   }, [nav]);
 
-  return <LandingPage />;
+  return native ? null : <LandingPage />;
 }
