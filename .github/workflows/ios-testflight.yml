@@ -131,13 +131,30 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Scope manual signing to the App target only; Swift package bundles (RevenueCat) reject profiles.
+          python3 - <<'PY'
+          import os, re
+          path = "ios/App/App.xcodeproj/project.pbxproj"
+          text = open(path).read()
+          marker = "CODE_SIGN_ENTITLEMENTS = App/App.entitlements;"
+          blocks = [m.start() for m in re.finditer(re.escape(marker), text)]
+          if len(blocks) != 2:
+              raise SystemExit("Expected Debug and Release App target signing blocks")
+          start = text.rfind("buildSettings = {", 0, blocks[1])
+          end = text.index("name = Release;", blocks[1])
+          block = text[start:end].replace("CODE_SIGN_STYLE = Automatic;", (
+              "CODE_SIGN_STYLE = Manual;\n"
+              f"\t\t\t\tDEVELOPMENT_TEAM = {os.environ['APPLE_TEAM_ID']};\n"
+              '\t\t\t\t"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";\n'
+              f"\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = {os.environ['PROFILE_UUID']};"))
+          if "CODE_SIGN_STYLE = Manual;" not in block:
+              raise SystemExit("App target Release signing block not found")
+          open(path, "w").write(text[:start] + block + text[end:])
+          PY
           xcodebuild -project ios/App/App.xcodeproj -scheme App \
             -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Tunevio.xcarchive" \
             -derivedDataPath "$RUNNER_TEMP/TunevioDerivedData" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY='Apple Distribution' \
-            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" MARKETING_VERSION="$APP_VERSION" \
             OTHER_CODE_SIGN_FLAGS="--keychain $RUNNER_TEMP/tunevio-signing/release.keychain-db" \
             archive
