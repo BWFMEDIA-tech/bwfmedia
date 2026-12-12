@@ -2115,3 +2115,6 @@ img.object-cover.rounded-full {
 
 /* Google blocks sign-in inside app web views, so the app shell offers Apple and email instead. */
 html.native-app [data-web-only-auth] { display: none !important; }
+
+/* Inside the app, the welcome page is never shown; entry goes to Sign In or Home. */
+html.native-app .tunevio-welcome { display: none !important; }
