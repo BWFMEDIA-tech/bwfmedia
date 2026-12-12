@@ -19,7 +19,6 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { MobileBottomNav } from "@/components/site/MobileBottomNav";
 import { ProfilePhotoGate } from "@/components/profile/ProfilePhotoGate";
 import { AssistantLauncher } from "@/components/assistant/AssistantLauncher";
-import { InstallPromptPopup } from "@/components/pwa/InstallPromptPopup";
 import { FreestyleChallengePopup } from "@/components/play/FreestyleChallengePopup";
 import { BattleChallengePopup } from "@/components/play/BattleChallengePopup";
 import { RealtimeHealthBanner } from "@/components/RealtimeHealthBanner";
@@ -192,7 +191,6 @@ function RootComponent() {
         {showBottomNav && <MobileBottomNav />}
         {!["/help", "/go-live", "/messages"].includes(pathname) && !pathname.startsWith("/artist/") && !pathname.startsWith("/store/checkout") && <AssistantLauncher raised={showBottomNav} />}
         <Toaster position="top-center" richColors />
-        {!isNative && <InstallPromptPopup />}
         <ProfilePhotoGate />
          <FreestyleChallengePopup />
          <BattleChallengePopup />
