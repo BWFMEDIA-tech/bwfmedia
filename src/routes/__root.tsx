@@ -18,7 +18,6 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { MobileBottomNav } from "@/components/site/MobileBottomNav";
 import { ProfilePhotoGate } from "@/components/profile/ProfilePhotoGate";
-import { IntroSplash } from "@/components/site/IntroSplash";
 import { AssistantLauncher } from "@/components/assistant/AssistantLauncher";
 import { InstallPromptPopup } from "@/components/pwa/InstallPromptPopup";
 import { FreestyleChallengePopup } from "@/components/play/FreestyleChallengePopup";
@@ -134,7 +133,6 @@ function RootShell({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <IntroSplash />
         <noscript>
           <img
             height="1"
