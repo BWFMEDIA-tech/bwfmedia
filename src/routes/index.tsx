@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { LandingPage } from "@/components/tunevio/LandingPage";
 import { isNativeApp } from "@/lib/native-app";
 import { appEntryDestination } from "@/lib/app-entry";
+import { isAppHost } from "@/lib/app-host";
 
 const subscribeNative = () => () => {};
 const serverNativeSnapshot = () => false;
@@ -40,6 +41,10 @@ function Index() {
   // Native visitors skip the welcome page. Website account routing stays intact.
   useEffect(() => {
     let cancelled = false;
+    if (isAppHost(window.location.hostname)) {
+      nav({ to: "/home", replace: true });
+      return;
+    }
     supabase.auth.getSession().then(({ data }) => {
       if (cancelled) return;
       if (data.session) {
