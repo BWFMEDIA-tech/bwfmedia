@@ -48,6 +48,8 @@ jobs:
         with:
           bun-version: '1.3.3'
       - run: bun install --frozen-lockfile
+      - name: Prepare native files for release checks
+        run: bun scripts/prepare-ios.ts
       - run: bun run test:security
       - run: bunx vitest run --maxWorkers=2 src/lib/ios-release.test.ts
       - run: bunx vitest run --maxWorkers=2 src/lib/native-auth-policy.test.ts src/lib/account-native-social.test.ts src/lib/account-social.test.ts src/lib/account-access.test.ts

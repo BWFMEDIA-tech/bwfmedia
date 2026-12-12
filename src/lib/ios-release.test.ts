@@ -3,6 +3,14 @@ import { describe, expect, it } from 'vitest';
 import config from '../../capacitor.config';
 
 describe('Tunevio native release configuration', () => {
+  it('generates native plugin discovery before the required release tests on a clean checkout', () => {
+    const workflow = readFileSync('.github/workflows/ios-testflight.yml', 'utf8');
+    const securityJob = workflow.split('  testflight:')[0] ?? '';
+    const preparation = securityJob.indexOf('run: bun scripts/prepare-ios.ts');
+    const releaseTests = securityJob.indexOf('run: bunx vitest run --maxWorkers=2 src/lib/ios-release.test.ts');
+    expect(preparation).toBeGreaterThan(-1);
+    expect(releaseTests).toBeGreaterThan(preparation);
+  });
   it('targets marketing version 1.0.3 in both iOS configurations and the release workflow', () => {
     const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
     expect(project.match(/MARKETING_VERSION = ([^;]+);/g)).toEqual([

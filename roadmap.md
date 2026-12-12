@@ -1,10 +1,13 @@
 # Roadmap
 
 ## Prepare iOS 1.0.3 (3.3)
+- [x] Trigger GitHub workflow on synchronized lovable-sync commit 757f8502; run 48945462704 failed release tests because generated Capacitor config was absent, so upload was skipped
+- [x] Generate native discovery before release tests on clean GitHub checkouts; reproduced absent config, regenerated it and passed 45 release/auth tests, 8 signing tests and 240 security tests
+- [ ] Retry version 1.0.3 (3.3) after the corrected workflow synchronizes to GitHub and verify actual upload outcome
 - [x] Inspect native plugin, Capacitor discovery, Swift package linking, existing auth adapter and signing safeguards
 - [x] Set version 1.0.3 and build 3.3 in Debug, Release and GitHub workflow; refresh both local native plugins before syncing
 - [x] Run release/authentication/signing/security checks: 44 release/auth tests, 8 signing tests and 240 security tests passed; pre-compilation report recorded
-- [ ] Confirm the existing connected GitHub repository receives the final commit; remote synchronization cannot be observed locally
+- [x] Confirm existing BWFMEDIA-tech/bwfmedia repository received preparation commit 757f8502 on lovable-sync; main remains on the older release
 - [ ] Compile and upload a newly signed binary, then test Apple/Google/email on a physical iPhone; requires macOS signing and the owner's device
 - [ ] Verify browserless Apple identity compatibility; do not replace the managed broker with an unverified token exchange
 
