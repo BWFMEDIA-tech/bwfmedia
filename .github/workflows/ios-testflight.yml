@@ -52,6 +52,7 @@ jobs:
         run: bun scripts/prepare-ios.ts
       - run: bun run test:security
       - run: bunx vitest run --maxWorkers=2 src/lib/ios-release.test.ts
+      - run: bunx vitest run --maxWorkers=2 src/lib/ios-native-refresh.test.ts
       - run: bunx vitest run --maxWorkers=2 src/lib/native-auth-policy.test.ts src/lib/account-native-social.test.ts src/lib/account-social.test.ts src/lib/account-access.test.ts
       - run: python3 -B -m unittest discover -s scripts/ios -p 'test_*.py'
 
