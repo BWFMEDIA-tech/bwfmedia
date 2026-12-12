@@ -12,6 +12,7 @@ import logo from "@/assets/tunevio-logo.png.asset.json";
 import { usePlayer } from "@/lib/player-context";
 import { OFF_THE_BLOCK_VIDEOS } from "@/lib/off-the-block-videos";
 import { visibleVideoRows } from "@/lib/video-shelf";
+import { VIDEO_TYPES, PROHIBITED_CONTENT, RIGHTS_STATEMENT, MIN_PROJECT_NOTES, REVIEW_STATUS_LABELS, submissionProblem, type ReviewStatus } from "@/lib/video-moderation";
 
 export const Route = createFileRoute("/videos/")({
   validateSearch: (s: Record<string, unknown>): { upload?: boolean } => (s.upload ? { upload: true } : {}),
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/videos/")({
     { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "canonical", href: "https://tunevio.com/videos" }] }),
 });
-type VideoRow = { id: string; user_id: string; is_published: boolean; title: string; artist: string | null; description: string | null; genre: string | null; category: "music" | "sponsored"; storage_path: string; external_url: string | null; thumbnail_path: string | null; created_at: string; };
+type VideoRow = { id: string; user_id: string; is_published: boolean; title: string; artist: string | null; description: string | null; genre: string | null; category: "music" | "sponsored"; storage_path: string; external_url: string | null; thumbnail_path: string | null; created_at: string; review_status?: ReviewStatus; rejection_reason?: string | null; };
 function VideoThumb({ v, className = "h-full w-full object-cover", eager = false }: { v: VideoRow; className?: string; eager?: boolean }) {
   const thumb = useSignedVideoUrl(v.thumbnail_path);
   const fallback = useSignedVideoUrl(v.thumbnail_path ? null : v.storage_path);
@@ -109,6 +110,7 @@ function VideosPage() {
   const wantsUpload = Route.useSearch().upload === true;
   const [search, setSearch] = useState(""), [genre, setGenre] = useState("All genres"), [tab, setTab] = useState("Discover");
   const [savedIds, setSavedIds] = useState<string[]>([]), [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
   const save = useServerFn(setVideoSaved), savedFetch = useServerFn(getSavedVideos);
 
   const [interviewId, setInterviewId] = useState<string | null>(null);
@@ -152,6 +154,12 @@ function VideosPage() {
     try { await save({ data: { videoId: v.id, saved } }); setSavedIds(ids => saved ? [...ids, v.id] : ids.filter(id => id !== v.id)); }
     catch { setError("Your list could not be updated. Please try again."); }
     finally { setSaving(false); }
+  };
+  const resubmit = async (v: VideoRow) => {
+    setError("");
+    const { error: err } = await supabase.from("videos").update({ review_status: "pending_review" }).eq("id", v.id);
+    if (err) setError("This video could not be resubmitted. Please try again.");
+    else { setNotice(`"${v.title}" was sent back for review.`); void load(); }
   };
   const playVideo = (v: VideoRow) => { void navigate({ to: "/videos/$id", params: { id: v.id } }); };
   const filtered = visibleVideos.filter(v => videoMatchesGenre(v, genre)
@@ -202,8 +210,10 @@ function VideosPage() {
           <div className="relative w-full sm:w-80"><Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" /><input value={search} onChange={e => setSearch(e.target.value)} type="search" aria-label="Search videos and artists" placeholder="Search videos, artists…" className="h-10 w-full rounded-md border border-border bg-card pl-10 pr-3 text-sm outline-none focus:border-primary" /></div>
           <div className="flex w-full gap-2 overflow-x-auto pb-1" aria-label="Genres">{GENRES.map(name => <Button key={name} size="sm" variant={genre === name ? "default" : "secondary"} aria-pressed={genre === name} onClick={() => setGenre(name)} className="shrink-0">{name}</Button>)}</div>
         </div>
+        {notice && <div role="status" className="flex flex-wrap items-center gap-3 rounded-md border border-primary/40 bg-card px-4 py-3 text-sm">{notice}<Button variant="ghost" size="sm" onClick={() => setNotice("")}>Dismiss</Button></div>}
+        {tab === "My Videos" && <p className="text-sm text-muted-foreground">New videos are reviewed by the Tunevio team before they go live. You'll get a notification when a decision is made.</p>}
         {error && <div role="status" className="flex flex-wrap items-center gap-3 text-sm text-brand-silver">{error}<Button variant="ghost" size="sm" onClick={() => { setError(""); void load(); }}>Retry</Button></div>}
-        {loading ? <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1,2,3,4].map(i => <div key={i} className="aspect-video animate-pulse rounded-md bg-muted" />)}</div> : tab !== "Discover" || search || genre !== "All genres" ? <Shelf title={search ? "Search results" : genre !== "All genres" ? genre : tab} videos={filtered} onPlay={playVideo} savedIds={savedIds} onSave={toggleSaved} saving={saving} /> : rows.map(row => <Shelf key={row.title} title={row.title} videos={row.items} onPlay={playVideo} savedIds={savedIds} onSave={toggleSaved} saving={saving} />)}
+        {loading ? <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[1,2,3,4].map(i => <div key={i} className="aspect-video animate-pulse rounded-md bg-muted" />)}</div> : tab !== "Discover" || search || genre !== "All genres" ? <Shelf title={search ? "Search results" : genre !== "All genres" ? genre : tab} videos={filtered} onPlay={playVideo} savedIds={savedIds} onSave={toggleSaved} saving={saving} {...(tab === "My Videos" ? { onResubmit: resubmit } : {})} /> : rows.map(row => <Shelf key={row.title} title={row.title} videos={row.items} onPlay={playVideo} savedIds={savedIds} onSave={toggleSaved} saving={saving} />)}
         {tab === "Discover" && genre === "All genres" && interviews.length > 0 && <section aria-label="Off the Block">
           <h2 className="mb-4 text-lg font-semibold sm:text-2xl">Off the Block</h2>
           <div className="cinema-rail flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
@@ -219,7 +229,7 @@ function VideosPage() {
         </section>}
       </div>
     </main>
-    {showUpload && userId && <UploadModal userId={userId} onClose={() => setShowUpload(false)} onUploaded={() => { setShowUpload(false); void load(); }} />}
+    {showUpload && userId && <UploadModal userId={userId} onClose={() => setShowUpload(false)} onUploaded={() => { setShowUpload(false); setNotice("Your video was submitted for review. It goes live once the Tunevio team approves it."); if (tab === "My Videos") void load(); else setTab("My Videos"); }} />}
     {interview && <div role="dialog" aria-modal="true" aria-label={`Watching ${interview.title}`} className="fixed inset-0 z-50 overflow-y-auto bg-background/95 p-3 backdrop-blur-md sm:p-8" onKeyDown={e => { if (e.key === "Escape") setInterviewId(null); }}>
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 flex items-center justify-between gap-3"><h2 className="min-w-0 break-words text-lg font-semibold">{interview.title}</h2><Button autoFocus variant="secondary" size="icon" aria-label="Close interview" onClick={() => setInterviewId(null)}><X /></Button></div>
@@ -230,12 +240,17 @@ function VideosPage() {
     <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-7 text-xs text-muted-foreground sm:px-10 lg:px-14"><span>TUNEVIO · VIDEO NETWORK</span><div className="flex gap-5"><Link to="/help">Help</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div></footer>
   </div>;
 }
-function Shelf({ title, videos, onPlay, savedIds, onSave, saving }: { title: string; videos: VideoRow[]; onPlay: (v: VideoRow) => void; savedIds: string[]; onSave: (v: VideoRow) => Promise<void>; saving: boolean }) {
+function Shelf({ title, videos, onPlay, savedIds, onSave, saving, onResubmit }: { title: string; videos: VideoRow[]; onPlay: (v: VideoRow) => void; savedIds: string[]; onSave: (v: VideoRow) => Promise<void>; saving: boolean; onResubmit?: (v: VideoRow) => Promise<void> }) {
   const rail = useRef<HTMLDivElement>(null);
   return <section aria-label={title}><div className="mb-4 flex items-center justify-between gap-3"><div className="flex items-center gap-3"><h2 className="text-lg font-semibold sm:text-2xl">{title}</h2></div><div className="flex shrink-0 gap-1"><Button variant="ghost" size="icon" aria-label={`Scroll ${title} left`} disabled={!videos.length} onClick={() => rail.current?.scrollBy({ left: -rail.current.clientWidth * .8, behavior: "smooth" })}><ChevronLeft /></Button><Button variant="ghost" size="icon" aria-label={`Scroll ${title} right`} disabled={!videos.length} onClick={() => rail.current?.scrollBy({ left: rail.current.clientWidth * .8, behavior: "smooth" })}><ChevronRight /></Button></div></div>
     {videos.length ? <div ref={rail} className="cinema-rail -mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-3">{videos.map(v => <article key={v.id} className="group w-[260px] shrink-0 snap-start sm:w-[320px] lg:w-[360px]">
       <div className="relative aspect-video overflow-hidden rounded-md border border-border bg-card"><Button variant="ghost" onClick={() => onPlay(v)} aria-label={`Play ${v.title}`} className="h-full w-full rounded-none p-0 hover:bg-transparent"><VideoThumb v={v} className="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" /><span className="absolute bottom-3 left-3 grid size-9 place-items-center rounded-full bg-background/80 text-foreground"><Play className="size-4" fill="currentColor" /></span></Button><Button size="icon" variant="secondary" title={savedIds.includes(v.id) ? "Remove from My List" : "Add to My List"} aria-label={`${savedIds.includes(v.id) ? "Remove" : "Save"} ${v.title}`} disabled={saving} onClick={() => void onSave(v)} className="absolute bottom-3 right-3 h-9 w-9 rounded-full bg-background/80">{savedIds.includes(v.id) ? <Check /> : <Plus />}</Button></div>
       <Link to="/videos/$id" params={{ id: v.id }} className="mt-3 block break-words text-sm font-semibold leading-snug hover:text-primary">{v.title}</Link><Link to="/artist/$id" params={{ id: v.user_id }} className="mt-1 block text-xs text-muted-foreground hover:text-foreground">{v.artist ?? "Tunevio artist"}</Link>
+      {onResubmit && v.review_status && <div className="mt-2 space-y-2 text-xs">
+        <span className={`inline-block rounded-full border px-2 py-0.5 font-semibold ${v.review_status === "approved" ? "border-primary text-primary" : v.review_status === "rejected" || v.review_status === "removed" ? "border-destructive text-destructive" : "border-border text-brand-silver"}`}>{REVIEW_STATUS_LABELS[v.review_status]}</span>
+        {v.rejection_reason && v.review_status !== "approved" && <p className="break-words text-muted-foreground">Reviewer note: {v.rejection_reason}</p>}
+        {(v.review_status === "needs_revision" || v.review_status === "rejected") && <Button size="sm" variant="secondary" onClick={() => void onResubmit(v)}>Resubmit for review</Button>}
+      </div>}
     </article>)}</div> : <p className="border-b border-border py-5 text-sm text-muted-foreground">{title === "My List" ? "No saved videos yet." : "No videos available in this collection yet."}</p>}
   </section>;
 }
@@ -248,6 +263,11 @@ function UploadModal({ userId, onClose, onUploaded }: { userId: string; onClose:
   const [category, setCategory] = useState<"music" | "sponsored">("music");
   const [genre, setGenre] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [videoType, setVideoType] = useState("");
+  const [tracks, setTracks] = useState<{ id: string; title: string }[]>([]);
+  const [trackId, setTrackId] = useState("");
+  const [projectNotes, setProjectNotes] = useState("");
+  const [rights, setRights] = useState(false);
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const [allowance, setAllowance] = useState<VideoUploadAllowance | null>(null);
@@ -278,6 +298,16 @@ function UploadModal({ userId, onClose, onUploaded }: { userId: string; onClose:
         setAllowance(parseVideoUploadAllowance(data));
       } catch (error) { setErr(error instanceof Error ? error.message : "Could not check your video allowance."); }
       setCheckingAllowance(false);
+    });
+    return () => { active = false; };
+  }, [userId]);
+
+  useEffect(() => {
+    let active = true;
+    supabase.from("play_tracks").select("id, title").eq("artist_user_id", userId).order("created_at", { ascending: false }).limit(200).then(({ data }) => {
+      if (!active) return;
+      const seen = new Set<string>();
+      setTracks((data ?? []).filter(t => { const k = t.title.trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }));
     });
     return () => { active = false; };
   }, [userId]);
@@ -321,6 +351,8 @@ function UploadModal({ userId, onClose, onUploaded }: { userId: string; onClose:
     e.preventDefault();
     if (submitting.current) return;
     if (!file) { setErr("Pick a video file"); return; }
+    const problem = submissionProblem({ videoType: videoType || null, trackId: trackId || null, projectNotes, rightsConfirmed: rights });
+    if (problem) { setErr(problem); return; }
     submitting.current = true;
     setBusy(true); setErr(null);
     const uploadedPaths: string[] = [];
@@ -350,6 +382,8 @@ function UploadModal({ userId, onClose, onUploaded }: { userId: string; onClose:
       user_id: userId, title, artist: artist || null, description: description || null,
       category, storage_path: path, external_url: externalUrl || null,
       thumbnail_path, genre: genre || null,
+      video_type: videoType, track_id: trackId || null, project_notes: trackId ? null : projectNotes.trim(),
+      rights_confirmed_at: new Date().toISOString(),
     });
     if (ins.error) throw new Error(ins.error.message);
     published = true;
@@ -362,7 +396,7 @@ function UploadModal({ userId, onClose, onUploaded }: { userId: string; onClose:
   };
 
   return (
-    <Modal onClose={onClose} title="Upload Video">
+    <Modal onClose={onClose} title="Submit Music Video">
       <form onSubmit={submit} className="space-y-4">
         <div role="status" className="text-sm text-muted-foreground">
           {checkingAllowance ? "Checking upload allowance…" : allowance ? <>
@@ -370,6 +404,25 @@ function UploadModal({ userId, onClose, onUploaded }: { userId: string; onClose:
             <p className="mt-1">Resets {new Date(allowance.resetsAt).toLocaleDateString("en-US", { timeZone: "America/Chicago", month: "long", day: "numeric" })} (Chicago time)</p>
           </> : "Video allowance unavailable."}
         </div>
+        <div className="rounded-md border border-border/30 p-3 text-sm">
+          <p className="font-semibold text-foreground">Music videos only</p>
+          <p className="mt-1 text-muted-foreground">Every video is reviewed before it goes live. Not allowed: {PROHIBITED_CONTENT.join(", ").toLowerCase()}.</p>
+        </div>
+        <label className="block text-sm"><span className="mb-1 block font-semibold">Video type</span>
+          <select required value={videoType} onChange={(e) => setVideoType(e.target.value)} className="w-full bg-card border border-border/20 px-4 py-3 text-foreground focus:border-primary outline-none">
+            <option value="">Choose a music category…</option>
+            {VIDEO_TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
+          </select>
+        </label>
+        <label className="block text-sm"><span className="mb-1 block font-semibold">Song this video is for</span>
+          <select value={trackId} onChange={(e) => setTrackId(e.target.value)} className="w-full bg-card border border-border/20 px-4 py-3 text-foreground focus:border-primary outline-none">
+            <option value="">{tracks.length ? "Not on Tunevio yet (describe below)" : "No songs in your library yet (describe below)"}</option>
+            {tracks.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
+          </select>
+        </label>
+        {!trackId && <textarea aria-label="Music project description" value={projectNotes} onChange={(e) => setProjectNotes(e.target.value)} rows={3} maxLength={1000}
+          placeholder={`Describe the original music project this video belongs to (at least ${MIN_PROJECT_NOTES} characters)`}
+          className="w-full bg-card border border-border/20 px-4 py-3 text-foreground focus:border-primary outline-none" />}
         <input required aria-label="Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title"
           className="w-full bg-card border border-border/20 px-4 py-3 text-foreground focus:border-primary outline-none" />
         <input aria-label="Artist or sponsor" value={artist} onChange={(e) => setArtist(e.target.value)} placeholder="Artist / Sponsor"
@@ -445,10 +498,14 @@ function UploadModal({ userId, onClose, onUploaded }: { userId: string; onClose:
             )}
           </div>
         )}
+        <label className="flex items-start gap-3 text-sm text-muted-foreground">
+          <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} className="mt-1 size-4 shrink-0 accent-primary" />
+          <span>{RIGHTS_STATEMENT}</span>
+        </label>
         {err && <p className="text-primary text-sm">{err}</p>}
         <Button disabled={busy || checkingAllowance || !allowance || allowance.remaining === 0} className="w-full py-3 font-cond font-bold tracking-[0.25em] text-[11px] uppercase text-foreground disabled:opacity-50"
           >
-          {busy ? "Uploading…" : allowance?.remaining === 0 ? "Monthly limit reached" : "Publish"}
+          {busy ? "Uploading…" : allowance?.remaining === 0 ? "Monthly limit reached" : "Submit for review"}
         </Button>
       </form>
     </Modal>

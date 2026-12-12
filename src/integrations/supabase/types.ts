@@ -7533,10 +7533,18 @@ export type Database = {
           genre: string | null
           id: string
           is_published: boolean
+          project_notes: string | null
+          rejection_reason: string | null
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          rights_confirmed_at: string | null
           storage_path: string
           thumbnail_path: string | null
           title: string
+          track_id: string | null
           user_id: string
+          video_type: string | null
         }
         ComputedFields: never
         Insert: {
@@ -7548,10 +7556,18 @@ export type Database = {
           genre?: string | null
           id?: string
           is_published?: boolean
+          project_notes?: string | null
+          rejection_reason?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rights_confirmed_at?: string | null
           storage_path: string
           thumbnail_path?: string | null
           title: string
+          track_id?: string | null
           user_id: string
+          video_type?: string | null
         }
         Update: {
           artist?: string | null
@@ -7562,12 +7578,35 @@ export type Database = {
           genre?: string | null
           id?: string
           is_published?: boolean
+          project_notes?: string | null
+          rejection_reason?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rights_confirmed_at?: string | null
           storage_path?: string
           thumbnail_path?: string | null
           title?: string
+          track_id?: string | null
           user_id?: string
+          video_type?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "videos_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "play_track_boost_totals"
+            referencedColumns: ["track_id"]
+          },
+          {
+            foreignKeyName: "videos_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "play_tracks"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       waitlist_emails: {
         Row: {
