@@ -1,5 +1,9 @@
 # Roadmap
 
+## Restore artwork-first music player
+- [x] Restore square cover artwork in expanded and compact music views; move uploaded-video selections to their existing dedicated pages without changing music counting or access rules
+- [x] Verified real uploaded video frames and advancing playback at 1287px/430px; real song artwork, compact/full views, retained music queue and reciprocal pause handoff passed without runtime errors. All 27 playback/video-access regressions passed; preview build OK. Physical iPhone testing and publishing were not performed.
+
 ## Target-scoped iOS archive signing
 - [x] Replace inline target signing with a tested helper; preserve all identities, dependencies and version settings
 - [x] Verify signing isolation and release/security regressions: 10 Python signing tests, 11 iOS release/refresh tests and 240 security tests passed; add archive signature/team/profile verification before export

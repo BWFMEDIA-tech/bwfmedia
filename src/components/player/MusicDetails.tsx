@@ -4,8 +4,6 @@ import { CheckCircle2, ChevronDown, Heart, Info, ListMusic, Mic2, MoreHorizontal
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { usePlayer, type PlayerTrack } from "@/lib/player-context";
-import { MediaCanvas } from "./MediaCanvas";
-import { VideoPlayerEngagement } from "./VideoPlayerEngagement";
 import { useAuth } from "@/lib/auth-context";
 import { getMyTrackLikes, toggleTrackLike } from "@/lib/track-likes.functions";
 import { SignedImg } from "@/components/ui/signed-img";
@@ -151,7 +149,7 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
             {track.mediaType !== "video" ? <ContentSafetyMenu target={{ targetType: "track", targetId: track.id }} label={track.title} extraItems={<><DropdownMenuItem onSelect={() => void shareMusic(track)}><Share2 /> Share music</DropdownMenuItem><DropdownMenuItem onSelect={() => setCredits(true)}><Info /> Credits</DropdownMenuItem></>} /> : <Button variant="ghost" size="icon" aria-label="Share video" onClick={() => void shareMusic(track)}><Share2 /></Button>}
           </header>}
 
-          {track.mediaType === "video" ? <MediaCanvas track={track} /> : <div className="music-detail-art relative mx-auto aspect-square overflow-hidden rounded-lg bg-secondary"
+          <div className="music-detail-art relative mx-auto aspect-square overflow-hidden rounded-lg bg-secondary"
             data-direction={p.transitionDirection === -1 ? "prev" : "next"}
             data-sliding={sliding}
             onTouchStart={(event) => { const touch = event.touches[0]; if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY }; }}
@@ -181,7 +179,7 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
               />
             ) : <div className="grid h-full place-items-center"><Mic2 className="h-16 w-16 text-muted-foreground" /></div>}
             </div>
-          </div>}
+          </div>
 
           <div className="music-detail-title-row mt-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -235,7 +233,6 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
           </div>
 
           <section className="mt-2" aria-label="Up next queue"><h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><ListMusic className="h-4 w-4" /> Up next · {queue.length}</h2><ol tabIndex={0} aria-label="Playlist songs" className="max-h-64 overflow-y-auto overscroll-contain divide-y divide-border/40">{queue.map((item, index) => <li key={`${item.id}:${index}`} className="grid grid-cols-[24px_minmax(0,1fr)_40px] items-center gap-3 py-3"><span className="text-sm tabular-nums text-muted-foreground">{p.track?.id === item.id && p.isPlaying ? <span className="text-primary">♫</span> : index + 1}</span><Button variant="ghost" className="h-auto min-w-0 justify-start whitespace-normal px-0 py-2 text-left hover:bg-transparent hover:text-primary" disabled={!item.audioUrl && !item.videoUrl} onClick={() => start(item)}><span className="min-w-0"><span className={`block break-words text-base font-semibold ${track.id === item.id ? "text-primary" : "text-foreground"}`}>{item.title}</span><span className="mt-1 block text-sm font-normal text-muted-foreground">{item.artist}</span></span></Button><DropdownMenu><DropdownMenuTrigger asChild><Button size="icon" variant="ghost" aria-label={`Options for ${item.title}`}><MoreHorizontal /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem disabled={!item.audioUrl && !item.videoUrl} onSelect={() => start(item)}><Play /> Play / pause</DropdownMenuItem>{item.mediaType !== "video" && <DropdownMenuItem disabled={saving} onSelect={() => void like(item)}><Heart />{likes.data?.liked.includes(item.id) ? "Remove from saved" : "Save track"}</DropdownMenuItem>}<DropdownMenuItem onSelect={() => void shareMusic(item)}><Share2 /> Share</DropdownMenuItem></DropdownMenuContent></DropdownMenu></li>)}</ol></section>
-          {!inlineTrack && track.mediaType === "video" && <VideoPlayerEngagement key={track.id} videoId={track.id} />}
           {credits && <section className="my-4 border-y border-border/60 py-4"><h2 className="text-sm font-semibold">Track credits</h2><p className="mt-3 text-xs text-muted-foreground">Artist</p><p className="mt-1 text-sm">{track.artist}</p><p className="mt-3 text-xs text-muted-foreground">Additional credits haven’t been provided for this track.</p></section>}
         </div>
         {track.mediaType !== "video" && <MusicOptionsSheet track={track} open={options} onOpenChange={setOptions} liked={liked} saving={saving} onLike={() => void like(track)} onShare={() => void shareMusic(track)} onCredits={() => setCredits(true)} onNavigate={onClose} />}

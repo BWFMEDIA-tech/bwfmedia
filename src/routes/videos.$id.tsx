@@ -12,7 +12,7 @@ import {
   setVideoSaved,
   getSavedVideos,
 } from "@/lib/video-engagement.functions";
-import { MusicDetails } from "@/components/player/MusicDetails";
+import { MusicVideoPlayer } from "@/components/player/MusicVideoPlayer";
 import { VideoComments, CommentAvatar } from "@/components/site/VideoComments";
 import { ArtistStatusBeacon } from "@/components/artist/ArtistStatusBeacon";
 import { Button } from "@/components/ui/button";
@@ -167,7 +167,8 @@ function VideoDetailPage() {
           <h1 className="py-16 text-3xl">Video not found</h1>
         ) : (
           <>
-            <MusicDetails nowPlaying inlineTrack={{ id: v.id, title: v.title, artist: a?.stage_name || v.artist || "Artist", artistId: a?.public_id || v.user_id, audioUrl: "", mediaType: "video", videoUrl: v.storage_path, coverUrl: v.thumbnail_path }} onClose={() => {}} />
+            <MusicVideoPlayer key={v.id} storagePath={v.storage_path} thumbnailPath={v.thumbnail_path} title={v.title} />
+            <h1 className="mt-5 break-words text-2xl font-bold sm:text-3xl">{v.title}</h1>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <span className="rounded-md border border-primary/35 bg-primary/15 px-3 py-1 text-xs font-semibold uppercase text-primary">
                 {v.category}

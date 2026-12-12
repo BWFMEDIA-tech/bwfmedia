@@ -31,7 +31,7 @@
 - Merchandise earnings go entirely to the artist (artist_bps fixed at 10000) and the revenue pool feature (admin Revenue Pool page, live pool ticker) is removed, because the 60/40 split and pool were removed by request; the DB royalty engine stays for artist payouts.
 
 - Edit announcement copies by send timestamp, sender and content after server admin checks; preserve recipients/read state, never resend email.
-- Music details/Now Playing reuse PlayerProvider and persistent GlobalPlayer with real queues, no inferred albums or unapproved downloads. Hide the dock on live/Arena production pages to preserve independent controls.
+- Music views use artwork and the existing PlayerProvider queue; uploaded videos use dedicated signed-media pages without replacing music queues. Hide the dock on live/Arena production pages to preserve independent controls.
 - PWA uses generateSW and one preview-guarded registrar; cache only static offline help/icons and hashed JS/CSS/fonts, never navigation HTML, APIs or media, to protect accounts and realtime. No forced update reloads.
 - Apply imported-reference presentation through semantic global typography/tokens and explicit page classes; preserve existing handlers/data sources and independent live controls, because theme updates must not replace music, financial, account or broadcast functionality.
 - Listener Library reuses the existing public home catalog, authenticated track-likes lookup and PlayerProvider queue; label catalog-limited saved results accurately and never create duplicate music/playlist storage.

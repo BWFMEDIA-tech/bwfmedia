@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSignedVideoUrl } from "@/lib/video-urls";
@@ -9,7 +9,7 @@ import { getSavedVideos, setVideoSaved } from "@/lib/video-engagement.functions"
 import { Button } from "@/components/ui/button";
 import { Upload, Play, Pause, Plus, Check, Search, ChevronLeft, ChevronRight, ArrowLeft, Bookmark, Share2, Volume2, VolumeX, Maximize, ListVideo, Shuffle, Repeat, SkipBack, SkipForward, X, Film, LoaderCircle } from "lucide-react";
 import logo from "@/assets/tunevio-logo.png.asset.json";
-import { usePlayer, type PlayerTrack } from "@/lib/player-context";
+import { usePlayer } from "@/lib/player-context";
 import { OFF_THE_BLOCK_VIDEOS } from "@/lib/off-the-block-videos";
 import { visibleVideoRows } from "@/lib/video-shelf";
 
@@ -100,6 +100,7 @@ function matches(v: VideoRow, pattern: RegExp) { return pattern.test(`${v.title}
 function formatSeconds(n: number) { const t = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0; return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; }
 function VideosPage() {
   const player = usePlayer();
+  const navigate = useNavigate();
   const loadId = useRef(0);
   const [videos, setVideos] = useState<VideoRow[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
@@ -152,8 +153,7 @@ function VideosPage() {
     catch { setError("Your list could not be updated. Please try again."); }
     finally { setSaving(false); }
   };
-  const toTrack = (v: VideoRow): PlayerTrack => ({ id: v.id, title: v.title, artist: v.artist ?? "Tunevio artist", artistId: v.user_id, audioUrl: "", mediaType: "video", videoUrl: v.storage_path, coverUrl: v.thumbnail_path });
-  const playVideo = (v: VideoRow) => { const track = toTrack(v), queue = visibleVideos.map(toTrack); player.play(track, queue); player.openDetails(track, queue); setError(""); };
+  const playVideo = (v: VideoRow) => { void navigate({ to: "/videos/$id", params: { id: v.id } }); };
   const filtered = visibleVideos.filter(v => videoMatchesGenre(v, genre)
     && `${v.title} ${v.artist ?? ""} ${v.description ?? ""}`.toLowerCase().includes(search.trim().toLowerCase())
     && (tab !== "My List" || savedIds.includes(v.id)) && (tab !== "My Videos" || v.user_id === userId));
