@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ArtistMarquee } from "@/components/tunevio/ArtistMarquee";
-import { MicDropHomeSection } from "@/components/tunevio/MicDropHomeSection";
 import { Hero3DLayer } from "@/components/tunevio/Hero3DLayer";
 import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
 import heroRapperPoster from "@/assets/hero-rapper-poster.jpg.asset.json";
@@ -363,10 +362,6 @@ export function LandingPage() {
           </motion.div>
         </div>
       </section>
-
-      <div className="relative mx-auto mb-12 max-w-6xl px-5 sm:px-10">
-        <MicDropHomeSection />
-      </div>
 
       <section className="welcome-poster px-5 sm:px-10 pb-16" aria-label="Tunevio artists, listeners and hosts">
         <div className="mx-auto max-w-6xl">

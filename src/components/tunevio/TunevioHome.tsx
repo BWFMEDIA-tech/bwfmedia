@@ -33,7 +33,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSignedVideoUrl } from "@/lib/video-urls";
 import { SignedImg } from "@/components/ui/signed-img";
 import { ContentRail } from "@/components/tunevio/ContentRail";
-import { MicDropHomeSection } from "@/components/tunevio/MicDropHomeSection";
 import {
   AlbumCard,
   ArtistCard,
@@ -176,8 +175,6 @@ export function TunevioHome() {
           </div>
 
           {chip === "live-hosts" && <MusicLiveHosts />}
-
-          {(chip === "all" || chip === "arena") && <MicDropHomeSection />}
 
           {/* Charts */}
           {show("artists") && (

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Remove Mic Drop No Co-Sign promotion
+- [x] Remove the promotion from Home and the welcome page while preserving other Arena and booking links
+- [x] Disable the No Co-Sign event's active Mic Drop schedule without deleting bookings; exact event update returned booking enabled false
+- [x] Verify both front pages at 430px and 1280px; promotion absent, no horizontal overflow, preview build OK
+
 ## Apple Guideline 4 authentication repair
 - [x] Trace existing website OAuth through the managed broker and verify the unchanged Apple provider callback
 - [x] Add an isolated AuthenticationServices session for installed iOS apps, retaining existing web and email authentication; iOS sync registers the new plugin
