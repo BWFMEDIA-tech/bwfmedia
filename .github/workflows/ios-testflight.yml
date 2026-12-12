@@ -6,7 +6,12 @@ on:
       version:
         description: 'App version, for example 1.0.0 (must exist in App Store Connect)'
         required: true
-        default: '1.0.2'
+        default: '1.0.3'
+        type: string
+      build:
+        description: 'Apple build number; increase after a successful upload'
+        required: true
+        default: '3.3'
         type: string
   push:
     tags: ['ios-v*']
@@ -17,6 +22,8 @@ on:
       - 'native/**'
       - 'capacitor.config.ts'
       - 'scripts/ios/**'
+      - 'scripts/prepare-ios.ts'
+      - 'scripts/configure-ios.py'
 
 permissions:
   contents: read
@@ -56,7 +63,8 @@ jobs:
       APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || '6V4844R2VV' }}
       ASC_KEY_ID: ${{ vars.ASC_KEY_ID || 'V8AKK5Q7AD' }}
       ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID || '59fb9a24-e1c0-4269-a556-63d21cb59df4' }}
-      REQUESTED_VERSION: ${{ inputs.version || '1.0.2' }}
+      REQUESTED_VERSION: ${{ inputs.version || '1.0.3' }}
+      REQUESTED_BUILD: ${{ inputs.build || '3.3' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,9 +79,9 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then VERSION="${GITHUB_REF_NAME#ios-v}"; else VERSION="$REQUESTED_VERSION"; fi
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo '::error::Version must be numeric major.minor.patch'; exit 1; }
           echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
-          # Apple CFBundleVersion permits at most 4 digits, then 2 digits.
-          [[ "$GITHUB_RUN_NUMBER" -le 9999 && "$GITHUB_RUN_ATTEMPT" -le 99 ]] || { echo "::error::Build-number strategy needs renewal"; exit 1; }
-          echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+          # Use the requested Apple build number, not the GitHub workflow run number.
+          [[ "$REQUESTED_BUILD" =~ ^[1-9][0-9]{0,3}(\.[0-9]{1,2}){0,2}$ ]] || { echo '::error::Invalid Apple build number'; exit 1; }
+          echo "BUILD_NUMBER=$REQUESTED_BUILD" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -85,8 +93,7 @@ jobs:
           xcode-version: latest-stable
       - run: bun install --frozen-lockfile
       - name: Sync existing HTTPS app into native project
-        run: bunx cap sync ios
-      - run: python3 -B scripts/configure-ios.py
+        run: bun scripts/prepare-ios.ts
       - name: Install temporary Apple signing credentials
         shell: bash
         env:

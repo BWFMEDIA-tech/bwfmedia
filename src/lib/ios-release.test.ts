@@ -3,6 +3,33 @@ import { describe, expect, it } from 'vitest';
 import config from '../../capacitor.config';
 
 describe('Tunevio native release configuration', () => {
+  it('targets marketing version 1.0.3 in both iOS configurations and the release workflow', () => {
+    const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
+    expect(project.match(/MARKETING_VERSION = ([^;]+);/g)).toEqual([
+      'MARKETING_VERSION = 1.0.3;', 'MARKETING_VERSION = 1.0.3;',
+    ]);
+    const workflow = readFileSync('.github/workflows/ios-testflight.yml', 'utf8');
+    expect(workflow).toContain("default: '1.0.3'");
+    expect(workflow).toContain("REQUESTED_VERSION: ${{ inputs.version || '1.0.3' }}");
+  });
+  it('targets Apple build 3.3 instead of a GitHub run number', () => {
+    const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
+    expect(project.match(/CURRENT_PROJECT_VERSION = ([^;]+);/g)).toEqual([
+      'CURRENT_PROJECT_VERSION = 3.3;', 'CURRENT_PROJECT_VERSION = 3.3;',
+    ]);
+    const workflow = readFileSync('.github/workflows/ios-testflight.yml', 'utf8');
+    expect(workflow).toContain("default: '3.3'");
+    expect(workflow).toContain("REQUESTED_BUILD: ${{ inputs.build || '3.3' }}");
+    expect(workflow).toContain('echo "BUILD_NUMBER=$REQUESTED_BUILD" >> "$GITHUB_ENV"');
+    expect(workflow).not.toContain('BUILD_NUMBER=$GITHUB_RUN_NUMBER');
+  });
+  it('includes the native authentication plugin in Capacitor discovery and Swift linking', () => {
+    const discovered = JSON.parse(readFileSync('ios/App/App/capacitor.config.json', 'utf8')) as { packageClassList: string[] };
+    expect(discovered.packageClassList).toContain('TunevioAuthPlugin');
+    const swiftPackage = readFileSync('ios/App/CapApp-SPM/Package.swift', 'utf8');
+    expect(swiftPackage).toContain('.package(name: "TunevioNativeAuth", path: "../../../node_modules/@tunevio/native-auth")');
+    expect(swiftPackage).toContain('.product(name: "TunevioNativeAuth", package: "TunevioNativeAuth")');
+  });
   it('uses the supplied Apple Team ID unless GitHub overrides it', () => {
     const workflow = readFileSync('.github/workflows/ios-testflight.yml', 'utf8');
     expect(workflow).toContain("APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || '6V4844R2VV' }}");
