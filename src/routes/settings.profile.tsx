@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, Loader2, MapPin, X, Image as ImageIcon, Music, Video as VideoIcon, CheckCircle2, Sparkles, BookText, Share2, Music2, Calendar, Plus, Pencil, Trash2, ShoppingBag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
@@ -10,6 +10,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { listMyEvents, createMyEvent, updateMyEvent, deleteMyEvent, type EventRow } from "@/lib/events.functions";
 import { changedFields } from "@/lib/profile-edits";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ProfilePhotoEditor } from "@/components/profile/ProfilePhotoEditor";
+import { profilePhotoPath, PROFILE_PHOTO } from "@/lib/profile-photo";
+import defaultAvatar from "@/assets/default-artist-avatar.png.asset.json";
 
 export const Route = createFileRoute("/settings/profile")({
   head: () => ({ meta: [
@@ -64,7 +68,8 @@ function ProfileSettingsPage() {
 
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [bannerPreview, setBannerPreview] = useState<string | null>(null);
-  const avatarInput = useRef<HTMLInputElement>(null);
+  const croppedAvatar = useRef<Blob | null>(null);
+  const [photoEditor, setPhotoEditor] = useState(false);
   const bannerInput = useRef<HTMLInputElement>(null);
 
   const [genreOpen, setGenreOpen] = useState(false);
@@ -176,9 +181,8 @@ function ProfileSettingsPage() {
     return () => { cancelled = true; };
   }, [user]);
 
-  const initials = useMemo(() => (displayName || user?.email || "").split(/[\s@]+/).filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase(), [displayName, user?.email]);
 
-  async function uploadImage(file: File, kind: "avatar" | "banner"): Promise<string | null> {
+  async function uploadImage(file: File, kind: "banner"): Promise<string | null> {
     if (!user) return null;
     const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
     const path = `${user.id}/${kind}-${crypto.randomUUID()}.${ext}`;
@@ -187,11 +191,11 @@ function ProfileSettingsPage() {
     return supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl + `?v=${Date.now()}`;
   }
 
-  function handleFile(e: React.ChangeEvent<HTMLInputElement>, kind: "avatar" | "banner") {
+  function handleFile(e: React.ChangeEvent<HTMLInputElement>, kind: "banner") {
     const file = e.target.files?.[0]; if (!file) return;
     if (file.size > 5 * 1024 * 1024) { toast.error("Image must be under 5MB"); return; }
     const url = URL.createObjectURL(file);
-    if (kind === "avatar") setAvatarPreview(url); else setBannerPreview(url);
+    setBannerPreview(url);
   }
 
   function toggleGenre(g: string) {
@@ -203,9 +207,14 @@ function ProfileSettingsPage() {
     setSaving(true);
     try {
     let finalAvatar = avatarUrl; let finalBanner = bannerUrl;
-    if (avatarPreview && avatarInput.current?.files?.[0]) {
-      const up = await uploadImage(avatarInput.current.files[0], "avatar");
-      if (!up) return;
+    if (avatarPreview && croppedAvatar.current) {
+      // Already cropped to the shared square standard in the editor.
+      const photo = croppedAvatar.current;
+      const path = profilePhotoPath(user.id, photo);
+      const { error } = await supabase.storage.from("avatars").upload(path, photo, { contentType: photo.type });
+      if (error) { toast.error(error.message); return; }
+      const up = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl + `?v=${Date.now()}`;
+      croppedAvatar.current = null;
       finalAvatar = up; setAvatarUrl(up); setAvatarPreview(null);
     }
     if (bannerPreview && bannerInput.current?.files?.[0]) {
@@ -273,13 +282,29 @@ function ProfileSettingsPage() {
           <Field title="Profile Photo" hint="This is your profile image">
             <div className="flex flex-wrap items-center gap-4">
               <div className="relative h-20 w-20">
-                <div className="h-full w-full cursor-pointer overflow-hidden rounded-full border border-white/10 bg-gradient-to-br from-primary/30 to-accent/30" onClick={() => avatarInput.current?.click()}>
-                  {(avatarPreview || avatarUrl) ? <SignedImg src={avatarPreview || avatarUrl} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full w-full place-items-center text-xl font-black text-foreground/30">{initials || "?"}</div>}
+                <div className="h-full w-full cursor-pointer overflow-hidden rounded-full border border-white/10 bg-gradient-to-br from-primary/30 to-accent/30" onClick={() => setPhotoEditor(true)}>
+                  {(avatarPreview || avatarUrl) ? <SignedImg src={avatarPreview || avatarUrl} alt="" className="h-full w-full object-cover" /> : <img src={defaultAvatar.url} alt="" className="h-full w-full object-cover" />}
                 </div>
-                <button type="button" aria-label="Change profile photo" onClick={() => avatarInput.current?.click()} className="absolute -top-1 -right-1 grid h-7 w-7 place-items-center rounded-full border border-background bg-accent text-foreground shadow-blood"><Camera className="h-3.5 w-3.5" /></button>
+                <button type="button" aria-label="Change profile photo" onClick={() => setPhotoEditor(true)} className="absolute -top-1 -right-1 grid h-7 w-7 place-items-center rounded-full border border-background bg-accent text-foreground shadow-blood"><Camera className="h-3.5 w-3.5" /></button>
               </div>
-              <div className="text-xs text-foreground/40">JPG, PNG or WEBP. Max 5MB.</div>
-              <input ref={avatarInput} type="file" accept="image/*" className="hidden" onChange={(e) => handleFile(e, "avatar")} />
+              <div className="text-xs text-foreground/40">{PROFILE_PHOTO.summary}</div>
+              <Dialog open={photoEditor} onOpenChange={setPhotoEditor}>
+                <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Profile photo</DialogTitle>
+                    <DialogDescription>Choose a picture, then position it inside the circle.</DialogDescription>
+                  </DialogHeader>
+                  <ProfilePhotoEditor
+                    saveLabel="Use this photo"
+                    onCancel={() => setPhotoEditor(false)}
+                    onSave={async (photo) => {
+                      croppedAvatar.current = photo;
+                      setAvatarPreview((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(photo); });
+                      setPhotoEditor(false);
+                    }}
+                  />
+                </DialogContent>
+              </Dialog>
             </div>
           </Field>
 
@@ -506,7 +531,7 @@ function ProfileSettingsPage() {
             {(bannerPreview || bannerUrl) ? <img src={bannerPreview || bannerUrl} className="absolute inset-0 h-full w-full object-cover" alt="" /> : <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-accent/30" />}
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
             <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 h-20 w-20 overflow-hidden rounded-full border-4 border-background bg-black">
-              {(avatarPreview || avatarUrl) ? <SignedImg src={avatarPreview || avatarUrl} className="h-full w-full object-cover" alt="" /> : <div className="grid h-full w-full place-items-center text-2xl font-black text-foreground/40">{initials}</div>}
+              {(avatarPreview || avatarUrl) ? <SignedImg src={avatarPreview || avatarUrl} className="h-full w-full object-cover" alt="" /> : <img src={defaultAvatar.url} alt="" className="h-full w-full object-cover" />}
               <div className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-foreground"><CheckCircle2 className="h-3 w-3" /></div>
             </div>
           </div>

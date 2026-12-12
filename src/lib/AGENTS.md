@@ -41,3 +41,4 @@
 - Keep TestFlight signing temporary and gate release automation on security tests, because native audio and Apple purchases require a signed iOS binary.
 - Gate video publication in the videos_review_guard database trigger and admin server functions with audit rows; compute screening flags on read from video-moderation.ts, because client inserts and owner updates must never publish an unreviewed video and stored flags can go stale.
 - Uploaded videos play on one element owned by VideoSessionProvider; the video page and VideoMiniPlayer are only hosts it moves between, because a second element would restart playback when minimizing or expanding.
+- Send every profile photo upload through ProfilePhotoEditor and the limits in src/lib/profile-photo.ts, because a second upload path would skip the square crop, size checks and compression.
