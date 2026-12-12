@@ -1223,6 +1223,8 @@ html[data-music-player] body { padding-bottom: calc(var(--bwf-mobile-nav-h, env(
 .tunevio-chat-launcher { bottom: calc(var(--tunevio-launcher-bottom) + 60px); }
 .tunevio-chat-window { bottom: calc(var(--tunevio-launcher-bottom) + 120px); }
 html[data-music-player] { --tunevio-launcher-bottom: calc(var(--bwf-mobile-nav-h, env(safe-area-inset-bottom)) + 104px); }
+.video-mini-player { left: 12px; bottom: var(--tunevio-launcher-bottom); width: min(58vw, 240px); box-shadow: var(--music-shadow); }
+@media (min-width: 768px) { .video-mini-player { left: auto; right: 24px; bottom: calc(var(--tunevio-launcher-bottom) + 64px); width: 340px; } }
 @media (min-width: 768px) {
   :root { --tunevio-launcher-bottom: 24px; }
 }

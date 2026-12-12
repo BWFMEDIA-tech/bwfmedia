@@ -1,61 +1,38 @@
-import { useEffect, useRef, useState } from "react";
-import { signVideoPath } from "@/lib/video-urls";
-import { usePlayer } from "@/lib/player-context";
+import { useEffect, useRef } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useVideoSession } from "@/lib/video-session";
 import { Button } from "@/components/ui/button";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, Minimize2 } from "lucide-react";
 
-/** Dedicated uploaded-video playback, independent of the saved music queue. */
-export function MusicVideoPlayer({ storagePath, thumbnailPath, title }: { storagePath: string; thumbnailPath: string | null; title: string }) {
-  const player = usePlayer();
-  const video = useRef<HTMLVideoElement>(null);
-  const [source, setSource] = useState<string | null>(null);
-  const [poster, setPoster] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0);
+/** Full-size host for the shared uploaded-video element, independent of the saved music queue. */
+export function MusicVideoPlayer({ id, storagePath, thumbnailPath, title }: { id: string; storagePath: string; thumbnailPath: string | null; title: string }) {
+  const { open, mount, minimize, retry, loading, error, current } = useVideoSession();
+  const navigate = useNavigate();
+  const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let active = true;
-    setSource(null);
-    setPoster(null);
-    setError("");
-    setLoading(true);
-    void Promise.all([signVideoPath(storagePath), signVideoPath(thumbnailPath)]).then(([url, image]) => {
-      if (!active) return;
-      setSource(url);
-      setPoster(image);
-      setLoading(false);
-      if (!url) setError("This video could not load. Please try again.");
-    }).catch(() => {
-      if (!active) return;
-      setLoading(false);
-      setError("This video could not load. Please try again.");
-    });
-    return () => { active = false; };
-  }, [storagePath, thumbnailPath, attempt]);
-
+    open({ id, title, storagePath, thumbnailPath });
+  }, [open, id, title, storagePath, thumbnailPath]);
   useEffect(() => {
-    if (player.isPlaying) video.current?.pause();
-  }, [player.isPlaying]);
+    if (!host.current) return;
+    return mount(host.current, 1);
+  }, [mount]);
 
+  const active = current?.id === id;
   return <section aria-label="Video playback">
     <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-background">
-      <video
-        key={`${storagePath}:${attempt}`}
-        ref={video}
-        src={source ?? undefined}
-        poster={poster ?? undefined}
-        controls
-        playsInline
-        preload="metadata"
-        aria-label={title}
-        className="h-full w-full object-contain"
-        onPlay={player.pause}
-        onError={() => { if (source) setError("Video unavailable. Please try again."); }}
-        onLoadedData={() => setError("")}
-      />
-      {loading && <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 bg-background/80 text-muted-foreground"><LoaderCircle className="animate-spin" /> Loading video…</div>}
+      <div ref={host} className="h-full w-full" />
+      {active && loading && <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 bg-background/80 text-muted-foreground"><LoaderCircle className="animate-spin" /> Loading video…</div>}
+      <Button
+        variant="secondary"
+        size="icon"
+        aria-label="Minimize video"
+        className="absolute right-3 top-3 z-10 opacity-90"
+        onClick={() => { minimize(); void navigate({ to: "/videos" }); }}
+      >
+        <Minimize2 />
+      </Button>
     </div>
-    {error && <div role="alert" className="mt-3 flex flex-wrap items-center gap-3 text-sm text-destructive">{error}<Button variant="secondary" size="sm" onClick={() => setAttempt(value => value + 1)}>Try again</Button></div>}
+    {active && error && <div role="alert" className="mt-3 flex flex-wrap items-center gap-3 text-sm text-destructive">{error}<Button variant="secondary" size="sm" onClick={retry}>Try again</Button></div>}
   </section>;
 }

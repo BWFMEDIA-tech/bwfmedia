@@ -24,6 +24,8 @@ import { BattleChallengePopup } from "@/components/play/BattleChallengePopup";
 import { RealtimeHealthBanner } from "@/components/RealtimeHealthBanner";
 import { PlayerProvider } from "@/lib/player-context";
 import { GlobalPlayer } from "@/components/player/GlobalPlayer";
+import { VideoSessionProvider } from "@/lib/video-session";
+import { VideoMiniPlayer } from "@/components/player/VideoMiniPlayer";
 import { MediaSessionSync } from "@/components/player/MediaSessionSync";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -165,6 +167,7 @@ function RootComponent() {
   useEffect(() => { if (installNativeAppMode()) return; void registerTunevioPwa().catch(() => { /* Installation must never interrupt the website. */ }); }, []);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isChrome = pathname !== "/" && !pathname.startsWith("/stream-studio") && !pathname.startsWith("/stream/") && !pathname.startsWith("/stage/") && !pathname.startsWith("/videos") && !pathname.startsWith("/tunevio") && !pathname.startsWith("/admin") && !pathname.startsWith("/artist-dashboard");
+  const hidePlayers = pathname.startsWith("/play") || pathname.startsWith("/stream/") || pathname.startsWith("/stage/") || pathname.startsWith("/stream-studio") || pathname.startsWith("/broadcast/") || pathname === "/go-live";
   const auth = useAuth();
   const showBottomNav = showSignedInMobileNavigation(auth);
   const [queryClient] = useState(() => new QueryClient({
@@ -174,6 +177,7 @@ function RootComponent() {
         <QueryClientProvider client={queryClient}>
       <CartProvider>
         <PlayerProvider>
+          <VideoSessionProvider>
           <MediaSessionSync />
         <ArtistStatusProvider>
         <RealtimeHealthBanner />
@@ -191,7 +195,8 @@ function RootComponent() {
         </div>
         {isChrome && !isNative && pathname === "/home" && <SiteFooter fullWidth />}
         <CartDrawer />
-         <GlobalPlayer hidden={pathname.startsWith("/play") || pathname.startsWith("/stream/") || pathname.startsWith("/stage/") || pathname.startsWith("/stream-studio") || pathname.startsWith("/broadcast/") || pathname === "/go-live"} />
+         <GlobalPlayer hidden={hidePlayers} />
+         <VideoMiniPlayer hidden={hidePlayers} />
         {showBottomNav && <MobileBottomNav />}
         {!["/help", "/go-live", "/messages"].includes(pathname) && !pathname.startsWith("/artist/") && !pathname.startsWith("/store/checkout") && <AssistantLauncher raised={showBottomNav} />}
         <Toaster position="top-center" richColors />
@@ -199,6 +204,7 @@ function RootComponent() {
          <FreestyleChallengePopup />
          <BattleChallengePopup />
         </ArtistStatusProvider>
+          </VideoSessionProvider>
         </PlayerProvider>
       </CartProvider>
     </QueryClientProvider>

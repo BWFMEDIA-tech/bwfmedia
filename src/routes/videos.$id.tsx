@@ -167,7 +167,7 @@ function VideoDetailPage() {
           <h1 className="py-16 text-3xl">Video not found</h1>
         ) : (
           <>
-            <MusicVideoPlayer key={v.id} storagePath={v.storage_path} thumbnailPath={v.thumbnail_path} title={v.title} />
+            <MusicVideoPlayer key={v.id} id={v.id} storagePath={v.storage_path} thumbnailPath={v.thumbnail_path} title={v.title} />
             <h1 className="mt-5 break-words text-2xl font-bold sm:text-3xl">{v.title}</h1>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <span className="rounded-md border border-primary/35 bg-primary/15 px-3 py-1 text-xs font-semibold uppercase text-primary">
