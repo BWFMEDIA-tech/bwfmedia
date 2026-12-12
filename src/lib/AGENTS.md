@@ -42,3 +42,4 @@
 - Gate video publication in the videos_review_guard database trigger and admin server functions with audit rows; compute screening flags on read from video-moderation.ts, because client inserts and owner updates must never publish an unreviewed video and stored flags can go stale.
 - Uploaded videos play on one element owned by VideoSessionProvider; the video page and VideoMiniPlayer are only hosts it moves between, because a second element would restart playback when minimizing or expanding.
 - Send every profile photo upload through ProfilePhotoEditor and the limits in src/lib/profile-photo.ts, because a second upload path would skip the square crop, size checks and compression.
+- Start music inside the tap: PlayerProvider primes its audio element with a silent clip before signing and never lets native session setup block or fail playback, because iOS refuses play() once the tap has expired.
