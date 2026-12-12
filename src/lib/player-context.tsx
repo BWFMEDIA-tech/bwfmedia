@@ -7,8 +7,8 @@ import { incrementTrackPlayCount, updatePlaybackProgress } from "@/lib/play-coun
 
 import { PlaybackProgress } from "@/lib/playback-progress";
 import { signVideoPath } from "@/lib/video-urls";
-import { claimMedia, playbackFailureMessage, settleWithin, SILENT_AUDIO } from "@/lib/player-media";
-import { activateNativeMusic } from "@/lib/native-audio";
+import { claimMedia, playbackFailureMessage, SILENT_AUDIO } from "@/lib/player-media";
+import { PlaybackTrace, errorLabel, mediaErrorLabel, mediaSourceLabel, reportPlaybackFailure } from "@/lib/playback-diagnostics";
 
 /** Fired after a play has been saved; detail = { trackId, playCount }. */
 export const PLAY_COUNT_EVENT = "tunevio:play-count";
@@ -144,6 +144,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // away; the real song then replaces it on that already-allowed element.
   const primingRef = useRef<HTMLMediaElement | null>(null);
   const unlockedRef = useRef(false);
+  // The current attempt to start a song, kept so a failure can say where it stopped.
+  const traceRef = useRef<PlaybackTrace | null>(null);
+  const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const playAudio = useCallback(async (track: PlayerTrack) => {
     const a = track.mediaType === "video" ? videoRef.current : musicRef.current;
     if (!a) return;
@@ -154,36 +157,49 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     a.volume = stateRef.current?.volume ?? 0.8;
     setPlaybackError("");
     const token = ++playTokenRef.current;
+    const trace = new PlaybackTrace(track.id, track.mediaType === "video" ? "video" : "audio");
+    traceRef.current = trace;
+    trace.mark("tap", `paused=${a.paused} unlocked=${unlockedRef.current}`);
+    if (watchdogRef.current) clearTimeout(watchdogRef.current);
+    // A start that never reaches real sound is reported instead of failing silently.
+    watchdogRef.current = setTimeout(() => {
+      if (token !== playTokenRef.current || traceRef.current !== trace) return;
+      trace.mark("no-sound-after-15s");
+      reportPlaybackFailure("stalled", trace, a);
+    }, 15000);
     if (track.mediaType !== "video" && (progressSessionRef.current?.trackId !== track.id || a.ended)) {
       pendingCountRef.current = { token, trackId: track.id };
       progressSessionRef.current = null;
     } else if (pendingCountRef.current) {
       pendingCountRef.current.token = token;
     }
-    // Started now, never allowed to hold playback up: an older app build or a
-    // slow audio session must not stop the song from starting.
-    const nativeSession = track.mediaType === "video" ? null : settleWithin(activateNativeMusic(), 1500);
     if (track.mediaType !== "video" && !unlockedRef.current && a.paused) {
       primingRef.current = a;
       a.src = SILENT_AUDIO;
-      a.play().then(() => { unlockedRef.current = true; }).catch(() => {});
+      a.play().then(() => { unlockedRef.current = true; trace.mark("prime-ok"); }).catch((error) => { trace.mark("prime-failed", errorLabel(error)); });
     }
+    const signStarted = Date.now();
     const src = track.mediaType === "video"
       ? await signVideoPath(track.videoUrl)
       : (await getSignedAudioUrl(track.audioUrl)) ?? track.audioUrl;
-    if (token !== playTokenRef.current || audioRef.current !== a) return;
+    trace.mark("link", `${Date.now() - signStarted}ms ${mediaSourceLabel(src)}${src && src === track.audioUrl && track.mediaType !== "video" ? " unsigned" : ""}`);
+    if (token !== playTokenRef.current || audioRef.current !== a) { trace.mark("replaced"); return; }
     if (primingRef.current === a) { primingRef.current = null; if (!src) a.pause(); }
-    if (!src) { setPlaybackError("This media is unavailable. Please try again."); setState(p => ({ ...p, isPlaying: false })); return; }
+    if (!src) {
+      reportPlaybackFailure("no-link", trace, a);
+      setPlaybackError("This media is unavailable. Please try again."); setState(p => ({ ...p, isPlaying: false })); return;
+    }
     if (a.src !== src) a.src = src;
     try {
-      await nativeSession;
-      if (token !== playTokenRef.current || audioRef.current !== a) return;
+      trace.mark("play-called");
       await a.play();
+      trace.mark("play-ok");
       if (a === musicRef.current) unlockedRef.current = true;
     } catch (error) {
+      trace.mark("play-failed", errorLabel(error));
       if (token !== playTokenRef.current) return;
       const message = playbackFailureMessage(error);
-      if (message) setPlaybackError(message);
+      if (message) { reportPlaybackFailure("play-rejected", trace, a); setPlaybackError(message); }
       setState((p) => ({ ...p, isPlaying: false }));
     }
   }, []);
@@ -231,6 +247,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const onMeta = () => { if (primingRef.current !== a && audioRef.current === a) setState((s) => ({ ...s, duration: Number.isFinite(a.duration) ? a.duration : 0 })); };
     const onPlay = () => { if (primingRef.current !== a && audioRef.current === a) setState((s) => ({ ...s, isPlaying: true })); };
     const onPlaying = () => {
+      if (primingRef.current !== a && audioRef.current === a && a.src !== SILENT_AUDIO) {
+        if (watchdogRef.current) { clearTimeout(watchdogRef.current); watchdogRef.current = null; }
+        traceRef.current?.mark("sound");
+        console.info("[player] playing", traceRef.current?.trackId, traceRef.current?.steps);
+      }
       if (primingRef.current === a || audioRef.current !== a || stateRef.current?.track?.mediaType === "video") return;
       if (a.src === SILENT_AUDIO) return; // the silent starter clip is never a play
       progressSessionRef.current?.progress.resetPosition(a.currentTime, performance.now());
@@ -277,7 +298,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setState((p) => ({ ...p, isPlaying: false }));
       }
     };
-    const onError = () => { if (primingRef.current !== a && audioRef.current === a) { setPlaybackError("This media could not load. Please try again."); setState(s => ({ ...s, isPlaying: false })); } };
+    const onError = () => {
+      if (primingRef.current === a || audioRef.current !== a) return;
+      const trace = traceRef.current;
+      if (trace) { trace.mark("media-error", mediaErrorLabel(a.error)); reportPlaybackFailure("media-error", trace, a); }
+      if (watchdogRef.current) { clearTimeout(watchdogRef.current); watchdogRef.current = null; }
+      setPlaybackError("This media could not load. Please try again."); setState(s => ({ ...s, isPlaying: false }));
+    };
     a.addEventListener("error", onError);
     a.addEventListener("timeupdate", onTime);
     a.addEventListener("loadedmetadata", onMeta);
@@ -320,7 +347,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setState((p) => ({ ...p, track: t, transitionDirection: 1, queue: nextQueue, isPlaying: true, progress: 0, duration: 0 }));
   }, [playAudio]);
 
-  const pause = useCallback(() => { ++playTokenRef.current; audioRef.current?.pause(); setState(s => ({ ...s, isPlaying: false })); }, []);
+  const pause = useCallback(() => {
+    ++playTokenRef.current;
+    if (watchdogRef.current) { clearTimeout(watchdogRef.current); watchdogRef.current = null; }
+    traceRef.current?.mark("paused-by-app");
+    audioRef.current?.pause(); setState(s => ({ ...s, isPlaying: false }));
+  }, []);
 
   const toggle = useCallback(() => {
     const a = audioRef.current; const s = stateRef.current;

@@ -10,7 +10,7 @@
 - Recover assigned Freestyle remote camera subscriptions on publish/reconnect and render muted inline video with gesture retry, because mobile playback must not depend on the separate Studio stage grid being mounted.
 - Batch thumbnail signing through existing endpoints in groups of at most 50 and release public artwork before private queue fallback, because per-image calls and unrelated authorization waits delay visible photos.
 - Discover release thumbnails use the existing video signing hook and a muted first-frame fallback for missing posters, because legacy public bucket URLs cannot display private video images.
-- Native music uses the shared HTML audio player with an iOS session bridge, never a second queue; activate only for music and leave live-room audio ownership intact.
+- Native music uses the shared HTML audio player and the web media-session controls, never a second queue or an app-level audio session, because the page's audio and an app session interrupt each other on iOS; leave live-room audio ownership intact.
 - Apple subscriptions are re-read server-side through RevenueCat for the authenticated account and persisted only after provider ownership checks; never persist sandbox grants in the legacy subscription table because its access helpers do not filter environment.
 - Share the bounded signup-window helper between Home and Discover and select one newest eligible song per artist in New Releases, including only owner-matched profile-library queued uploads, because other queues must stay private.
 
@@ -42,4 +42,4 @@
 - Gate video publication in the videos_review_guard database trigger and admin server functions with audit rows; compute screening flags on read from video-moderation.ts, because client inserts and owner updates must never publish an unreviewed video and stored flags can go stale.
 - Uploaded videos play on one element owned by VideoSessionProvider; the video page and VideoMiniPlayer are only hosts it moves between, because a second element would restart playback when minimizing or expanding.
 - Send every profile photo upload through ProfilePhotoEditor and the limits in src/lib/profile-photo.ts, because a second upload path would skip the square crop, size checks and compression.
-- Start music inside the tap: PlayerProvider primes its audio element with a silent clip before signing and never lets native session setup block or fail playback, because iOS refuses play() once the tap has expired.
+- Start music inside the tap: PlayerProvider primes its audio element with a silent clip before signing and reports failed or stalled starts through playback-diagnostics (signed-in, log only, no tokens), because iOS refuses play() once the tap has expired.

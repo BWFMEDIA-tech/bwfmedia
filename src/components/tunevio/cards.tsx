@@ -259,7 +259,12 @@ export function AlbumCard({
       imageUrl={track.coverUrl}
       badge={badge}
       playing={isCurrent && player.isPlaying}
-      onOpen={() => player.openDetails(toPlayerTrack(track), artistQueue.map(toPlayerTrack))}
+      onOpen={() => {
+        // Tapping the artwork opens the song screen and starts the song in the same tap.
+        const list = artistQueue.map(toPlayerTrack);
+        player.openDetails(toPlayerTrack(track), list);
+        if (!(isCurrent && player.isPlaying)) player.play(toPlayerTrack(track), list);
+      }}
       onPlay={() => {
         if (isCurrent) return player.toggle();
         player.play(toPlayerTrack(track), artistQueue.map(toPlayerTrack));

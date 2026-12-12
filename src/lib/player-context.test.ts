@@ -7,7 +7,9 @@ vi.mock("@/lib/useSignedAudio", () => ({ getSignedAudioUrl: vi.fn(async (url: st
 vi.mock("@/lib/useSignedAvatar", () => ({ preloadSignedImage: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: vi.fn(async () => ({ data: { session: null } })) } } }));
 vi.mock("@/lib/play-counts.functions", () => ({ incrementTrackPlayCount: vi.fn(), updatePlaybackProgress: vi.fn() }));
-vi.mock("@/lib/native-audio", () => ({ activateNativeMusic: vi.fn(async () => {}) }));
+const reported = vi.hoisted(() => ({ issue: vi.fn(async () => ({ ok: true })) }));
+vi.mock("@/lib/playback-diagnostics.functions", () => ({ reportPlaybackIssue: reported.issue }));
+vi.mock("@tunevio/native-audio-session", () => ({ TunevioAudioSession: { activate: vi.fn(() => { throw new Error("music must not start an app audio session"); }) } }));
 vi.mock("@/lib/video-urls", () => ({ signVideoPath: vi.fn(async (url: string) => url) }));
 
 class TestAudio {
@@ -176,5 +178,35 @@ describe("shared video canvas handoff", () => {
     releaseModal();
     expect(player().getVideoElement()?.parentElement).toBe(mini);
     releaseMini();
+  });
+});
+
+describe("starting a song in the iPhone app", () => {
+  it("starts the song without opening a second app audio session", async () => {
+    await start();
+    expect(audio().src).toBe("https://example.test/first.mp3");
+    expect(audio().paused).toBe(false);
+    expect(player().track?.id).toBe("first");
+    expect(player().isPlaying).toBe(true);
+  });
+
+  it("reports a refused start with the steps taken, and tells the listener", async () => {
+    vi.stubGlobal("window", { location: { pathname: "/home" } });
+    vi.stubGlobal("navigator", { userAgent: "iPhone TunevioApp" });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const real = TestAudio.prototype.play;
+    TestAudio.prototype.play = async function (this: TestAudio) {
+      if (this.src.startsWith("data:")) return;
+      throw Object.assign(new Error("denied"), { name: "NotAllowedError" });
+    };
+    try { await start(); } finally { TestAudio.prototype.play = real; warn.mockRestore(); }
+    expect(player().playbackError).toBe("Tap play again to start the music.");
+    expect(player().isPlaying).toBe(false);
+    expect(reported.issue).toHaveBeenCalledOnce();
+    const sent = (reported.issue.mock.calls[0] as unknown as [{ data: { reason: string; inApp: boolean; trackId: string; steps: { step: string }[] } }])[0].data;
+    expect(sent.reason).toBe("play-rejected");
+    expect(sent.inApp).toBe(true);
+    expect(sent.trackId).toBe("first");
+    expect(sent.steps.map((step) => step.step)).toEqual(expect.arrayContaining(["tap", "link", "play-called", "play-failed"]));
   });
 });
