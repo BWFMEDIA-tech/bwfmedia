@@ -36,6 +36,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getSiteNav } from "@/lib/site-nav.functions";
 import { artistDashboardDestination, hasArtistTools } from "@/lib/artist-navigation";
 import { useLiveStageNavigation } from "@/lib/use-live-stage-navigation";
+import { HOME_PATH, homeNavigationPath } from "@/lib/home-navigation";
 
 function HeaderCartButton() {
   const { totalCount, openCart } = useCart();
@@ -78,7 +79,7 @@ const MENU_GROUPS: { key: string; label: string; items: NavItem[] }[] = [
 ];
 
 const DEFAULT_PRIMARY: NavItem[] = [
-  { to: "/", label: "Home", icon: Home },
+  { to: HOME_PATH, label: "Home", icon: Home },
   { to: "/artist-dashboard", label: "Artist Dashboard", icon: LayoutDashboard },
   { to: "/live", label: "Live Stage", icon: Radio },
   { to: "#discover", label: "Discover", icon: Compass },
@@ -110,7 +111,7 @@ export function SiteHeader() {
   // Admin-editable rows (Admin → Navigation Bar); hardcoded defaults apply when none are saved.
   const navQ = useQuery({ queryKey: ["site-nav"], queryFn: () => getSiteNav(), staleTime: 60_000 });
   const rows = (navQ.data?.items ?? []).filter((r) => r.visible).sort((x, y) => x.position - y.position);
-  const toItem = (r: { to_path: string; label: string; icon: string }): NavItem => ({ to: r.to_path, label: r.label, icon: NAV_ICONS[r.icon] ?? Music });
+  const toItem = (r: { to_path: string; label: string; icon: string }): NavItem => ({ to: homeNavigationPath(r.to_path), label: r.label, icon: NAV_ICONS[r.icon] ?? Music });
   const groupItems = (key: string) => {
     const saved = rows.filter((r) => r.slot === key).map(toItem);
     return saved.length || rows.length ? saved : MENU_GROUPS.find((g) => g.key === key)?.items ?? [];
@@ -210,7 +211,7 @@ export function SiteHeader() {
         </button>
 
         {/* Logo */}
-        <RouterLink to="/" className="flex min-w-0 items-center shrink-0 mr-2">
+        <RouterLink to={HOME_PATH} className="flex min-w-0 items-center shrink-0 mr-2">
           <img src={bwfLogo.url} alt="Tunevio" className="h-10 sm:h-11 xl:h-12 w-auto object-contain" />
         </RouterLink>
 

@@ -242,7 +242,7 @@ function PricingPage() {
 
         {tab === "listener" && (
           <div className="mt-12 text-center text-sm text-muted-foreground">
-            Just want the basics? <Link to="/" className="text-foreground underline">Listen free with ads.</Link>
+            Just want the basics? <Link to="/home" className="text-foreground underline">Listen free with ads.</Link>
           </div>
         )}
       </div>

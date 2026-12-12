@@ -154,7 +154,7 @@ function CheckoutReturn() {
                 <Link to="/settings/billing">View my billing</Link>
               </Button>
               <Button asChild variant="outline" className="min-h-12 rounded-full px-6">
-                <Link to="/">Back to Tunevio</Link>
+                <Link to="/home">Back to Tunevio</Link>
               </Button>
             </div>
           </>
@@ -207,7 +207,7 @@ function CheckoutReturn() {
               Thank you. Your Tunevio payment was completed successfully.
             </p>
             <Button asChild className="min-h-12 rounded-full px-8">
-              <Link to="/">Back to Tunevio</Link>
+              <Link to="/home">Back to Tunevio</Link>
             </Button>
           </>
         ) : state.status === "signin" ? (

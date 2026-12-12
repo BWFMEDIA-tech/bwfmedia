@@ -139,7 +139,7 @@ function VideoDetailPage() {
     <div className="min-h-screen bg-background font-body text-foreground">
       <nav className="border-b border-border bg-background/95">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:px-8">
-          <Link to="/" className="min-w-0">
+          <Link to="/home" className="min-w-0">
             <img src={logo.url} alt="Tunevio" className="h-10 w-auto object-contain sm:h-11 xl:h-12" />
           </Link>
           <Button asChild variant="ghost" size="sm">

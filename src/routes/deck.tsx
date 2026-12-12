@@ -111,7 +111,7 @@ function DeckNav() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur bg-black/70 border-b border-border">
       <div className="max-w-7xl mx-auto px-6 md:px-12 py-3 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-3">
+        <Link to="/home" className="flex items-center gap-3">
           <img src={bwfLogo.url} alt="Tunevio" className="w-8 h-8 object-contain" />
           <span className="font-display text-lg md:text-xl tracking-tight text-bone">
             Tunevio

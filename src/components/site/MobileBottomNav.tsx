@@ -10,6 +10,7 @@ import { artistDashboardDestination } from "@/lib/artist-navigation";
 import { UnreadBadge, useUnreadCount } from "@/components/UnreadBadge";
 import { LiveRosterSheet } from "@/components/site/LiveRosterSheet";
 import { useLiveStageNavigation } from "@/lib/use-live-stage-navigation";
+import { HOME_PATH } from "@/lib/home-navigation";
 
 type Tab = {
   to: string;
@@ -19,7 +20,7 @@ type Tab = {
 };
 
 const TABS: Tab[] = [
-  { to: "/", label: "Home", icon: Home, match: (p) => p === "/" || p === "/home" },
+  { to: HOME_PATH, label: "Home", icon: Home, match: (p) => p === HOME_PATH },
   { to: "/messages", label: "Inbox", icon: Inbox, match: (p) => p.startsWith("/messages") },
   { to: "/play", label: "Arena", icon: Swords, match: (p) => p.startsWith("/play") },
   { to: "/live", label: "Watch Now", icon: Tv, match: (p) => p === "/live" },

@@ -269,7 +269,7 @@ export function LandingPage() {
       </div>
       {/* Top bar */}
       <header className="relative z-20 flex items-center justify-between px-5 sm:px-10 py-5">
-        <a href="/" className="flex items-center gap-3" aria-label="Tunevio home">
+        <a href="/home" className="flex items-center gap-3" aria-label="Tunevio home">
           <img
             src={tunevioLogo.url}
             alt="Tunevio"

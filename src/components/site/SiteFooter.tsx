@@ -30,7 +30,7 @@ const menuGroups: Array<{
   {
     title: "Company",
     links: [
-      { label: "Home", to: "/" },
+      { label: "Home", to: "/home" },
       { label: "Why Tunevio", href: "/#why" },
       { label: "Audience", href: "/#audience" },
       { label: "Contact", to: "/contact" },
@@ -82,7 +82,7 @@ export function SiteFooter({ fullWidth = false }: { fullWidth?: boolean }) {
       <div className={`${fullWidth ? "w-full" : "max-w-7xl mx-auto"} px-6 md:px-12 py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6`}>
         {/* Brand column */}
         <div className="lg:col-span-2">
-          <RouterLink to="/" className="inline-flex items-center gap-3">
+          <RouterLink to="/home" className="inline-flex items-center gap-3">
             <img src={bwfLogo.url} alt="Tunevio" className="h-16 w-auto max-w-full object-contain" />
           </RouterLink>
           <p className="mt-4 text-sm text-bone/55 max-w-sm leading-relaxed">

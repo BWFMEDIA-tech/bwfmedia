@@ -1,5 +1,9 @@
 # Roadmap
 
+## Direct Home navigation
+- [x] Point Home buttons, icons and logo links directly to the music homepage, including legacy admin-saved navigation without changing stored rows
+- [x] Eleven navigation tests passed; signed-in Home tabs, saved menus and logo destinations verified at 430px and 1280px; guest sitemap opens the real catalog, fresh web visitors retain the landing page; no runtime errors and preview build OK. Not published or physically tested in TestFlight.
+
 ## Prepare iOS 1.0.3 (3.3)
 - [x] Trigger GitHub workflow on synchronized lovable-sync commit 757f8502; run 48945462704 failed release tests because generated Capacitor config was absent, so upload was skipped
 - [x] Generate native discovery before release tests on clean GitHub checkouts; reproduced absent config, regenerated it and passed 45 release/auth tests, 8 signing tests and 240 security tests

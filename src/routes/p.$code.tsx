@@ -22,7 +22,7 @@ export const Route = createFileRoute("/p/$code")({
 
 function PublicPage() {
   const { page } = Route.useLoaderData();
-  if (!page) return <main className="mx-auto max-w-md px-4 py-20 text-center"><h1 className="text-xl font-bold">This page isn't available</h1><Link to="/" className="mt-4 inline-block text-sm text-primary">Go to Tunevio</Link></main>;
+  if (!page) return <main className="mx-auto max-w-md px-4 py-20 text-center"><h1 className="text-xl font-bold">This page isn't available</h1><Link to="/home" className="mt-4 inline-block text-sm text-primary">Go to Tunevio</Link></main>;
   return (
     <main className="mx-auto w-full max-w-md pb-24">
       <NfcPagePreview full name={page.name} tabs={page.tabs as any} artistName={page.artistName} />

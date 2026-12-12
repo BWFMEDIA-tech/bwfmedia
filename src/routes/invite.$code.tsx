@@ -267,7 +267,7 @@ function NotFound({ reason, code }: { reason: string; code: string }) {
         <h1 className="text-xl font-bold mb-1">Invite Not Found</h1>
         <p className="text-sm text-white/60 mb-4">{message}</p>
         <p className="text-[11px] text-white/40 mb-4">Code: <code className="text-white/60">{code}</code></p>
-        <Link to="/" className="inline-block rounded-lg border border-white/15 px-4 py-2 text-xs font-semibold text-white hover:bg-white/5">
+        <Link to="/home" className="inline-block rounded-lg border border-white/15 px-4 py-2 text-xs font-semibold text-white hover:bg-white/5">
           Back to Tunevio
         </Link>
       </div>

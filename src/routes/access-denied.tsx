@@ -33,7 +33,7 @@ function AccessDenied() {
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Link
-            to="/"
+            to="/home"
             className="rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
           >
             Back to Home

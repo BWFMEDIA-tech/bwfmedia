@@ -204,7 +204,7 @@ function Sidebar() {
     <aside className={cn("relative z-20 hidden lg:flex shrink-0 flex-col gap-2 border-r border-white/5 bg-[#0a0a12] transition-[width] duration-200", collapsed ? "w-[64px] items-center p-2" : "w-[240px] p-4")}>
       <div className={cn("flex w-full items-center", collapsed ? "justify-center py-2" : "justify-between px-2 py-3")}>
         {!collapsed && (
-          <Link to="/" className="text-2xl font-black tracking-tight text-white">Tunevio</Link>
+          <Link to="/home" className="text-2xl font-black tracking-tight text-white">Tunevio</Link>
         )}
         <button
           type="button"
@@ -1130,7 +1130,7 @@ function StreamStudio() {
                     Thumbnail
                   </Button>
                   <CustomizeLayoutButton />
-                  <Link to="/" className="studio-button inline-flex items-center justify-center px-3 lg:hidden">
+                  <Link to="/home" className="studio-button inline-flex items-center justify-center px-3 lg:hidden">
                     Home
                   </Link>
                   <Button variant="outline" className="studio-button w-10 p-0" title="More options" aria-label="More options">

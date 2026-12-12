@@ -78,17 +78,17 @@ function ReturnPage() {
           <CheckCircle2 className="w-14 h-14 mx-auto mb-4 text-emerald-500" />
           <h1 className="text-3xl font-semibold mb-2">Booking confirmed{name ? `, ${name.split(' ')[0]}` : ''}!</h1>
           <p className="text-muted-foreground mb-6">We've received your payment. The Tunevio team will reach out to confirm the schedule.</p>
-          <Button asChild><Link to="/">Back to home</Link></Button>
+          <Button asChild><Link to="/home">Back to home</Link></Button>
         </>)}
         {status === 'pending' && (<>
           <h1 className="text-2xl font-semibold mb-2">Payment confirmation pending</h1>
           <p className="text-muted-foreground mb-6">Your booking has not been confirmed as paid yet. If you already paid, do not pay again while confirmation is pending.</p>
-          <Button asChild><Link to="/">Back to home</Link></Button>
+          <Button asChild><Link to="/home">Back to home</Link></Button>
         </>)}
         {status === 'unknown' && (<>
           <h1 className="text-2xl font-semibold mb-2">No session info</h1>
           <p className="text-muted-foreground mb-6">We couldn't find a payment session in the URL.</p>
-          <Button asChild><Link to="/">Back to home</Link></Button>
+          <Button asChild><Link to="/home">Back to home</Link></Button>
         </>)}
         {status === 'error' && (<>
           <h1 className="text-2xl font-semibold mb-2">Booking confirmation unavailable</h1>

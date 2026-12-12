@@ -184,7 +184,7 @@ function CheckoutCancel() {
             </button>
           ) : null}
           <Link
-            to="/"
+            to="/home"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-bone/30 text-bone font-cond tracking-[0.25em] text-xs uppercase hover:bg-bone/10"
           >
             <ArrowLeft className="w-4 h-4" />

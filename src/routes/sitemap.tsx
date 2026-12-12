@@ -7,7 +7,7 @@ const DESC = "Browse every public Tunevio page: music, live stages, Battle Arena
 
 const groups: Array<{ title: string; links: Array<{ label: string; to: string }> }> = [
   { title: "Music & Streaming", links: [
-    { label: "Home", to: "/" }, { label: "Discover", to: "/discover" }, { label: "Charts", to: "/charts" },
+    { label: "Home", to: "/home" }, { label: "Discover", to: "/discover" }, { label: "Charts", to: "/charts" },
     { label: "Artists", to: "/artists" }, { label: "Leaderboard", to: "/leaderboard" },
   ] },
   { title: "Live & Arena", links: [

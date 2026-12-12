@@ -58,7 +58,7 @@ function PublicProfilePage() {
         <div className="text-center">
           <h1 className="text-2xl font-black tracking-tight">User not found</h1>
           <p className="text-white/50 mt-2 text-sm">This profile may not exist or isn't public yet.</p>
-          <Link to="/" className="mt-6 inline-block text-xs uppercase tracking-widest text-white/60 hover:text-white">Back home</Link>
+          <Link to="/home" className="mt-6 inline-block text-xs uppercase tracking-widest text-white/60 hover:text-white">Back home</Link>
         </div>
       </div>
     );
