@@ -115,7 +115,8 @@
     "world-atlas": "^2.0.2",
     "zod": "^4.4.3",
     "@revenuecat/purchases-capacitor": "^15.1.0",
-    "@tunevio/native-audio-session": "file:./native/tunevio-audio"
+    "@tunevio/native-audio-session": "file:./native/tunevio-audio",
+    "@tunevio/native-auth": "file:./native/tunevio-auth"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.4.1",

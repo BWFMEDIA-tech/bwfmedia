@@ -22,6 +22,10 @@ def validate_profile(profile, team_id, now=None):
         raise ValueError('Provisioning profile does not match the registered Tunevio bundle ID.')
     if entitlements.get('get-task-allow') or profile.get('ProvisionedDevices') or profile.get('ProvisionsAllDevices'):
         raise ValueError('Use an App Store distribution profile, not development, Ad Hoc, or enterprise.')
+    domains = entitlements.get('com.apple.developer.associated-domains', [])
+    required_domains = ['webcredentials:tunevio.com', 'applinks:tunevio.com']
+    if '*' not in domains and not all(domain in domains for domain in required_domains):
+        raise ValueError('Enable Associated Domains on the Tunevio App ID and replace the GitHub App Store provisioning profile before releasing in-app OAuth.')
     uuid = profile.get('UUID')
     if not isinstance(uuid, str) or not uuid:
         raise ValueError('Provisioning profile is missing its UUID.')

@@ -9,7 +9,8 @@ class SigningTests(unittest.TestCase):
         self.profile = {
             'ExpirationDate': datetime.datetime(2027, 12, 9),
             'TeamIdentifier': ['TESTTEAM'], 'ApplicationIdentifierPrefix': ['TESTTEAM'],
-            'Entitlements': {'application-identifier': 'TESTTEAM.com.tunevio.app', 'get-task-allow': False},
+            'Entitlements': {'application-identifier': 'TESTTEAM.com.tunevio.app', 'get-task-allow': False,
+                             'com.apple.developer.associated-domains': ['*']},
             'UUID': 'test-profile',
         }
 
@@ -42,6 +43,20 @@ class SigningTests(unittest.TestCase):
         self.assertEqual(options['provisioningProfiles'], {'com.tunevio.app': 'test-profile'})
         self.assertEqual(options['method'], 'app-store-connect')
         self.assertFalse(options['manageAppVersionAndBuildNumber'])
+
+    def test_associated_domains_required_for_in_app_oauth(self):
+        del self.profile['Entitlements']['com.apple.developer.associated-domains']
+        with self.assertRaisesRegex(ValueError, 'Associated Domains'):
+            validate_profile(self.profile, 'TESTTEAM', self.now)
+
+    def test_exact_oauth_domains_allowed(self):
+        self.profile['Entitlements']['com.apple.developer.associated-domains'] = ['webcredentials:tunevio.com', 'applinks:tunevio.com']
+        self.assertEqual(validate_profile(self.profile, 'TESTTEAM', self.now), 'test-profile')
+
+    def test_unrelated_domains_not_sufficient(self):
+        self.profile['Entitlements']['com.apple.developer.associated-domains'] = ['webcredentials:example.com']
+        with self.assertRaises(ValueError):
+            validate_profile(self.profile, 'TESTTEAM', self.now)
 
 
 if __name__ == '__main__':

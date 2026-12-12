@@ -14,9 +14,9 @@ import { useAuth } from "@/lib/auth-context";
 import { ActivateArtistButton } from "@/components/artist/ActivateArtistButton";
 import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
 import { Button } from "@/components/ui/button";
-import { lovable } from "@/integrations/lovable/index";
 import { finishAccountOAuth } from "@/lib/account-social";
 import { isNativeApp } from "@/lib/native-app";
+import { hasNativeSocialAuth, signInAccountSocial } from "@/lib/account-native-social";
 import { requireSafetyAgreement } from "@/lib/content-safety";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -44,9 +44,9 @@ export const Route = createFileRoute("/signup")({
 const FIELD = "rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors";
 
 function SignupPage() {
-  // Google blocks sign-in inside app web views, which sends users to Safari (App Review 4.0).
-  const [inApp, setInApp] = useState(isNativeApp);
-  useEffect(() => setInApp(isNativeApp()), []);
+  const [inApp, setInApp] = useState(false);
+  const [nativeSocial, setNativeSocial] = useState(false);
+  useEffect(() => { setInApp(isNativeApp()); setNativeSocial(hasNativeSocialAuth()); }, []);
   const auth = useAuth();
   const nav = useNavigate();
   const [step, setStep] = useState<"role" | "details">("role");
@@ -84,7 +84,7 @@ function SignupPage() {
     try {
       // OAuth uses the existing confirmed-account/profile lifecycle. Never grant
       // host or artist privileges from this client-side role picker.
-      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin + "/login" });
+      const result = await signInAccountSocial(provider);
       const outcome = await finishAccountOAuth(result, async () => {
         const { data, error } = await supabase.auth.getUser();
         return { user: data.user, error };
@@ -241,7 +241,7 @@ function SignupPage() {
         )}
 
         {!confirmationPending && <div className="mb-5">
-          {!inApp && (<Button type="button" variant="outline" className="h-11 w-full" data-web-only-auth="" onClick={() => onSocial("google")} disabled={loading || !!socialLoading}>
+          {(!inApp || nativeSocial) && (<Button type="button" variant="outline" className="h-11 w-full" data-web-only-auth={nativeSocial ? undefined : ""} onClick={() => onSocial("google")} disabled={loading || !!socialLoading}>
             {socialLoading === "google" ? "Connecting…" : "Continue with Google"}
           </Button>)}
           <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />

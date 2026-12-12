@@ -72,6 +72,7 @@ import { Route as TunevioRouteImport } from './routes/tunevio'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as UploadRouteImport } from './routes/upload'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as Char91DotwellKnownChar93AppleAppSiteAssociationRouteImport } from './routes/[.well-known]/apple-app-site-association'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
@@ -169,6 +170,7 @@ import { Route as ApiPublicStudioBookingRouteImport } from './routes/api/public/
 import { Route as ArtistStorePagesIndexRouteImport } from './routes/artist-store.pages.index'
 import { Route as ArtistStorePagesPageIdRouteImport } from './routes/artist-store.pages.$pageId'
 import { Route as ArtistIdConnectionsRouteImport } from './routes/artist_.$id.connections'
+import { Route as AuthNativeRequestIdRouteImport } from './routes/auth.native.$requestId'
 import { Route as BroadcastBroadcastIdManageRouteImport } from './routes/broadcast.$broadcastId.manage'
 import { Route as LabelsLabelIdShowcasesRouteImport } from './routes/labels.$labelId.showcases'
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
@@ -498,6 +500,12 @@ const Char91DotmcpChar93ListToolsRoute =
   Char91DotmcpChar93ListToolsRouteImport.update({
     id: '/.mcp/list-tools',
     path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotwellKnownChar93AppleAppSiteAssociationRoute =
+  Char91DotwellKnownChar93AppleAppSiteAssociationRouteImport.update({
+    id: '/.well-known/apple-app-site-association',
+    path: '/.well-known/apple-app-site-association',
     getParentRoute: () => rootRouteImport,
   } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
@@ -992,6 +1000,11 @@ const ArtistIdConnectionsRoute = ArtistIdConnectionsRouteImport.update({
   path: '/artist/$id/connections',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthNativeRequestIdRoute = AuthNativeRequestIdRouteImport.update({
+  id: '/auth/native/$requestId',
+  path: '/auth/native/$requestId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BroadcastBroadcastIdManageRoute =
   BroadcastBroadcastIdManageRouteImport.update({
     id: '/manage',
@@ -1135,6 +1148,7 @@ export interface FileRoutesByFullPath {
   '/unsubscribe': typeof UnsubscribeRoute
   '/upload': typeof UploadRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/apple-app-site-association': typeof Char91DotwellKnownChar93AppleAppSiteAssociationRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
@@ -1231,6 +1245,7 @@ export interface FileRoutesByFullPath {
   '/api/public/studio-booking': typeof ApiPublicStudioBookingRoute
   '/artist-store/pages/$pageId': typeof ArtistStorePagesPageIdRoute
   '/artist/$id/connections': typeof ArtistIdConnectionsRoute
+  '/auth/native/$requestId': typeof AuthNativeRequestIdRoute
   '/broadcast/$broadcastId/manage': typeof BroadcastBroadcastIdManageRoute
   '/labels/$labelId/showcases': typeof LabelsLabelIdShowcasesRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
@@ -1308,6 +1323,7 @@ export interface FileRoutesByTo {
   '/unsubscribe': typeof UnsubscribeRoute
   '/upload': typeof UploadRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/apple-app-site-association': typeof Char91DotwellKnownChar93AppleAppSiteAssociationRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
@@ -1404,6 +1420,7 @@ export interface FileRoutesByTo {
   '/api/public/studio-booking': typeof ApiPublicStudioBookingRoute
   '/artist-store/pages/$pageId': typeof ArtistStorePagesPageIdRoute
   '/artist/$id/connections': typeof ArtistIdConnectionsRoute
+  '/auth/native/$requestId': typeof AuthNativeRequestIdRoute
   '/broadcast/$broadcastId/manage': typeof BroadcastBroadcastIdManageRoute
   '/labels/$labelId/showcases': typeof LabelsLabelIdShowcasesRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
@@ -1485,6 +1502,7 @@ export interface FileRoutesById {
   '/unsubscribe': typeof UnsubscribeRoute
   '/upload': typeof UploadRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/apple-app-site-association': typeof Char91DotwellKnownChar93AppleAppSiteAssociationRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
@@ -1581,6 +1599,7 @@ export interface FileRoutesById {
   '/api/public/studio-booking': typeof ApiPublicStudioBookingRoute
   '/artist-store/pages/$pageId': typeof ArtistStorePagesPageIdRoute
   '/artist_/$id/connections': typeof ArtistIdConnectionsRoute
+  '/auth/native/$requestId': typeof AuthNativeRequestIdRoute
   '/broadcast/$broadcastId/manage': typeof BroadcastBroadcastIdManageRoute
   '/labels/$labelId/showcases': typeof LabelsLabelIdShowcasesRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
@@ -1663,6 +1682,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/upload'
     | '/.mcp/list-tools'
+    | '/.well-known/apple-app-site-association'
     | '/.well-known/oauth-protected-resource'
     | '/admin/analytics'
     | '/admin/announcements'
@@ -1759,6 +1779,7 @@ export interface FileRouteTypes {
     | '/api/public/studio-booking'
     | '/artist-store/pages/$pageId'
     | '/artist/$id/connections'
+    | '/auth/native/$requestId'
     | '/broadcast/$broadcastId/manage'
     | '/labels/$labelId/showcases'
     | '/lovable/email/events'
@@ -1836,6 +1857,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/upload'
     | '/.mcp/list-tools'
+    | '/.well-known/apple-app-site-association'
     | '/.well-known/oauth-protected-resource'
     | '/admin/analytics'
     | '/admin/announcements'
@@ -1932,6 +1954,7 @@ export interface FileRouteTypes {
     | '/api/public/studio-booking'
     | '/artist-store/pages/$pageId'
     | '/artist/$id/connections'
+    | '/auth/native/$requestId'
     | '/broadcast/$broadcastId/manage'
     | '/labels/$labelId/showcases'
     | '/lovable/email/events'
@@ -2012,6 +2035,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/upload'
     | '/.mcp/list-tools'
+    | '/.well-known/apple-app-site-association'
     | '/.well-known/oauth-protected-resource'
     | '/admin/analytics'
     | '/admin/announcements'
@@ -2108,6 +2132,7 @@ export interface FileRouteTypes {
     | '/api/public/studio-booking'
     | '/artist-store/pages/$pageId'
     | '/artist_/$id/connections'
+    | '/auth/native/$requestId'
     | '/broadcast/$broadcastId/manage'
     | '/labels/$labelId/showcases'
     | '/lovable/email/events'
@@ -2189,6 +2214,7 @@ export interface RootRouteChildren {
   UnsubscribeRoute: typeof UnsubscribeRoute
   UploadRoute: typeof UploadRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
+  Char91DotwellKnownChar93AppleAppSiteAssociationRoute: typeof Char91DotwellKnownChar93AppleAppSiteAssociationRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ArtistIdRoute: typeof ArtistIdRoute
   ArtistUpgradeRoute: typeof ArtistUpgradeRoute
@@ -2229,6 +2255,7 @@ export interface RootRouteChildren {
   ApiPublicCheckoutCancellationEmailRoute: typeof ApiPublicCheckoutCancellationEmailRoute
   ApiPublicStudioBookingRoute: typeof ApiPublicStudioBookingRoute
   ArtistIdConnectionsRoute: typeof ArtistIdConnectionsRoute
+  AuthNativeRequestIdRoute: typeof AuthNativeRequestIdRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   PlayAudienceRoomRoute: typeof PlayAudienceRoomRoute
   ApiOauthPlatformCallbackRoute: typeof ApiOauthPlatformCallbackRoute
@@ -2684,6 +2711,13 @@ declare module '@tanstack/react-router' {
       path: '/.mcp/list-tools'
       fullPath: '/.mcp/list-tools'
       preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/apple-app-site-association': {
+      id: '/.well-known/apple-app-site-association'
+      path: '/.well-known/apple-app-site-association'
+      fullPath: '/.well-known/apple-app-site-association'
+      preLoaderRoute: typeof Char91DotwellKnownChar93AppleAppSiteAssociationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/oauth-protected-resource': {
@@ -3365,6 +3399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArtistIdConnectionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/native/$requestId': {
+      id: '/auth/native/$requestId'
+      path: '/auth/native/$requestId'
+      fullPath: '/auth/native/$requestId'
+      preLoaderRoute: typeof AuthNativeRequestIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/broadcast/$broadcastId/manage': {
       id: '/broadcast/$broadcastId/manage'
       path: '/manage'
@@ -3695,6 +3736,8 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribeRoute: UnsubscribeRoute,
   UploadRoute: UploadRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
+  Char91DotwellKnownChar93AppleAppSiteAssociationRoute:
+    Char91DotwellKnownChar93AppleAppSiteAssociationRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ArtistIdRoute: ArtistIdRoute,
@@ -3739,6 +3782,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicCheckoutCancellationEmailRoute,
   ApiPublicStudioBookingRoute: ApiPublicStudioBookingRoute,
   ArtistIdConnectionsRoute: ArtistIdConnectionsRoute,
+  AuthNativeRequestIdRoute: AuthNativeRequestIdRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   PlayAudienceRoomRoute: PlayAudienceRoomRoute,
   ApiOauthPlatformCallbackRoute: ApiOauthPlatformCallbackRoute,

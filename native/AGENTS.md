@@ -1,2 +1,3 @@
 - Generate iOS using Capacitor Swift Package Manager and configure background audio idempotently, because native capabilities require a signed binary rather than a web publish.
 - The music session bridge must not own LiveKit audio or add a second playback engine, because music and live stages have independent controls.
+- Keep installed iOS OAuth in a separate AuthenticationServices bridge with exact HTTPS request-bound callbacks and the existing managed broker; never fall back to external navigation or direct provider-token exchange without verified identity compatibility, because existing accounts and web sign-in must be preserved.

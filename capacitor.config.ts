@@ -7,9 +7,11 @@ const config: CapacitorConfig = {
   server: {
     url: 'https://tunevio.com',
     cleartext: false,
-    // Keep sign-in pages inside the app instead of opening Safari (App Review 4.0).
-    allowNavigation: ['tunevio.com', 'www.tunevio.com', 'oauth.lovable.app', '*.lovable.app', '*.supabase.co', 'appleid.apple.com'],
+    // The main webview stays on Tunevio. Social providers use AuthenticationServices.
+    allowNavigation: ['tunevio.com', 'www.tunevio.com'],
   },
+  // Native auth results contain session credentials; never log bridge traffic.
+  loggingBehavior: 'none',
   appendUserAgent: 'TunevioApp',
   ios: {
     contentInset: 'always',

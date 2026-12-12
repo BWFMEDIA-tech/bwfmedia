@@ -13,7 +13,8 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", exact: "8.4.1"),
         .package(name: "RevenuecatPurchasesCapacitor", path: "../../../node_modules/@revenuecat/purchases-capacitor"),
-        .package(name: "TunevioNativeAudioSession", path: "../../../node_modules/@tunevio/native-audio-session")
+        .package(name: "TunevioNativeAudioSession", path: "../../../node_modules/@tunevio/native-audio-session"),
+        .package(name: "TunevioNativeAuth", path: "../../../node_modules/@tunevio/native-auth")
     ],
     targets: [
         .target(
@@ -22,7 +23,8 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor-swift-pm"),
                 .product(name: "Cordova", package: "capacitor-swift-pm"),
                 .product(name: "RevenuecatPurchasesCapacitor", package: "RevenuecatPurchasesCapacitor"),
-                .product(name: "TunevioNativeAudioSession", package: "TunevioNativeAudioSession")
+                .product(name: "TunevioNativeAudioSession", package: "TunevioNativeAudioSession"),
+                .product(name: "TunevioNativeAuth", package: "TunevioNativeAuth")
             ]
         )
     ]

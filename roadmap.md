@@ -1,5 +1,13 @@
 # Roadmap
 
+## Apple Guideline 4 authentication repair
+- [x] Trace existing website OAuth through the managed broker and verify the unchanged Apple provider callback
+- [x] Add an isolated AuthenticationServices session for installed iOS apps, retaining existing web and email authentication; iOS sync registers the new plugin
+- [x] Validate exact app-return URLs, cancellation and session restoration; 41 authentication/release tests, 8 signing tests and 240 security tests passed; website login/terms guard and old-binary safe failure checked in browser, no runtime errors
+- [ ] Verify native Apple credential exchange compatibility before enabling a browserless Apple sheet; provider ownership/audience configuration is not currently inspectable
+- [ ] Test Apple, Google, email login, registration and cancellation on a physical iPhone; requires a newly signed binary and the owner's device
+- [ ] Publish the association endpoint and website adapter; enable Associated Domains and update the Apple distribution profile before signing the new binary
+
 ## Mini video player handoff
 - [x] Remove the audio/video switch button without changing playback controls
 - [x] Give the shared video a visible mini-player fallback instead of hidden parking when the full player closes

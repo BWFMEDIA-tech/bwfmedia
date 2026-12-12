@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
 import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
 import { accountErrorMessage, safeAccountDestination } from "@/lib/account-access";
@@ -9,6 +8,7 @@ import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
 import { Button } from "@/components/ui/button";
 import { finishAccountOAuth } from "@/lib/account-social";
 import { isNativeApp } from "@/lib/native-app";
+import { hasNativeSocialAuth, signInAccountSocial } from "@/lib/account-native-social";
 
 export const Route = createFileRoute("/login")({
   ssr: false,
@@ -33,9 +33,9 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
-  // Google blocks sign-in inside app web views, which sends users to Safari (App Review 4.0).
-  const [inApp, setInApp] = useState(isNativeApp);
-  useEffect(() => setInApp(isNativeApp()), []);
+  const [inApp, setInApp] = useState(false);
+  const [nativeSocial, setNativeSocial] = useState(false);
+  useEffect(() => { setInApp(isNativeApp()); setNativeSocial(hasNativeSocialAuth()); }, []);
   const nav = useNavigate();
   const { next } = Route.useSearch();
   const [email, setEmail] = useState("");
@@ -81,9 +81,7 @@ function LoginPage() {
     setSocialLoading(provider);
     try {
       try { if (next) sessionStorage.setItem("bwf:post-login", next); } catch { /* Optional storage. */ }
-      const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: window.location.origin + "/login",
-      });
+      const result = await signInAccountSocial(provider);
       const outcome = await finishAccountOAuth(result, async () => {
         const { data, error } = await supabase.auth.getUser();
         return { user: data.user, error };
@@ -97,9 +95,9 @@ function LoginPage() {
       }
       if (outcome.redirected) return;
       await nav({ to: outcome.destination, replace: true });
-    } catch {
+    } catch (error) {
       setSocialLoading(null);
-      toast.error(`Unable to connect to ${provider === "apple" ? "Apple" : "Google"}. Please try again.`);
+      toast.error(error instanceof Error ? error.message : `Unable to connect to ${provider === "apple" ? "Apple" : "Google"}. Please try again.`);
     } finally {
       setSocialLoading(null);
     }
@@ -193,10 +191,10 @@ function LoginPage() {
         <p className="mt-3 mb-6 text-sm text-bone/60">Welcome back to the stage.</p>
 
         <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
-        {!inApp && (<Button
+        {(!inApp || nativeSocial) && (<Button
           type="button"
           variant="outline"
-          data-web-only-auth=""
+          data-web-only-auth={nativeSocial ? undefined : ""}
           onClick={() => onSocial("google")}
           disabled={loading || !!socialLoading}
           className="h-11 w-full"
