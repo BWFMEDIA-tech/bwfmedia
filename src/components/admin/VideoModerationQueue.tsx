@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, X, Film, PencilLine, EyeOff, Music2, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Check, X, Film, PencilLine, EyeOff, Music2, ShieldAlert, ShieldCheck, Volume2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { usePlayer } from "@/lib/player-context";
 import { listVideoModerationQueue, reviewVideo } from "@/lib/video-moderation.functions";
 import { REVIEW_STATUS_LABELS, videoTypeLabel, type ReviewAction, type ReviewStatus } from "@/lib/video-moderation";
 import { useSignedVideoUrl } from "@/lib/video-urls";
@@ -84,12 +86,12 @@ function VideoCard({ video, onChanged }: { video: any; onChanged: () => void }) 
   return (
     <div className="rounded-2xl border border-white/10 bg-[#0d0d18] p-4">
       <div className="grid gap-4 md:grid-cols-[320px_1fr]">
-        <div className="aspect-video overflow-hidden rounded-xl bg-black">
-          {open && src ? <video src={src} controls autoPlay playsInline className="h-full w-full" />
-            : <button onClick={() => setOpen(true)} aria-label={`Preview ${video.title}`} className="relative grid h-full w-full place-items-center">
+        <div>
+          {open && src ? <VideoReviewPreview src={src} title={video.title} />
+            : <div className="aspect-video overflow-hidden rounded-xl bg-black"><button onClick={() => setOpen(true)} aria-label={`Preview ${video.title}`} className="relative grid h-full w-full place-items-center">
                 {thumb ? <img src={thumb} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <Film className="h-8 w-8 text-white/30" />}
                 <span className="relative rounded-full bg-black/70 px-3 py-1.5 text-xs font-bold">{open ? "Loading…" : "Preview video"}</span>
-              </button>}
+              </button></div>}
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -137,4 +139,42 @@ function VideoCard({ video, onChanged }: { video: any; onChanged: () => void }) 
       </div>
     </div>
   );
+}
+
+export function VideoReviewPreview({ src, title }: { src: string; title: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const player = usePlayer();
+  const [error, setError] = useState("");
+
+  async function playWithSound() {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = false;
+    video.volume = 1;
+    setError("");
+    try {
+      // Call directly from the click, not after signing/loading, to unlock browser audio.
+      await video.play();
+    } catch {
+      setError("Playback could not start. Try Play with sound again.");
+    }
+  }
+
+  function pauseOtherAudio() {
+    player.pause();
+    document.querySelectorAll<HTMLVideoElement>("video[data-moderation-preview]").forEach(video => {
+      if (video !== videoRef.current) video.pause();
+    });
+  }
+
+  return <div className="space-y-2">
+    <div className="aspect-video overflow-hidden rounded-lg bg-background">
+      <video ref={videoRef} src={src} controls playsInline preload="metadata"
+        aria-label={`Review ${title}`} data-moderation-preview=""
+        className="h-full w-full object-contain" onPlay={pauseOtherAudio}
+        onError={() => setError("This video could not load. Close the preview and try again.")} />
+    </div>
+    <Button size="sm" onClick={playWithSound}><Volume2 />Play with sound</Button>
+    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+  </div>;
 }
