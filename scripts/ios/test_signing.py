@@ -1,6 +1,8 @@
 import datetime
 import unittest
-from signing import validate_profile, export_options
+from signing import validate_profile, export_options, apply_target_signing
+from pathlib import Path
+import re
 
 
 class SigningTests(unittest.TestCase):
@@ -57,6 +59,24 @@ class SigningTests(unittest.TestCase):
         self.profile['Entitlements']['com.apple.developer.associated-domains'] = ['webcredentials:example.com']
         with self.assertRaises(ValueError):
             validate_profile(self.profile, 'TESTTEAM', self.now)
+
+    def test_manual_signing_only_changes_app_release(self):
+        text = Path('ios/App/App.xcodeproj/project.pbxproj').read_text()
+        signed = apply_target_signing(text, '6V4844R2VV', 'test-profile')
+        release = re.compile(r'\t\t504EC3181FED79650016851F /\* Release \*/ = \{.*?\n\t\t\};', re.S)
+        self.assertEqual(release.sub('', signed), release.sub('', text))
+        block = release.search(signed).group()
+        self.assertIn('CODE_SIGN_STYLE = Manual;', block)
+        self.assertIn('DEVELOPMENT_TEAM = 6V4844R2VV;', block)
+        self.assertIn('"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";', block)
+        self.assertIn('PROVISIONING_PROFILE_SPECIFIER = test-profile;', block)
+        self.assertNotIn('CODE_SIGNING_ALLOWED = NO', signed)
+        self.assertEqual(apply_target_signing(signed, '6V4844R2VV', 'test-profile'), signed)
+
+    def test_signing_rejects_unknown_app_target(self):
+        text = Path('ios/App/App.xcodeproj/project.pbxproj').read_text()
+        with self.assertRaises(ValueError):
+            apply_target_signing(text.replace('PBXNativeTarget "App"', 'PBXNativeTarget "Other"'), 'TESTTEAM', 'test-profile')
 
 
 if __name__ == '__main__':

@@ -1,2 +1,3 @@
 - Package iOS from a dedicated minimal native web directory while loading the existing HTTPS site; gate TestFlight releases on security tests and use ephemeral signing files from GitHub secrets, because server build output and private credentials must never enter native assets or repository history.
 - Refresh installed local native packages through refresh-package before Capacitor sync, because Bun hardlinks can make copying over existing files fail on clean release runners.
+- Apply manual distribution signing only to the App target's Release configuration through signing.py and verify the archived app before export, because Swift Package resource bundles reject provisioning profiles.

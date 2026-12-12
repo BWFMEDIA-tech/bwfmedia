@@ -131,26 +131,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Scope manual signing to the App target only; Swift package bundles (RevenueCat) reject profiles.
-          python3 - <<'PY'
-          import os, re
-          path = "ios/App/App.xcodeproj/project.pbxproj"
-          text = open(path).read()
-          marker = "CODE_SIGN_ENTITLEMENTS = App/App.entitlements;"
-          blocks = [m.start() for m in re.finditer(re.escape(marker), text)]
-          if len(blocks) != 2:
-              raise SystemExit("Expected Debug and Release App target signing blocks")
-          start = text.rfind("buildSettings = {", 0, blocks[1])
-          end = text.index("name = Release;", blocks[1])
-          block = text[start:end].replace("CODE_SIGN_STYLE = Automatic;", (
-              "CODE_SIGN_STYLE = Manual;\n"
-              f"\t\t\t\tDEVELOPMENT_TEAM = {os.environ['APPLE_TEAM_ID']};\n"
-              '\t\t\t\t"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";\n'
-              f"\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = {os.environ['PROFILE_UUID']};"))
-          if "CODE_SIGN_STYLE = Manual;" not in block:
-              raise SystemExit("App target Release signing block not found")
-          open(path, "w").write(text[:start] + block + text[end:])
-          PY
+          # signing.py configured only the App target; packages must not inherit a profile override.
           xcodebuild -project ios/App/App.xcodeproj -scheme App \
             -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Tunevio.xcarchive" \
@@ -158,6 +139,24 @@ jobs:
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" MARKETING_VERSION="$APP_VERSION" \
             OTHER_CODE_SIGN_FLAGS="--keychain $RUNNER_TEMP/tunevio-signing/release.keychain-db" \
             archive
+          APP="$RUNNER_TEMP/Tunevio.xcarchive/Products/Applications/App.app"
+          codesign --verify --deep --strict "$APP"
+          codesign -d --entitlements :- "$APP" > "$RUNNER_TEMP/tunevio-signing/archive-entitlements.plist"
+          security cms -D -i "$APP/embedded.mobileprovision" > "$RUNNER_TEMP/tunevio-signing/archive-profile.plist"
+          python3 - <<'PY'
+          import os, plistlib
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / 'tunevio-signing'
+          profile = plistlib.loads((root / 'archive-profile.plist').read_bytes())
+          entitlements = plistlib.loads((root / 'archive-entitlements.plist').read_bytes())
+          if profile.get('UUID') != os.environ['PROFILE_UUID']:
+              raise SystemExit('Archive provisioning profile mismatch')
+          expected = profile['Entitlements']['application-identifier']
+          if entitlements.get('application-identifier') != expected or entitlements.get('get-task-allow'):
+              raise SystemExit('Archive is not signed for Tunevio App Store distribution')
+          if entitlements.get('com.apple.developer.team-identifier') != os.environ['APPLE_TEAM_ID']:
+              raise SystemExit('Archive signing team mismatch')
+          PY
       - name: Export signed IPA
         shell: bash
         run: |

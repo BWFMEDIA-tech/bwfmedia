@@ -1,5 +1,10 @@
 # Roadmap
 
+## Target-scoped iOS archive signing
+- [x] Replace inline target signing with a tested helper; preserve all identities, dependencies and version settings
+- [x] Verify signing isolation and release/security regressions: 10 Python signing tests, 11 iOS release/refresh tests and 240 security tests passed; add archive signature/team/profile verification before export
+- [ ] Verify real GitHub Xcode archive, distribution signing and upload outcome: run 48958102984 tests the already-synchronized core correction cfaaaa6e for 1.0.3 (3.3); release checks passed, macOS archive job is running. The extracted helper and new archive verification still require repository synchronization and a subsequent workflow run.
+
 ## Direct Home navigation
 - [x] Point Home buttons, icons and logo links directly to the music homepage, including legacy admin-saved navigation without changing stored rows
 - [x] Eleven navigation tests passed; signed-in Home tabs, saved menus and logo destinations verified at 430px and 1280px; guest sitemap opens the real catalog, fresh web visitors retain the landing page; no runtime errors and preview build OK. Not published or physically tested in TestFlight.

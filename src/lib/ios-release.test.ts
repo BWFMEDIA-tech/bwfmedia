@@ -3,6 +3,14 @@ import { describe, expect, it } from 'vitest';
 import config from '../../capacitor.config';
 
 describe('Tunevio native release configuration', () => {
+  it('does not apply provisioning or manual signing overrides to Swift packages', () => {
+    const workflow = readFileSync('.github/workflows/ios-testflight.yml', 'utf8');
+    const archive = workflow.split('xcodebuild -project')[1]?.split('archive\n')[0] ?? '';
+    expect(archive).toContain('-scheme App');
+    expect(archive).not.toMatch(/PROVISIONING_PROFILE_SPECIFIER|CODE_SIGN_STYLE|DEVELOPMENT_TEAM|CODE_SIGN_IDENTITY|CODE_SIGNING_ALLOWED/);
+    expect(workflow).toContain('python3 -B scripts/ios/signing.py');
+    expect(workflow).toContain('codesign --verify --deep --strict');
+  });
   it('generates native plugin discovery before the required release tests on a clean checkout', () => {
     const workflow = readFileSync('.github/workflows/ios-testflight.yml', 'utf8');
     const securityJob = workflow.split('  testflight:')[0] ?? '';
