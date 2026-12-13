@@ -1,5 +1,9 @@
 # Roadmap
 
+## Remove floating 3D welcome decoration
+- [x] Remove the floating spheres, artwork tiles and extra logo from the welcome/sign-in entry without changing the background video, account links or native launch reveal
+- [x] Verified no floating decoration at 430px and 1280px; welcome video retained, Sign In opens /login with Apple/email controls, no runtime errors, preview build OK, and 29 account/entry tests passed; publishing remains pending
+
 ## Short silent native launch reveal
 - [x] Add a two-second, tap-dismissible reveal using the supplied Tunevio icon only in the installed app; preserve existing sign-in/Home routing and load the destination underneath
 - [x] Thirteen launch/routing tests passed; native cold launch to sign-in, automatic/tap dismissal, no navigation replay, loaded logo and desktop/mobile rendering verified at 393px and 1287px with no runtime errors; reduced motion skips the reveal and the public website stays unchanged; preview build OK

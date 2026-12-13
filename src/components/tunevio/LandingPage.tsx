@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ArtistMarquee } from "@/components/tunevio/ArtistMarquee";
-import { Hero3DLayer } from "@/components/tunevio/Hero3DLayer";
 import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
 import heroRapperPoster from "@/assets/hero-rapper-poster.jpg.asset.json";
 import tunevioLogo from "@/assets/tunevio-icon.png.asset.json";
@@ -308,7 +307,6 @@ export function LandingPage() {
           />
           <div className="welcome-hero-shade absolute inset-0" />
         </div>
-        <Hero3DLayer artwork={[landingStudioArtist.url, landingArenaBattle.url, landingDjVote.url, landingLiveCrowd.url]} />
         <div className="relative z-10 mx-auto max-w-4xl text-center">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
