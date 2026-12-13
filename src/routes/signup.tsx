@@ -13,10 +13,8 @@ import { accountErrorMessage } from "@/lib/account-access";
 import { useAuth } from "@/lib/auth-context";
 import { ActivateArtistButton } from "@/components/artist/ActivateArtistButton";
 import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
-import { Button } from "@/components/ui/button";
 import { finishAccountOAuth } from "@/lib/account-social";
-import { isNativeApp } from "@/lib/native-app";
-import { hasNativeSocialAuth, signInAccountSocial } from "@/lib/account-native-social";
+import { signInAccountSocial } from "@/lib/account-native-social";
 import { requireSafetyAgreement } from "@/lib/content-safety";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -44,9 +42,6 @@ export const Route = createFileRoute("/signup")({
 const FIELD = "rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors";
 
 function SignupPage() {
-  const [inApp, setInApp] = useState(false);
-  const [nativeSocial, setNativeSocial] = useState(false);
-  useEffect(() => { setInApp(isNativeApp()); setNativeSocial(hasNativeSocialAuth()); }, []);
   const auth = useAuth();
   const nav = useNavigate();
   const [step, setStep] = useState<"role" | "details">("role");
@@ -74,10 +69,10 @@ function SignupPage() {
   const setField = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setApp((a) => ({ ...a, [k]: e.target.value }));
   const [loading, setLoading] = useState(false);
   const [confirmationPending, setConfirmationPending] = useState(false);
-  const [socialLoading, setSocialLoading] = useState<"google" | "apple" | null>(null);
+  const [socialLoading, setSocialLoading] = useState<"apple" | null>(null);
   const [safetyAccepted, setSafetyAccepted] = useState(false);
 
-  async function onSocial(provider: "google" | "apple") {
+  async function onSocial(provider: "apple") {
     if (loading || socialLoading || auth.user) return;
     try { requireSafetyAgreement(safetyAccepted); } catch (error) { toast.error(error instanceof Error ? error.message : 'Please accept the terms'); return; }
     setSocialLoading(provider);
@@ -241,9 +236,7 @@ function SignupPage() {
         )}
 
         {!confirmationPending && <div className="mb-5">
-          {(!inApp || nativeSocial) && (<Button type="button" variant="outline" className="h-11 w-full" data-web-only-auth={nativeSocial ? undefined : ""} onClick={() => onSocial("google")} disabled={loading || !!socialLoading}>
-            {socialLoading === "google" ? "Connecting…" : "Continue with Google"}
-          </Button>)}
+
           <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
         </div>}
 
