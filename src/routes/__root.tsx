@@ -19,6 +19,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { MobileBottomNav } from "@/components/site/MobileBottomNav";
 import { ProfilePhotoGate } from "@/components/profile/ProfilePhotoGate";
 import { AssistantLauncher } from "@/components/assistant/AssistantLauncher";
+import { showAssistantLauncher } from "@/components/assistant/launcher-visibility";
 import { FreestyleChallengePopup } from "@/components/play/FreestyleChallengePopup";
 import { BattleChallengePopup } from "@/components/play/BattleChallengePopup";
 import { RealtimeHealthBanner } from "@/components/RealtimeHealthBanner";
@@ -200,7 +201,7 @@ function RootComponent() {
          <GlobalPlayer hidden={hidePlayers} />
          <VideoMiniPlayer hidden={hidePlayers} />
         {showBottomNav && !isAccountEntry && <MobileBottomNav />}
-        {!isAccountEntry && !["/help", "/go-live", "/messages"].includes(pathname) && !pathname.startsWith("/artist/") && !pathname.startsWith("/store/checkout") && <AssistantLauncher raised={showBottomNav} />}
+        {showAssistantLauncher(pathname) && <AssistantLauncher raised={showBottomNav} />}
         <Toaster position="top-center" richColors />
         <ProfilePhotoGate />
          <FreestyleChallengePopup />

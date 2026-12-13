@@ -1,5 +1,10 @@
 # Roadmap
 
+## Assistant inside the music app
+- [x] Explain robot credit usage: displaying the icon is free; AI answers use included model usage, then shared workspace credits
+- [x] Hide the floating robot on the public landing page and retain existing app availability and account/tool exclusions
+- [x] Verified public landing/login/signup hide the robot and Home opens the assistant at 430px and 1280px; 28 regression tests passed and preview build OK. Publishing and physical TestFlight checks were not performed.
+
 ## Center account entry pages
 - [x] Remove shared header offset on login/signup and center their cards in the visible viewport; preserve Apple/email authentication
 - [x] Split long signup details into compact steps with existing fields and state retained
