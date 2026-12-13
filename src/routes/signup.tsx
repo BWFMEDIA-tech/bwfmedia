@@ -8,7 +8,7 @@ import avatarDj from "@/assets/signup-avatar-dj.gif.asset.json";
 import avatarHost from "@/assets/signup-avatar-host.gif.asset.json";
 import avatarLabel from "@/assets/signup-avatar-label.gif.asset.json";
 import avatarListener from "@/assets/signup-avatar-listener.gif.asset.json";
-import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
+import { AccountScreen } from "@/components/auth/AccountScreen";
 import { accountErrorMessage } from "@/lib/account-access";
 import { useAuth } from "@/lib/auth-context";
 import { ActivateArtistButton } from "@/components/artist/ActivateArtistButton";
@@ -170,28 +170,7 @@ function SignupPage() {
   </div>;
 
   return (
-    <div className="tunevio-account-screen relative bg-background text-bone">
-      <video
-        className="absolute inset-0 w-full h-full object-cover opacity-90 brightness-150 contrast-110 saturate-115"
-        src={heroRapperVideo.url}
-        autoPlay
-        muted
-        loop
-        playsInline
-      />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/10 to-black/35" />
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: "radial-gradient(60% 50% at 50% 30%, rgba(0,230,255,0.14), transparent 70%)" }}
-      />
-
-      <div data-details={step === "details"} className="tunevio-account-card tunevio-signup-card relative z-10 w-full max-w-sm rounded-2xl border border-border bg-background/35 backdrop-blur-[3px] p-4 sm:p-8">
-        <div className="inline-flex w-fit items-center gap-2 rounded-full bg-blood/90 px-3 py-1 mb-5">
-          <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
-          <span className="font-cond tracking-[0.3em] text-[10px] uppercase text-white font-bold">
-            Tunevio
-          </span>
-        </div>
+    <AccountScreen details={step === "details"} className="tunevio-signup-card">
         <h1 className="font-display text-4xl uppercase text-bone leading-[0.9]">
           {artistEntry ? "Artist" : "Get On"}
           <br />
@@ -354,7 +333,6 @@ function SignupPage() {
           <Checkbox id="signup-safety-agreement" checked={safetyAccepted} onCheckedChange={value => setSafetyAccepted(value === true)} className="mt-1" />
           <label htmlFor="signup-safety-agreement" className="text-xs leading-relaxed text-foreground">I agree to the <Link to="/terms" className="text-primary underline">Terms of Service</Link> and <Link to="/privacy" className="text-primary underline">Privacy Policy</Link>. TUNEVIO has zero tolerance for objectionable content or abusive users.</label>
         </div>}
-      </div>
-    </div>
+    </AccountScreen>
   );
 }

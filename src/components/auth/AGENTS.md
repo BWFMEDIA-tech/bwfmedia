@@ -1,0 +1,1 @@
+- Render every account-entry page (sign-in, signup, password reset) through AccountScreen and list its path in the root layout's account-entry check, because one shared shell keeps a single approved look with no media or glass panels behind the card.

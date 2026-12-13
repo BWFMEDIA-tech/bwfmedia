@@ -167,7 +167,7 @@ function RootComponent() {
   useEffect(() => setIsNative(installNativeAppMode()), []);
   useEffect(() => { if (installNativeAppMode()) return; void registerTunevioPwa().catch(() => { /* Installation must never interrupt the website. */ }); }, []);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isAccountEntry = pathname === "/login" || pathname === "/signup";
+  const isAccountEntry = ["/login", "/signup", "/forgot-password", "/reset-password"].includes(pathname);
   const isChrome = !isAccountEntry && pathname !== "/" && !pathname.startsWith("/stream-studio") && !pathname.startsWith("/stream/") && !pathname.startsWith("/stage/") && !pathname.startsWith("/videos") && !pathname.startsWith("/tunevio") && !pathname.startsWith("/admin") && !pathname.startsWith("/artist-dashboard");
   const hidePlayers = pathname.startsWith("/play") || pathname.startsWith("/stream/") || pathname.startsWith("/stage/") || pathname.startsWith("/stream-studio") || pathname.startsWith("/broadcast/") || pathname === "/go-live";
   const auth = useAuth();

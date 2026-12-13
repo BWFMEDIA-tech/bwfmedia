@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
+import { AccountScreen } from "@/components/auth/AccountScreen";
 import { accountErrorMessage, safeAccountDestination } from "@/lib/account-access";
 import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
 import { Button } from "@/components/ui/button";
@@ -152,28 +152,7 @@ function LoginPage() {
   };
 
   return (
-    <div className="tunevio-account-screen relative bg-background text-bone">
-      <video
-        className="absolute inset-0 w-full h-full object-cover opacity-40"
-        src={heroRapperVideo.url}
-        autoPlay
-        muted
-        loop
-        playsInline
-      />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/80 to-black" />
-      <div
-        className="absolute inset-0 opacity-40 pointer-events-none"
-        style={{ background: "radial-gradient(60% 50% at 50% 30%, rgba(225,29,42,0.35), transparent 70%)" }}
-      />
-
-      <div className="tunevio-account-card relative z-10 w-full max-w-sm rounded-2xl border border-blood/30 bg-background/60 backdrop-blur-md p-4 sm:p-8">
-        <div className="inline-flex w-fit items-center gap-2 rounded-full bg-blood/90 px-3 py-1 mb-5">
-          <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
-          <span className="font-cond tracking-[0.3em] text-[10px] uppercase text-white font-bold">
-            Tunevio
-          </span>
-        </div>
+    <AccountScreen>
         <h1 className="font-display text-4xl uppercase text-bone leading-[0.9]">
           Sign
           <br />
@@ -216,7 +195,6 @@ function LoginPage() {
           <Link to="/forgot-password" className="hover:text-blood transition-colors">Forgot password?</Link>
           <Link to="/signup" className="hover:text-blood transition-colors">Create account</Link>
         </div>
-      </div>
-    </div>
+    </AccountScreen>
   );
 }
