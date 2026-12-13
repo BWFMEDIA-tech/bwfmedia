@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** The single approved account-entry design: solid black screen, solid dark card, no media behind it. */
+/** The single approved account-entry design: black screen with a soft cyan and electric-blue glow, solid dark card, no media behind it. */
 export function AccountScreen({ children, className, details }: { children: ReactNode; className?: string; details?: boolean }) {
   return (
     <div className="tunevio-account-screen text-bone">

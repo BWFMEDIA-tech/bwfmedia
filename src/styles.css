@@ -2151,8 +2151,15 @@ html.native-app .tunevio-welcome { display: none !important; }
   padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
 .tunevio-account-card { min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
-/* One approved account-entry look: solid black, no media or glass behind the card. */
-.tunevio-account-entry, .tunevio-account-screen, .tunevio-account-card { background: #000000; }
+/* One approved account-entry look: black with a soft cyan and electric-blue glow, solid card, no media or glass. */
+.tunevio-account-entry, .tunevio-account-card { background: #000000; }
+.tunevio-account-screen {
+  background:
+    radial-gradient(60% 45% at 0% 0%, oklch(0.82 0.15 205 / 0.34), transparent 70%),
+    radial-gradient(65% 50% at 100% 100%, oklch(0.5 0.26 264 / 0.42), transparent 70%),
+    radial-gradient(40% 30% at 100% 0%, oklch(0.5 0.26 264 / 0.14), transparent 70%),
+    #000000;
+}
 .tunevio-account-card { backdrop-filter: none; }
 .tunevio-signup-personas { padding-block: 10px; margin-bottom: 12px; }
 .tunevio-signup-personas .signup-persona-card { max-width: 150px; }
