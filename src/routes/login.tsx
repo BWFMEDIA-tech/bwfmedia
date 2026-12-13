@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { AccountScreen } from "@/components/auth/AccountScreen";
@@ -153,35 +154,25 @@ function LoginPage() {
 
   return (
     <AccountScreen>
-        <h1 className="font-display text-4xl uppercase text-bone leading-[0.9]">
-          Sign
-          <br />
-          <span
-            className="bg-clip-text text-transparent"
-            style={{ backgroundImage: "var(--gradient-blood)" }}
-          >
-            In.
-          </span>
+        <h1 className="tunevio-account-heading text-center font-bold uppercase text-foreground">
+          Welcome back.<br /><span className="text-primary">Your stage awaits.</span>
         </h1>
-        <p className="mt-3 mb-6 text-sm text-bone/60">Welcome back to the stage.</p>
+        <p className="tunevio-account-subtitle text-center text-muted-foreground">Sign in to your Tunevio account.</p>
 
-        <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
-
-
-        <div className="my-4 flex items-center gap-3">
-          <span className="h-px flex-1 bg-border" />
-          <span className="text-xs text-muted-foreground">or</span>
-          <span className="h-px flex-1 bg-border" />
-        </div>
         <form onSubmit={submit} className="flex flex-col gap-3">
           <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
-            className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
+            className="rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors" />
           <input type="password" required placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)}
-            className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
-          <Button disabled={loading || !!socialLoading} type="submit" className="h-11 w-full">
-            {loading ? "Signing in…" : "Sign in"}
+            className="rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors" />
+          <Button disabled={loading || !!socialLoading} type="submit" className="tunevio-account-continue h-11 w-full">
+            {loading ? "Signing in…" : "Sign in"} <ArrowRight aria-hidden="true" />
           </Button>
         </form>
+
+        <div className="tunevio-account-social">
+          <div className="tunevio-account-divider"><span />OR<span /></div>
+          <AppleSignInButton variant="black" size="compact" className="w-full border border-border" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
+        </div>
 
         {failed && (
           <div className="mt-4 rounded-md border border-blood/40 bg-blood/10 p-3 text-center">

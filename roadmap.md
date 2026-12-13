@@ -245,3 +245,8 @@
 - [ ] Separate Artist, Host, DJ and Label agreement documents: signup currently points to the Terms of Service; needs the owner's legal text
 - [ ] Email to applicants when a decision is made (not built; they see it under Settings, Verification)
 - [ ] Real signup with email confirmation and a real admin approval on the published site
+
+## Reference account page layout
+- [x] Arrange the five existing animated signup cards in the reference grid, with Tunevio branding and selection checkmarks
+- [x] Match sign-in presentation while preserving Apple/email, all signup steps and verification
+- [x] Verified desktop/393px/320px layouts, all five selections and entry to existing details; 35 account regressions passed. No publishing or physical TestFlight check performed.

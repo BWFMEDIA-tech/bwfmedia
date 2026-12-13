@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { ArrowRight, Check } from "lucide-react";
 import { readHostReferral, saveHostReferral } from "@/lib/host-referral";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -24,8 +25,8 @@ type SignupPersona = "artist" | "dj" | "host" | "label" | "listener";
 const SIGNUP_PERSONAS: { key: SignupPersona; role: "artist" | "listener" | "host"; title: string; tagline: string; src: string }[] = [
   { key: "listener", role: "listener", title: "Listener", tagline: "Watch, listen and engage", src: avatarListener.url },
   { key: "artist", role: "artist", title: "Music Artist", tagline: "Create, release and perform", src: avatarArtist.url },
-  { key: "dj", role: "artist", title: "DJ", tagline: "Mix, spin and go live", src: avatarDj.url },
   { key: "host", role: "host", title: "Live Host", tagline: "Host rooms and battles, and earn", src: avatarHost.url },
+  { key: "dj", role: "artist", title: "DJ", tagline: "Mix, spin and go live", src: avatarDj.url },
   { key: "label", role: "artist", title: "Record Label", tagline: "Grow and manage your roster", src: avatarLabel.url },
 ];
 
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/signup")({
   component: SignupPage,
 });
 
-const FIELD = "rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors";
+const FIELD = "rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
 
 function SignupPage() {
   const auth = useAuth();
@@ -182,40 +183,38 @@ function SignupPage() {
 
   return (
     <AccountScreen details={step === "details"} className="tunevio-signup-card">
-        <h1 className="font-display text-4xl uppercase text-bone leading-[0.9]">
-          {artistEntry ? "Artist" : "Get On"}
-          <br />
-          <span
-            className="bg-clip-text text-transparent"
-            style={{ backgroundImage: "var(--gradient-blood)" }}
-          >
-            {artistEntry ? "Sign Up." : "Stage."}
-          </span>
+        <h1 className="tunevio-account-heading text-center font-bold uppercase text-foreground">
+          {step === "details" ? (artistEntry ? "Artist sign up" : "Join Tunevio") : <>
+            Your music. <span className="text-primary">Your stage.</span><br />Your Tunevio.
+          </>}
         </h1>
-        <p className="mt-3 mb-6 text-sm text-bone/85 [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">Your music. Your stage. Your audience.</p>
+        <p className="tunevio-account-subtitle text-center text-muted-foreground">Choose how you want to experience Tunevio.</p>
 
         {!confirmationPending && step === "role" && (
           <>
-            <p className="font-cond tracking-[0.3em] text-[10px] uppercase text-blood font-bold mb-3 [text-shadow:0_1px_10px_rgba(0,0,0,0.9)]">I'm joining as a…</p>
-            <div className="tunevio-signup-personas mt-1 mb-5 flex snap-x snap-mandatory gap-3 overflow-x-auto py-5" role="radiogroup" aria-label="Account type">
+            <div className="tunevio-signup-personas" role="radiogroup" aria-label="Account type">
               {SIGNUP_PERSONAS.map((p) => {
                 const active = persona === p.key;
                 return (
-                  <button
+                  <Button
+                    variant="ghost"
                     key={p.key}
                     type="button"
                     role="radio"
                     aria-checked={active}
                     onClick={() => { setPersona(p.key); setRole(p.role); }}
-                    className={`signup-persona-card relative w-[46%] max-w-[220px] shrink-0 snap-center overflow-hidden rounded-2xl text-left transition-all duration-300 ${active ? "z-10 scale-[1.08] -translate-y-1" : "opacity-80"}`}
+                    className="signup-persona-card tunevio-persona-grid-card"
+                    data-persona={p.key}
+                    aria-label={p.title}
                     data-active={active}
                   >
-                    <img src={p.src} alt={`${p.title} avatar`} loading="lazy" data-crop className="aspect-[3/4] w-full object-cover" />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent p-3">
-                      <div className="font-display text-sm uppercase leading-tight text-bone">{p.title}</div>
-                      <div className="text-[10px] leading-tight text-bone/70">{p.tagline}</div>
-                    </div>
-                  </button>
+                    <img src={p.src} alt={`${p.title} avatar`} loading="lazy" data-crop className="tunevio-persona-image" />
+                    {active && <span className="tunevio-persona-check"><Check aria-hidden="true" /></span>}
+                    <span className="tunevio-persona-caption">
+                      <span className="tunevio-persona-title">{p.title}</span>
+                      <span className="tunevio-persona-tagline">{p.tagline}</span>
+                    </span>
+                  </Button>
                 );
               })}
             </div>
@@ -223,16 +222,16 @@ function SignupPage() {
               type="button"
               disabled={!role}
               onClick={() => { setDetailsPage(0); setStep("details"); }}
-              className="w-full"
+              className="tunevio-account-continue w-full"
             >
-              Continue
+              Continue <ArrowRight aria-hidden="true" />
             </Button>
           </>
         )}
 
-        {!confirmationPending && step === "role" && <div className="mb-5">
-
-          <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
+        {!confirmationPending && step === "role" && <div className="tunevio-account-social">
+          <div className="tunevio-account-divider"><span />OR<span /></div>
+          <AppleSignInButton variant="black" size="compact" className="w-full border border-border" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
         </div>}
 
         {confirmationPending && (
@@ -265,16 +264,16 @@ function SignupPage() {
               void submit(event);
             }} className="flex flex-col gap-3">
               {currentStep && (currentStep.legend ? (
-                <fieldset className="mt-1 flex flex-col gap-3 rounded-md border border-white/10 p-3">
+                <fieldset className="mt-1 flex flex-col gap-3 rounded-md border border-border p-3">
                   <legend className="px-1 text-[10px] uppercase tracking-[0.2em] text-bone/70">{currentStep.legend}</legend>
                   {currentStep.fields.map(renderField)}
                 </fieldset>
               ) : currentStep.fields.map(renderField))}
               {detailsSection === "account" && <>
               <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
-                className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
+                className={FIELD} />
               <input type="password" required minLength={8} placeholder="Password (8+ chars, upper, lower, number)" value={password} onChange={(e) => setPassword(e.target.value)}
-                className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
+                className={FIELD} />
               </>}
               <Button type="submit" disabled={loading || (lastDetailsPage && !safetyAccepted)}>
                 {!lastDetailsPage ? "Continue" : loading ? "Creating…" : "Create account"}
@@ -287,7 +286,7 @@ function SignupPage() {
           Already have an account? <Link to="/login" className="text-blood hover:text-blood-glow transition-colors">Sign in</Link>
         </div>
 
-        {!confirmationPending && (step === "role" || detailsSection === "account") && <div className="mt-4 flex items-start gap-3 border-t border-white/10 pt-4">
+        {!confirmationPending && (step === "role" || detailsSection === "account") && <div className="mt-4 flex items-start gap-3 border-t border-border pt-4">
           <Checkbox id="signup-safety-agreement" checked={safetyAccepted} onCheckedChange={value => setSafetyAccepted(value === true)} className="mt-1" />
           <label htmlFor="signup-safety-agreement" className="text-xs leading-relaxed text-foreground">I agree to the <Link to="/terms" className="text-primary underline">Terms of Service</Link> and <Link to="/privacy" className="text-primary underline">Privacy Policy</Link>. TUNEVIO has zero tolerance for objectionable content or abusive users.</label>
         </div>}
