@@ -5,6 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { validateReturnUrl } from "@/lib/validate-return-url";
 import { avatarObjectPath } from "@/lib/public-artwork";
 import { dedupeArtistTracks } from "@/lib/artist-profile-tracks";
+import { purchasedAudioReference } from "@/lib/pwyw-audio";
 import {
   PWYW_MAX_CENTS,
   PWYW_MIN_CENTS,
@@ -330,38 +331,40 @@ export const confirmPwywCheckout = createServerFn({ method: "POST" })
     }
   });
 
-function audioStoragePath(url: string | null): string | null {
-  if (!url) return null;
-  for (const marker of ["/object/public/artist-audio/", "/object/sign/artist-audio/"]) {
-    const index = url.indexOf(marker);
-    if (index !== -1) return decodeURIComponent(url.slice(index + marker.length).split("?")[0] ?? "");
-  }
-  return url.startsWith("http") ? null : url.replace(/^\/+/, "");
-}
-
 export const listMyPwywPurchases = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data: purchases, error } = await (context.supabase as any).from("digital_music_purchases")
-      .select("id, product_id, product_title, product_type, track_ids, amount_cents, currency, tax_cents, total_collected_cents, status, environment, created_at, paid_at, refunded_at, stripe_session_id")
+      .select("id, artist_user_id, product_id, product_title, product_type, track_ids, amount_cents, currency, tax_cents, total_collected_cents, status, environment, created_at, paid_at, refunded_at, stripe_session_id")
       .eq("buyer_user_id", context.userId).order("created_at", { ascending: false }).limit(200);
     if (error) throw new Error("Your purchases could not be loaded");
     const paidIds = [...new Set((purchases ?? []).filter((purchase: any) => purchase.status === "paid").flatMap((purchase: any) => purchase.track_ids))] as string[];
     if (!paidIds.length) return (purchases ?? []).map((purchase: any) => ({ ...purchase, tracks: [] }));
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { signApprovedMedia } = await import("@/lib/storage/sign-media.server");
     const { data: tracks } = await supabaseAdmin.from("play_tracks").select("id, title, artist_name, artist_user_id, audio_url, cover_url, duration_seconds").in("id", paidIds);
     const signed = await Promise.all((tracks ?? []).map(async (track) => {
-      const path = audioStoragePath(track.audio_url);
-      if (!path) return { ...track, signed_url: null };
-      const { data: url } = await supabaseAdmin.storage.from("artist-audio").createSignedUrl(path, 600);
-      return { ...track, signed_url: url?.signedUrl ?? null };
+      const authorized = (purchases ?? []).some((purchase: any) => purchase.status === "paid"
+        && purchase.track_ids.includes(track.id)
+        && purchasedAudioReference(track.audio_url, track.artist_user_id, purchase.artist_user_id));
+      const reference = authorized ? purchasedAudioReference(track.audio_url, track.artist_user_id, track.artist_user_id ?? "") : null;
+      if (!reference) return { ...track, signed_url: null };
+      const results = await signApprovedMedia({ bucket: "artist-audio", references: [reference], expiresIn: 600,
+        signLegacy: async (paths) => {
+          const path = paths[0];
+          if (!path) return {};
+          const { data: url } = await supabaseAdmin.storage.from("artist-audio").createSignedUrl(path, 600);
+          return { [path]: url?.signedUrl ?? null };
+        },
+      });
+      return { ...track, signed_url: results[reference] ?? null };
     }));
     const trackMap = new Map(signed.map((track) => [track.id, track]));
     return (purchases ?? []).map((purchase: any) => ({
       ...purchase,
       tracks: purchase.status === "paid" ? purchase.track_ids.map((id: string) => {
         const track = trackMap.get(id);
-        return track ? {
+        return track && track.artist_user_id === purchase.artist_user_id ? {
           id: track.id,
           title: track.title,
           artist: track.artist_name,
@@ -397,15 +400,24 @@ export const createPwywDownload = createServerFn({ method: "POST" })
     if (!purchase || !purchase.track_ids.includes(data.trackId)) throw new Error("This purchase does not include that track");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // The purchase snapshot authorizes the track even if its current public visibility changes.
-    const { data: ownedTrack } = await supabaseAdmin.from("play_tracks").select("title, audio_url").eq("id", data.trackId).eq("artist_user_id", purchase.artist_user_id).maybeSingle();
-    const path = audioStoragePath(ownedTrack?.audio_url ?? null);
-    if (!path) throw new Error("This audio file is no longer available");
+    const { data: ownedTrack } = await supabaseAdmin.from("play_tracks").select("title, artist_user_id, audio_url").eq("id", data.trackId).eq("artist_user_id", purchase.artist_user_id).maybeSingle();
+    const reference = purchasedAudioReference(ownedTrack?.audio_url ?? null, ownedTrack?.artist_user_id ?? null, purchase.artist_user_id);
+    if (!reference) throw new Error("This audio file is no longer available");
     const baseName = `${(ownedTrack?.title || "Tunevio track").replace(/[^A-Za-z0-9 _-]/g, "").slice(0, 100) || "Tunevio track"}`;
-    const extension = path.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const extension = reference.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "");
     const filename = extension && extension.length <= 5 ? `${baseName}.${extension}` : baseName;
-    const { data: signed, error } = await supabaseAdmin.storage.from("artist-audio").createSignedUrl(path, 300, { download: filename });
-    if (error || !signed?.signedUrl) throw new Error("A secure download link could not be created");
-    return { url: signed.signedUrl };
+    const { signApprovedMedia } = await import("@/lib/storage/sign-media.server");
+    const results = await signApprovedMedia({ bucket: "artist-audio", references: [reference], expiresIn: 300,
+      signLegacy: async (paths) => {
+        const path = paths[0];
+        if (!path) return {};
+        const { data: signed } = await supabaseAdmin.storage.from("artist-audio").createSignedUrl(path, 300, { download: filename });
+        return { [path]: signed?.signedUrl ?? null };
+      },
+    });
+    const url = results[reference];
+    if (!url) throw new Error("A secure download link could not be created");
+    return { url };
   });
 
 export const refundPwywPurchase = createServerFn({ method: "POST" })

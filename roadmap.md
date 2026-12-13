@@ -1,5 +1,12 @@
 # Roadmap
 
+## Selected security findings
+- [x] Protect purchased audio signing with seller-bound provider-aware references in purchase history and downloads; preserve legacy/R2 providers, paid-only buyer authorization and existing payment records
+- [x] Reinforce label ownership grants across direct member/invitation writes and invite acceptance; verify applied functions/triggers and preserve ordinary manager invitations and owner-approved grants
+- [ ] Artist activation approval decision: awaiting owner confirmation because admin approval changes the existing Become an Artist feature
+- [x] 260 release security tests and 43 focused regression checks passed; preview build OK; four selected findings marked fixed, no other findings changed. Live paid-purchase UI and real-account label invitation flows were not exercised.
+- Scope review: read labels.functions create/revoke invites, set/remove members and accept invites plus create_label, has_label_access and accept_label_invite; the shared database guards enforce the selected ownership boundary. Read purchased-track lookup, checkout/confirmation and payment settlement without modifying them. The independent signed-audio reader remains outside the two selected signing findings and was left unchanged. Existing artist activation and its role grant remain unchanged pending the owner's decision.
+
 ## Assistant inside the music app
 - [x] Explain robot credit usage: displaying the icon is free; AI answers use included model usage, then shared workspace credits
 - [x] Hide the floating robot on the public landing page and retain existing app availability and account/tool exclusions
