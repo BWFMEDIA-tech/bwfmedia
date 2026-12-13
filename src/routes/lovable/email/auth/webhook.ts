@@ -10,9 +10,9 @@ import { ReauthenticationEmail } from '@/lib/email-templates/reauthentication'
 
 // Configuration
 const SITE_NAME = "Tunevio"
-const SENDER_DOMAIN = "notify.www.bwfnetwork.com"
-const ROOT_DOMAIN = "www.bwfnetwork.com"
-const FROM_DOMAIN = "www.bwfnetwork.com"
+const SENDER_DOMAIN = "notify.tunevio.com"
+const ROOT_DOMAIN = "tunevio.com"
+const FROM_DOMAIN = "tunevio.com"
 const SITE_URL = `https://${ROOT_DOMAIN}`
 
 // The SDK handler owns verification, dispatch, and retry semantics; this file
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
       POST: ({ request }) => {
         const handler = createAuthEmailHandler({
           apiKey: process.env['LOVABLE_API_KEY']!,
-          from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+          from: { name: SITE_NAME, address: `noreply@${FROM_DOMAIN}` },
           senderDomain: SENDER_DOMAIN,
           sendUrl: process.env['LOVABLE_SEND_URL'],
           emails: {

@@ -34,9 +34,9 @@
     "@livekit/components-react": "^2.9.21",
     "@livekit/components-styles": "^1.2.0",
     "@lovable.dev/cloud-auth-js": "^1.1.2",
-    "@lovable.dev/email-js": "0.1.0",
+    "@lovable.dev/email-js": "0.17.0",
     "@lovable.dev/mcp-js": "^0.20.0",
-    "@lovable.dev/webhooks-js": "^0.0.1",
+    "@lovable.dev/webhooks-js": "0.0.3",
     "@noble/curves": "1.9.7",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -116,7 +116,8 @@
     "zod": "^4.4.3",
     "@revenuecat/purchases-capacitor": "^15.1.0",
     "@tunevio/native-audio-session": "file:./native/tunevio-audio",
-    "@tunevio/native-auth": "file:./native/tunevio-auth"
+    "@tunevio/native-auth": "file:./native/tunevio-auth",
+    "@react-email/render": "^2.0.10"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.4.1",
