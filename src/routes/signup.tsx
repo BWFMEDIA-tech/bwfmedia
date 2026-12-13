@@ -21,11 +21,11 @@ import { Button } from "@/components/ui/button";
 
 type SignupPersona = "artist" | "dj" | "host" | "label" | "listener";
 const SIGNUP_PERSONAS: { key: SignupPersona; role: "artist" | "listener" | "host"; title: string; tagline: string; src: string }[] = [
+  { key: "listener", role: "listener", title: "Listener", tagline: "Watch, listen and engage", src: avatarListener.url },
   { key: "artist", role: "artist", title: "Music Artist", tagline: "Create, release and perform", src: avatarArtist.url },
   { key: "dj", role: "artist", title: "DJ", tagline: "Mix, spin and go live", src: avatarDj.url },
   { key: "host", role: "host", title: "Live Host", tagline: "Host rooms and battles, and earn", src: avatarHost.url },
   { key: "label", role: "artist", title: "Record Label", tagline: "Grow and manage your roster", src: avatarLabel.url },
-  { key: "listener", role: "listener", title: "Listener", tagline: "Watch, listen and engage", src: avatarListener.url },
 ];
 
 export const Route = createFileRoute("/signup")({
