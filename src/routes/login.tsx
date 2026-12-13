@@ -152,7 +152,7 @@ function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-black text-bone flex items-center justify-center p-4 sm:p-6 overflow-hidden">
+    <div className="tunevio-account-screen relative bg-background text-bone">
       <video
         className="absolute inset-0 w-full h-full object-cover opacity-40"
         src={heroRapperVideo.url}
@@ -167,7 +167,7 @@ function LoginPage() {
         style={{ background: "radial-gradient(60% 50% at 50% 30%, rgba(225,29,42,0.35), transparent 70%)" }}
       />
 
-      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-blood/30 bg-black/60 backdrop-blur-md p-4 sm:p-8">
+      <div className="tunevio-account-card relative z-10 w-full max-w-sm rounded-2xl border border-blood/30 bg-background/60 backdrop-blur-md p-4 sm:p-8">
         <div className="inline-flex w-fit items-center gap-2 rounded-full bg-blood/90 px-3 py-1 mb-5">
           <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
           <span className="font-cond tracking-[0.3em] text-[10px] uppercase text-white font-bold">

@@ -17,6 +17,7 @@ import { finishAccountOAuth } from "@/lib/account-social";
 import { signInAccountSocial } from "@/lib/account-native-social";
 import { requireSafetyAgreement } from "@/lib/content-safety";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 
 type SignupPersona = "artist" | "dj" | "host" | "label" | "listener";
 const SIGNUP_PERSONAS: { key: SignupPersona; role: "artist" | "listener" | "host"; title: string; tagline: string; src: string }[] = [
@@ -45,6 +46,7 @@ function SignupPage() {
   const auth = useAuth();
   const nav = useNavigate();
   const [step, setStep] = useState<"role" | "details">("role");
+  const [detailsPage, setDetailsPage] = useState(0);
   const [role, setRole] = useState<"artist" | "listener" | "host" | null>(null);
   const [persona, setPersona] = useState<SignupPersona | null>(null);
   const [artistEntry, setArtistEntry] = useState(false);
@@ -71,6 +73,9 @@ function SignupPage() {
   const [confirmationPending, setConfirmationPending] = useState(false);
   const [socialLoading, setSocialLoading] = useState<"apple" | null>(null);
   const [safetyAccepted, setSafetyAccepted] = useState(false);
+  const detailsPages = persona === "listener" ? ["profile", "account"] : persona === "artist" ? ["profile", "private", "account"] : ["profile", "application", "private", "account"];
+  const detailsSection = detailsPages[detailsPage];
+  const lastDetailsPage = detailsPage === detailsPages.length - 1;
 
   async function onSocial(provider: "apple") {
     if (loading || socialLoading || auth.user) return;
@@ -165,7 +170,7 @@ function SignupPage() {
   </div>;
 
   return (
-    <div className="relative min-h-screen bg-black text-bone flex items-center justify-center p-4 sm:p-6 overflow-x-hidden">
+    <div className="tunevio-account-screen relative bg-background text-bone">
       <video
         className="absolute inset-0 w-full h-full object-cover opacity-90 brightness-150 contrast-110 saturate-115"
         src={heroRapperVideo.url}
@@ -180,7 +185,7 @@ function SignupPage() {
         style={{ background: "radial-gradient(60% 50% at 50% 30%, rgba(0,230,255,0.14), transparent 70%)" }}
       />
 
-      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-white/10 bg-black/35 backdrop-blur-[3px] p-4 sm:p-8">
+      <div data-details={step === "details"} className="tunevio-account-card tunevio-signup-card relative z-10 w-full max-w-sm rounded-2xl border border-border bg-background/35 backdrop-blur-[3px] p-4 sm:p-8">
         <div className="inline-flex w-fit items-center gap-2 rounded-full bg-blood/90 px-3 py-1 mb-5">
           <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
           <span className="font-cond tracking-[0.3em] text-[10px] uppercase text-white font-bold">
@@ -202,7 +207,7 @@ function SignupPage() {
         {!confirmationPending && step === "role" && (
           <>
             <p className="font-cond tracking-[0.3em] text-[10px] uppercase text-blood font-bold mb-3 [text-shadow:0_1px_10px_rgba(0,0,0,0.9)]">I'm joining as a…</p>
-            <div className="mt-1 mb-5 flex snap-x snap-mandatory gap-3 overflow-x-auto py-5" role="radiogroup" aria-label="Account type">
+            <div className="tunevio-signup-personas mt-1 mb-5 flex snap-x snap-mandatory gap-3 overflow-x-auto py-5" role="radiogroup" aria-label="Account type">
               {SIGNUP_PERSONAS.map((p) => {
                 const active = persona === p.key;
                 return (
@@ -224,18 +229,18 @@ function SignupPage() {
                 );
               })}
             </div>
-            <button
+            <Button
               type="button"
               disabled={!role}
-              onClick={() => setStep("details")}
-              className="w-full rounded-md bg-blood text-white py-3 font-cond font-bold tracking-[0.2em] text-xs uppercase hover:bg-blood-glow transition-colors disabled:opacity-50"
+              onClick={() => { setDetailsPage(0); setStep("details"); }}
+              className="w-full"
             >
               Continue
-            </button>
+            </Button>
           </>
         )}
 
-        {!confirmationPending && <div className="mb-5">
+        {!confirmationPending && step === "role" && <div className="mb-5">
 
           <AppleSignInButton size="compact" className="w-full" onClick={() => onSocial("apple")} disabled={loading || !!socialLoading} aria-busy={socialLoading === "apple"} />
         </div>}
@@ -248,14 +253,25 @@ function SignupPage() {
         )}
         {!confirmationPending && step === "details" && (
           <>
-            <button
+            <Button
               type="button"
-              onClick={() => setStep("role")}
-              className="text-xs text-bone/60 hover:text-blood mb-3 transition-colors"
+              variant="ghost"
+              size="sm"
+              onClick={() => detailsPage > 0 ? setDetailsPage(detailsPage - 1) : setStep("role")}
+              className="mb-2"
             >
-              ← Change account type ({SIGNUP_PERSONAS.find((p) => p.key === persona)?.title ?? role})
-            </button>
-            <form onSubmit={submit} className="flex flex-col gap-3">
+              ← {detailsPage > 0 ? "Back" : "Change account type"}
+            </Button>
+            <p className="mb-2 text-xs text-muted-foreground" aria-live="polite">Step {detailsPage + 1} of {detailsPages.length}</p>
+            <form onSubmit={(event) => {
+              if (!lastDetailsPage) {
+                event.preventDefault();
+                setDetailsPage(detailsPage + 1);
+                return;
+              }
+              void submit(event);
+            }} className="flex flex-col gap-3">
+              {detailsSection === "profile" && <>
               <input required placeholder={role === "listener" ? "Username" : "Display name"} value={displayName} onChange={(e) => setDisplayName(e.target.value)}
                 className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
               {role === "artist" && (
@@ -274,6 +290,8 @@ function SignupPage() {
                   <input required placeholder="Independent or signed?" value={app.signed_status ?? ""} onChange={setField("signed_status")} className={FIELD} />
                   <input placeholder="Secondary genre (optional)" value={app.secondary_genre ?? ""} onChange={setField("secondary_genre")} className={FIELD} />
               </>)}
+              </>}
+              {detailsSection === "application" && <>
               {persona === "dj" && (<>
                   <input required placeholder="Years of DJ experience" value={app.years_experience ?? ""} onChange={setField("years_experience")} className={FIELD} />
                   <input required placeholder="City / region" value={app.city ?? ""} onChange={setField("city")} className={FIELD} />
@@ -292,7 +310,8 @@ function SignupPage() {
                   <input required placeholder="Business type (e.g. indie label, management)" value={app.business_type ?? ""} onChange={setField("business_type")} className={FIELD} />
                   <input required placeholder="Number of artists represented" value={app.roster_size ?? ""} onChange={setField("roster_size")} className={FIELD} />
               </>)}
-              {persona && persona !== "listener" && (
+              </>}
+              {detailsSection === "private" && persona && persona !== "listener" && (
                 <fieldset className="mt-1 flex flex-col gap-3 rounded-md border border-white/10 p-3">
                   <legend className="px-1 text-[10px] uppercase tracking-[0.2em] text-bone/70">Private — reviewed by Tunevio, never shown publicly</legend>
                   <div className="grid grid-cols-2 gap-2">
@@ -314,13 +333,15 @@ function SignupPage() {
                   )}
                 </fieldset>
               )}
+              {detailsSection === "account" && <>
               <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
                 className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
               <input type="password" required minLength={8} placeholder="Password (8+ chars, upper, lower, number)" value={password} onChange={(e) => setPassword(e.target.value)}
                 className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
-              <button disabled={loading || !safetyAccepted} className="rounded-md bg-blood text-white py-3 font-cond font-bold tracking-[0.2em] text-xs uppercase hover:bg-blood-glow transition-colors disabled:opacity-50">
-                {loading ? "Creating…" : "Create account"}
-              </button>
+              </>}
+              <Button type="submit" disabled={loading || (lastDetailsPage && !safetyAccepted)}>
+                {!lastDetailsPage ? "Continue" : loading ? "Creating…" : "Create account"}
+              </Button>
             </form>
           </>
         )}
@@ -329,7 +350,7 @@ function SignupPage() {
           Already have an account? <Link to="/login" className="text-blood hover:text-blood-glow transition-colors">Sign in</Link>
         </div>
 
-        {!confirmationPending && <div className="mt-4 flex items-start gap-3 border-t border-white/10 pt-4">
+        {!confirmationPending && (step === "role" || detailsSection === "account") && <div className="mt-4 flex items-start gap-3 border-t border-white/10 pt-4">
           <Checkbox id="signup-safety-agreement" checked={safetyAccepted} onCheckedChange={value => setSafetyAccepted(value === true)} className="mt-1" />
           <label htmlFor="signup-safety-agreement" className="text-xs leading-relaxed text-foreground">I agree to the <Link to="/terms" className="text-primary underline">Terms of Service</Link> and <Link to="/privacy" className="text-primary underline">Privacy Policy</Link>. TUNEVIO has zero tolerance for objectionable content or abusive users.</label>
         </div>}

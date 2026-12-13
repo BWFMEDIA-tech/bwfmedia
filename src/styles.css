@@ -2143,3 +2143,38 @@ html.native-app [data-web-only-auth] { display: none !important; }
 
 /* Inside the app, the welcome page is never shown; entry goes to Sign In or Home. */
 html.native-app .tunevio-welcome { display: none !important; }
+
+/* Account entry owns the visible viewport, not the shared header offset. */
+.tunevio-account-entry { height: 100svh; height: 100dvh; overflow: hidden; }
+.tunevio-account-screen {
+  height: 100%; min-height: 0; display: grid; place-items: center; overflow: hidden;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.tunevio-account-card { min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.tunevio-signup-personas { padding-block: 10px; margin-bottom: 12px; }
+.tunevio-signup-personas .signup-persona-card { max-width: 150px; }
+.tunevio-signup-card > h1 + p { margin-bottom: 16px; }
+@media (max-height: 740px) {
+  .tunevio-account-card { padding: 14px; }
+  .tunevio-account-card > div:first-child { margin-bottom: 10px; }
+  .tunevio-account-card h1 { font-size: 30px; }
+  .tunevio-account-card > h1 + p { margin-top: 8px; margin-bottom: 12px; }
+  .tunevio-account-card > .mt-5 { margin-top: 12px; }
+  .tunevio-account-card > .mt-4 { margin-top: 10px; padding-top: 10px; }
+  .tunevio-signup-personas { padding-block: 6px; margin-bottom: 10px; }
+  .tunevio-signup-personas .signup-persona-card { max-width: 110px; }
+  .tunevio-signup-card form { gap: 8px; }
+  .tunevio-signup-card > .mb-5 { margin-bottom: 12px; }
+}
+.tunevio-signup-card input { min-width: 0; width: 100%; }
+.tunevio-signup-card input[type="checkbox"] { width: auto; }
+.tunevio-signup-card[data-details="true"] > div:first-child,
+.tunevio-signup-card[data-details="true"] > h1 + p { display: none; }
+.tunevio-signup-card[data-details="true"] h1 br { display: none; }
+.tunevio-signup-card[data-details="true"] h1 span { margin-left: 6px; }
+@media (max-height: 620px) {
+  .tunevio-signup-card h1 br { display: none; }
+  .tunevio-signup-card h1 span { margin-left: 6px; }
+  .tunevio-signup-personas .signup-persona-card { max-width: 88px; }
+  .tunevio-signup-personas .signup-persona-card > div { padding: 6px; }
+}

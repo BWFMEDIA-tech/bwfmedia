@@ -1,5 +1,10 @@
 # Roadmap
 
+## Center account entry pages
+- [x] Remove shared header offset on login/signup and center their cards in the visible viewport; preserve Apple/email authentication
+- [x] Split long signup details into compact steps with existing fields and state retained
+- [x] Verified zero page/card scrolling and centered cards at 320×568, 375×667, 393×852, 430×932 and 1280×1800; all five signup types fit at every step with backward navigation at 320px/393px/1280px; 21 account regressions passed and preview build OK. Keyboard-constrained screens retain accessible internal overflow. Publishing and physical TestFlight verification were not performed.
+
 ## TestFlight placeholder icon
 - [x] Identify correct saved Tunevio artwork and add icon regeneration after every native project sync, with Pillow available in both release jobs
 - [x] Native preparation generated the supplied Tunevio icon; visually checked the iPhone icon, 14 release/refresh tests and 10 signing tests passed, preview build OK

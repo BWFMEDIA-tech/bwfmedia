@@ -167,7 +167,8 @@ function RootComponent() {
   useEffect(() => setIsNative(installNativeAppMode()), []);
   useEffect(() => { if (installNativeAppMode()) return; void registerTunevioPwa().catch(() => { /* Installation must never interrupt the website. */ }); }, []);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isChrome = pathname !== "/" && !pathname.startsWith("/stream-studio") && !pathname.startsWith("/stream/") && !pathname.startsWith("/stage/") && !pathname.startsWith("/videos") && !pathname.startsWith("/tunevio") && !pathname.startsWith("/admin") && !pathname.startsWith("/artist-dashboard");
+  const isAccountEntry = pathname === "/login" || pathname === "/signup";
+  const isChrome = !isAccountEntry && pathname !== "/" && !pathname.startsWith("/stream-studio") && !pathname.startsWith("/stream/") && !pathname.startsWith("/stage/") && !pathname.startsWith("/videos") && !pathname.startsWith("/tunevio") && !pathname.startsWith("/admin") && !pathname.startsWith("/artist-dashboard");
   const hidePlayers = pathname.startsWith("/play") || pathname.startsWith("/stream/") || pathname.startsWith("/stage/") || pathname.startsWith("/stream-studio") || pathname.startsWith("/broadcast/") || pathname === "/go-live";
   const auth = useAuth();
   const showBottomNav = showSignedInMobileNavigation(auth);
@@ -185,10 +186,10 @@ function RootComponent() {
         {isChrome && <SiteHeader />}
         <div
           className={
-            (isChrome
+            (isAccountEntry ? "tunevio-account-entry" : isChrome
               ? "pt-[calc(var(--bwf-banner-h,0px)+env(safe-area-inset-top)+60px)] md:pt-[calc(var(--bwf-banner-h,0px)+env(safe-area-inset-top)+64px)]"
               : "pt-[env(safe-area-inset-top)]") +
-            (showBottomNav ? " pb-[calc(env(safe-area-inset-bottom)+64px)]" : "")
+            (showBottomNav && !isAccountEntry ? " pb-[calc(env(safe-area-inset-bottom)+64px)]" : "")
           }
         >
 
@@ -198,8 +199,8 @@ function RootComponent() {
         <CartDrawer />
          <GlobalPlayer hidden={hidePlayers} />
          <VideoMiniPlayer hidden={hidePlayers} />
-        {showBottomNav && <MobileBottomNav />}
-        {!["/help", "/go-live", "/messages"].includes(pathname) && !pathname.startsWith("/artist/") && !pathname.startsWith("/store/checkout") && <AssistantLauncher raised={showBottomNav} />}
+        {showBottomNav && !isAccountEntry && <MobileBottomNav />}
+        {!isAccountEntry && !["/help", "/go-live", "/messages"].includes(pathname) && !pathname.startsWith("/artist/") && !pathname.startsWith("/store/checkout") && <AssistantLauncher raised={showBottomNav} />}
         <Toaster position="top-center" richColors />
         <ProfilePhotoGate />
          <FreestyleChallengePopup />
