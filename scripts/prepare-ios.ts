@@ -11,4 +11,6 @@ refreshNativePackage('native/tunevio-auth', 'node_modules/@tunevio/native-auth')
 if (!existsSync('ios/App/App.xcodeproj')) run('bunx', ['cap', 'add', 'ios', '--packagemanager', 'SPM']);
 run('bunx', ['cap', 'sync', 'ios']);
 run('python3', ['scripts/configure-ios.py']);
+// Run after native creation/sync so a fresh Capacitor project cannot ship its placeholder.
+run('python3', ['-B', 'scripts/ios/branding.py']);
 console.log('Tunevio iOS source prepared. Archive and sign it on macOS before uploading to TestFlight.');

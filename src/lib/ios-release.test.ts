@@ -4,6 +4,20 @@ import { describe, expect, it } from 'vitest';
 import config from '../../capacitor.config';
 
 describe('Tunevio native release configuration', () => {
+  it('regenerates Tunevio branding after Capacitor sync on every release preparation', () => {
+    const preparation = readFileSync('scripts/prepare-ios.ts', 'utf8');
+    const sync = preparation.indexOf("run('bunx', ['cap', 'sync', 'ios'])");
+    const branding = preparation.indexOf("run('python3', ['-B', 'scripts/ios/branding.py'])");
+    expect(sync).toBeGreaterThan(-1);
+    expect(branding).toBeGreaterThan(sync);
+    const workflow = readFileSync('.github/workflows/ios-testflight.yml', 'utf8');
+    for (const job of workflow.split('\n  testflight:')) {
+      const dependency = job.indexOf('Pillow==11.3.0');
+      const prepare = job.indexOf('run: bun scripts/prepare-ios.ts');
+      expect(dependency).toBeGreaterThan(-1);
+      expect(prepare).toBeGreaterThan(dependency);
+    }
+  });
   it('does not apply provisioning or manual signing overrides to Swift packages', () => {
     const workflow = readFileSync('.github/workflows/ios-testflight.yml', 'utf8');
     const archive = workflow.split('xcodebuild -project')[1]?.split('archive\n')[0] ?? '';

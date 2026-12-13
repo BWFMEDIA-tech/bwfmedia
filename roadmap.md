@@ -1,5 +1,10 @@
 # Roadmap
 
+## TestFlight placeholder icon
+- [x] Identify correct saved Tunevio artwork and add icon regeneration after every native project sync, with Pillow available in both release jobs
+- [x] Native preparation generated the supplied Tunevio icon; visually checked the iPhone icon, 14 release/refresh tests and 10 signing tests passed, preview build OK
+- [ ] Upload a new signed iOS build and confirm the Tunevio icon in physical TestFlight; requires GitHub/macOS release execution and the owner's iPhone
+
 ## Center mobile intro logo
 - [x] Keep the existing silent intro logo centered horizontally and vertically without asymmetric safe-area offsets or dropdowns
 - [x] Five intro tests passed; browser checks at 320×568, 393×852, 430×932 and 852×393 confirmed exact horizontal/vertical centering, loaded logo and tap dismissal to sign-in. Physical TestFlight verification and publishing remain pending.
