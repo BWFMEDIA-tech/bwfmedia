@@ -28,6 +28,7 @@ import { VideoSessionProvider } from "@/lib/video-session";
 import { VideoMiniPlayer } from "@/components/player/VideoMiniPlayer";
 import { MediaSessionSync } from "@/components/player/MediaSessionSync";
 import { Toaster } from "@/components/ui/sonner";
+import { NativeLaunchReveal } from "@/components/site/NativeLaunchReveal";
 
 function NotFoundComponent() {
   return (
@@ -203,6 +204,7 @@ function RootComponent() {
         <ProfilePhotoGate />
          <FreestyleChallengePopup />
          <BattleChallengePopup />
+        {isNative && <NativeLaunchReveal />}
         </ArtistStatusProvider>
           </VideoSessionProvider>
         </PlayerProvider>

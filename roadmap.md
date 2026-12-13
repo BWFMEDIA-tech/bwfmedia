@@ -1,5 +1,10 @@
 # Roadmap
 
+## Short silent native launch reveal
+- [x] Add a two-second, tap-dismissible reveal using the supplied Tunevio icon only in the installed app; preserve existing sign-in/Home routing and load the destination underneath
+- [x] Thirteen launch/routing tests passed; native cold launch to sign-in, automatic/tap dismissal, no navigation replay, loaded logo and desktop/mobile rendering verified at 393px and 1287px with no runtime errors; reduced motion skips the reveal and the public website stays unchanged; preview build OK
+- [ ] Verify the reveal in physical TestFlight; requires publishing the website update and the owner's iPhone
+
 ## Restore artwork-first music player
 - [x] Restore square cover artwork in expanded and compact music views; move uploaded-video selections to their existing dedicated pages without changing music counting or access rules
 - [x] Verified real uploaded video frames and advancing playback at 1287px/430px; real song artwork, compact/full views, retained music queue and reciprocal pause handoff passed without runtime errors. All 27 playback/video-access regressions passed; preview build OK. Physical iPhone testing and publishing were not performed.

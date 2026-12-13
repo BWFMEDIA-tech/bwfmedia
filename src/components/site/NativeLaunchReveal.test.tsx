@@ -1,0 +1,54 @@
+import { createElement } from "react";
+import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NativeLaunchReveal } from "./NativeLaunchReveal";
+
+let renderer: ReactTestRenderer | undefined;
+let reducedMotion = false;
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  reducedMotion = false;
+  vi.stubGlobal("window", {
+    setTimeout, clearTimeout,
+    matchMedia: () => ({ matches: reducedMotion, addEventListener: vi.fn(), removeEventListener: vi.fn() }),
+  });
+});
+afterEach(async () => {
+  await act(async () => renderer?.unmount());
+  renderer = undefined;
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+async function open() { await act(async () => { renderer = create(createElement(NativeLaunchReveal)); }); }
+
+describe("native launch reveal", () => {
+  it("dismisses at two seconds without waiting for media or sign-in", async () => {
+    await open();
+    await act(async () => { vi.advanceTimersByTime(1999); });
+    expect(renderer?.toJSON()).not.toBeNull();
+    await act(async () => { vi.advanceTimersByTime(1); });
+    expect(renderer?.toJSON()).toBeNull();
+  });
+  it("allows an immediate tap to dismiss", async () => {
+    await open();
+    await act(async () => renderer?.root.findByType("button").props["onClick"]());
+    expect(renderer?.toJSON()).toBeNull();
+  });
+  it("skips the reveal for reduced motion", async () => {
+    reducedMotion = true;
+    await open();
+    expect(renderer?.toJSON()).toBeNull();
+  });
+  it("does not replay when the shell rerenders during navigation or resume", async () => {
+    await open();
+    await act(async () => { vi.advanceTimersByTime(2000); });
+    await act(async () => renderer?.update(createElement(NativeLaunchReveal)));
+    expect(renderer?.toJSON()).toBeNull();
+  });
+  it("dismisses immediately if the logo is unavailable", async () => {
+    await open();
+    await act(async () => renderer?.root.findByType("img").props["onError"]());
+    expect(renderer?.toJSON()).toBeNull();
+  });
+});
