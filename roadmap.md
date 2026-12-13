@@ -250,3 +250,13 @@
 - [x] Arrange the five existing animated signup cards in the reference grid, with Tunevio branding and selection checkmarks
 - [x] Match sign-in presentation while preserving Apple/email, all signup steps and verification
 - [x] Verified desktop/393px/320px layouts, all five selections and entry to existing details; 35 account regressions passed. No publishing or physical TestFlight check performed.
+
+## Legal Center
+- [x] Database: legal documents, versions, acceptance records; 8 existing policies listed, 17 new drafts seeded
+- [x] Public /legal hub and /legal/$slug pages, footer/sitemap links
+- [x] Admin /admin/legal: edit, preview, publish/unpublish, acceptance records
+- [x] Draft royalty agreement states 70% Starter / 80% Pro / 90% Label (owner answer)
+- [x] Tests: parser + database access rules; added to test:security
+- [ ] Payout calculator still uses one 70% artist pool for every plan; changing it to 70/80/90 needs the owner's go-ahead
+- [ ] Acceptance prompts inside signup, uploads, Arena entry and checkout: held until the owner publishes the agreements they would reference
+- [ ] Owner to supply legal entity name, address, governing state, minimum age, tie-break rule and dispute windows; attorney review of all 17 drafts

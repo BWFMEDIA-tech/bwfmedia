@@ -90,6 +90,7 @@ import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
 import { Route as AdminHostTiersRouteImport } from './routes/admin.host-tiers'
+import { Route as AdminLegalRouteImport } from './routes/admin.legal'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminMerchRouteImport } from './routes/admin.merch'
 import { Route as AdminMerchandiseRouteImport } from './routes/admin.merchandise'
@@ -133,6 +134,8 @@ import { Route as JoinUsernameRouteImport } from './routes/join.$username'
 import { Route as LabelInviteCodeRouteImport } from './routes/label-invite.$code'
 import { Route as LabelsIndexRouteImport } from './routes/labels.index'
 import { Route as LabelsLabelIdRouteImport } from './routes/labels.$labelId'
+import { Route as LegalIndexRouteImport } from './routes/legal.index'
+import { Route as LegalSlugRouteImport } from './routes/legal.$slug'
 import { Route as NfcCodeRouteImport } from './routes/nfc.$code'
 import { Route as PCodeRouteImport } from './routes/p.$code'
 import { Route as PayBookingIdRouteImport } from './routes/pay.$bookingId'
@@ -595,6 +598,11 @@ const AdminHostTiersRoute = AdminHostTiersRouteImport.update({
   path: '/host-tiers',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminLegalRoute = AdminLegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -812,6 +820,16 @@ const LabelsIndexRoute = LabelsIndexRouteImport.update({
 const LabelsLabelIdRoute = LabelsLabelIdRouteImport.update({
   id: '/labels/$labelId',
   path: '/labels/$labelId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalIndexRoute = LegalIndexRouteImport.update({
+  id: '/legal/',
+  path: '/legal/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalSlugRoute = LegalSlugRouteImport.update({
+  id: '/legal/$slug',
+  path: '/legal/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NfcCodeRoute = NfcCodeRouteImport.update({
@@ -1171,6 +1189,7 @@ export interface FileRoutesByFullPath {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/host-tiers': typeof AdminHostTiersRoute
+  '/admin/legal': typeof AdminLegalRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/merch': typeof AdminMerchRoute
   '/admin/merchandise': typeof AdminMerchandiseRoute
@@ -1210,6 +1229,7 @@ export interface FileRoutesByFullPath {
   '/join/$username': typeof JoinUsernameRoute
   '/label-invite/$code': typeof LabelInviteCodeRoute
   '/labels/$labelId': typeof LabelsLabelIdRouteWithChildren
+  '/legal/$slug': typeof LegalSlugRoute
   '/nfc/$code': typeof NfcCodeRoute
   '/p/$code': typeof PCodeRoute
   '/pay/$bookingId': typeof PayBookingIdRoute
@@ -1240,6 +1260,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/broadcast/': typeof BroadcastIndexRoute
   '/labels/': typeof LabelsIndexRoute
+  '/legal/': typeof LegalIndexRoute
   '/play/': typeof PlayIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/videos/': typeof VideosIndexRoute
@@ -1347,6 +1368,7 @@ export interface FileRoutesByTo {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/host-tiers': typeof AdminHostTiersRoute
+  '/admin/legal': typeof AdminLegalRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/merch': typeof AdminMerchRoute
   '/admin/merchandise': typeof AdminMerchandiseRoute
@@ -1386,6 +1408,7 @@ export interface FileRoutesByTo {
   '/join/$username': typeof JoinUsernameRoute
   '/label-invite/$code': typeof LabelInviteCodeRoute
   '/labels/$labelId': typeof LabelsLabelIdRouteWithChildren
+  '/legal/$slug': typeof LegalSlugRoute
   '/nfc/$code': typeof NfcCodeRoute
   '/p/$code': typeof PCodeRoute
   '/pay/$bookingId': typeof PayBookingIdRoute
@@ -1416,6 +1439,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/broadcast': typeof BroadcastIndexRoute
   '/labels': typeof LabelsIndexRoute
+  '/legal': typeof LegalIndexRoute
   '/play': typeof PlayIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/videos': typeof VideosIndexRoute
@@ -1527,6 +1551,7 @@ export interface FileRoutesById {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/host-tiers': typeof AdminHostTiersRoute
+  '/admin/legal': typeof AdminLegalRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/merch': typeof AdminMerchRoute
   '/admin/merchandise': typeof AdminMerchandiseRoute
@@ -1566,6 +1591,7 @@ export interface FileRoutesById {
   '/join/$username': typeof JoinUsernameRoute
   '/label-invite/$code': typeof LabelInviteCodeRoute
   '/labels/$labelId': typeof LabelsLabelIdRouteWithChildren
+  '/legal/$slug': typeof LegalSlugRoute
   '/nfc/$code': typeof NfcCodeRoute
   '/p/$code': typeof PCodeRoute
   '/pay/$bookingId': typeof PayBookingIdRoute
@@ -1596,6 +1622,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/broadcast/': typeof BroadcastIndexRoute
   '/labels/': typeof LabelsIndexRoute
+  '/legal/': typeof LegalIndexRoute
   '/play/': typeof PlayIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/videos/': typeof VideosIndexRoute
@@ -1708,6 +1735,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/admin/events'
     | '/admin/host-tiers'
+    | '/admin/legal'
     | '/admin/login'
     | '/admin/merch'
     | '/admin/merchandise'
@@ -1747,6 +1775,7 @@ export interface FileRouteTypes {
     | '/join/$username'
     | '/label-invite/$code'
     | '/labels/$labelId'
+    | '/legal/$slug'
     | '/nfc/$code'
     | '/p/$code'
     | '/pay/$bookingId'
@@ -1777,6 +1806,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/broadcast/'
     | '/labels/'
+    | '/legal/'
     | '/play/'
     | '/settings/'
     | '/videos/'
@@ -1884,6 +1914,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/admin/events'
     | '/admin/host-tiers'
+    | '/admin/legal'
     | '/admin/login'
     | '/admin/merch'
     | '/admin/merchandise'
@@ -1923,6 +1954,7 @@ export interface FileRouteTypes {
     | '/join/$username'
     | '/label-invite/$code'
     | '/labels/$labelId'
+    | '/legal/$slug'
     | '/nfc/$code'
     | '/p/$code'
     | '/pay/$bookingId'
@@ -1953,6 +1985,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/broadcast'
     | '/labels'
+    | '/legal'
     | '/play'
     | '/settings'
     | '/videos'
@@ -2063,6 +2096,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/admin/events'
     | '/admin/host-tiers'
+    | '/admin/legal'
     | '/admin/login'
     | '/admin/merch'
     | '/admin/merchandise'
@@ -2102,6 +2136,7 @@ export interface FileRouteTypes {
     | '/join/$username'
     | '/label-invite/$code'
     | '/labels/$labelId'
+    | '/legal/$slug'
     | '/nfc/$code'
     | '/p/$code'
     | '/pay/$bookingId'
@@ -2132,6 +2167,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/broadcast/'
     | '/labels/'
+    | '/legal/'
     | '/play/'
     | '/settings/'
     | '/videos/'
@@ -2243,6 +2279,7 @@ export interface RootRouteChildren {
   JoinUsernameRoute: typeof JoinUsernameRoute
   LabelInviteCodeRoute: typeof LabelInviteCodeRoute
   LabelsLabelIdRoute: typeof LabelsLabelIdRouteWithChildren
+  LegalSlugRoute: typeof LegalSlugRoute
   NfcCodeRoute: typeof NfcCodeRoute
   PCodeRoute: typeof PCodeRoute
   PayBookingIdRoute: typeof PayBookingIdRoute
@@ -2257,6 +2294,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   BroadcastIndexRoute: typeof BroadcastIndexRoute
   LabelsIndexRoute: typeof LabelsIndexRoute
+  LegalIndexRoute: typeof LegalIndexRoute
   PlayIndexRoute: typeof PlayIndexRoute
   VideosIndexRoute: typeof VideosIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
@@ -2851,6 +2889,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminHostTiersRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/legal': {
+      id: '/admin/legal'
+      path: '/legal'
+      fullPath: '/admin/legal'
+      preLoaderRoute: typeof AdminLegalRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/login': {
       id: '/admin/login'
       path: '/login'
@@ -3150,6 +3195,20 @@ declare module '@tanstack/react-router' {
       path: '/labels/$labelId'
       fullPath: '/labels/$labelId'
       preLoaderRoute: typeof LabelsLabelIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/': {
+      id: '/legal/'
+      path: '/legal'
+      fullPath: '/legal/'
+      preLoaderRoute: typeof LegalIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/$slug': {
+      id: '/legal/$slug'
+      path: '/legal/$slug'
+      fullPath: '/legal/$slug'
+      preLoaderRoute: typeof LegalSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nfc/$code': {
@@ -3542,6 +3601,7 @@ interface AdminRouteChildren {
   AdminDashboardRoute: typeof AdminDashboardRoute
   AdminEventsRoute: typeof AdminEventsRoute
   AdminHostTiersRoute: typeof AdminHostTiersRoute
+  AdminLegalRoute: typeof AdminLegalRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminMerchRoute: typeof AdminMerchRoute
   AdminMerchandiseRoute: typeof AdminMerchandiseRoute
@@ -3581,6 +3641,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminDashboardRoute: AdminDashboardRoute,
   AdminEventsRoute: AdminEventsRoute,
   AdminHostTiersRoute: AdminHostTiersRoute,
+  AdminLegalRoute: AdminLegalRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminMerchRoute: AdminMerchRoute,
   AdminMerchandiseRoute: AdminMerchandiseRoute,
@@ -3778,6 +3839,7 @@ const rootRouteChildren: RootRouteChildren = {
   JoinUsernameRoute: JoinUsernameRoute,
   LabelInviteCodeRoute: LabelInviteCodeRoute,
   LabelsLabelIdRoute: LabelsLabelIdRouteWithChildren,
+  LegalSlugRoute: LegalSlugRoute,
   NfcCodeRoute: NfcCodeRoute,
   PCodeRoute: PCodeRoute,
   PayBookingIdRoute: PayBookingIdRoute,
@@ -3792,6 +3854,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   BroadcastIndexRoute: BroadcastIndexRoute,
   LabelsIndexRoute: LabelsIndexRoute,
+  LegalIndexRoute: LegalIndexRoute,
   PlayIndexRoute: PlayIndexRoute,
   VideosIndexRoute: VideosIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,

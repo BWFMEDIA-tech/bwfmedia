@@ -24,6 +24,7 @@ const groups: Array<{ title: string; links: Array<{ label: string; to: string }>
     { label: "About Tunevio", to: "/tunevio" }, { label: "Blog", to: "/blog" }, { label: "Contact", to: "/contact" },
   ] },
   { title: "Legal", links: [
+    { label: "Legal Center", to: "/legal" },
     { label: "Privacy Policy", to: "/privacy" }, { label: "Terms of Service", to: "/terms" },
     { label: "Acceptable Use Policy", to: "/acceptable-use" }, { label: "DMCA Policy", to: "/dmca" },
     { label: "Creator Agreement", to: "/creator-agreement" }, { label: "Artist Submission Terms", to: "/artist-submission" },

@@ -3371,6 +3371,136 @@ export type Database = {
         }
         Relationships: []
       }
+      legal_acceptances: {
+        Row: {
+          accepted_at: string
+          consent_method: string
+          document_slug: string
+          document_title: string
+          document_version: number
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string
+          consent_method: string
+          document_slug: string
+          document_title: string
+          document_version: number
+          id?: string
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string
+          consent_method?: string
+          document_slug?: string
+          document_title?: string
+          document_version?: number
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_acceptances_document_slug_fkey"
+            columns: ["document_slug"]
+            isOneToOne: false
+            referencedRelation: "legal_documents"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      legal_document_versions: {
+        Row: {
+          body: string
+          change_note: string
+          created_at: string
+          created_by: string | null
+          document_slug: string
+          effective_date: string | null
+          id: string
+          published_at: string | null
+          title: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          change_note?: string
+          created_at?: string
+          created_by?: string | null
+          document_slug: string
+          effective_date?: string | null
+          id?: string
+          published_at?: string | null
+          title: string
+          version: number
+        }
+        Update: {
+          body?: string
+          change_note?: string
+          created_at?: string
+          created_by?: string | null
+          document_slug?: string
+          effective_date?: string | null
+          id?: string
+          published_at?: string | null
+          title?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_document_versions_document_slug_fkey"
+            columns: ["document_slug"]
+            isOneToOne: false
+            referencedRelation: "legal_documents"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      legal_documents: {
+        Row: {
+          category: string
+          created_at: string
+          external_path: string | null
+          published_version: number | null
+          requires_acceptance: boolean
+          review_notes: string
+          slug: string
+          sort_order: number
+          summary: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          external_path?: string | null
+          published_version?: number | null
+          requires_acceptance?: boolean
+          review_notes?: string
+          slug: string
+          sort_order?: number
+          summary?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          external_path?: string | null
+          published_version?: number | null
+          requires_acceptance?: boolean
+          review_notes?: string
+          slug?: string
+          sort_order?: number
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       listener_challenge_progress: {
         Row: {
           challenge_id: string
@@ -7926,6 +8056,10 @@ export type Database = {
     }
     Functions: {
       accept_label_invite: { Args: { _code: string }; Returns: Json }
+      accept_legal_document: {
+        Args: { _method?: string; _slug: string }
+        Returns: number
+      }
       account_application_details: { Args: { _a: Json }; Returns: Json }
       account_application_missing: {
         Args: {
@@ -7944,9 +8078,33 @@ export type Database = {
           new_balance: number
         }[]
       }
+      admin_get_legal_document: { Args: { _slug: string }; Returns: Json }
+      admin_list_legal_documents: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      admin_publish_legal_document: { Args: { _slug: string }; Returns: number }
+      admin_save_legal_draft: {
+        Args: {
+          _body: string
+          _category: string
+          _change_note: string
+          _effective_date: string
+          _requires_acceptance: boolean
+          _review_notes: string
+          _slug: string
+          _summary: string
+          _title: string
+        }
+        Returns: number
+      }
       admin_takedown_release: {
         Args: { _reason?: string; _release_id: string }
         Returns: Json
+      }
+      admin_unpublish_legal_document: {
+        Args: { _slug: string }
+        Returns: undefined
       }
       agree_battle_genre: { Args: { _match_id: string }; Returns: boolean }
       approve_release_takedown: { Args: { _release_id: string }; Returns: Json }
@@ -8256,6 +8414,7 @@ export type Database = {
         }[]
       }
       get_my_last_seen_at: { Args: Record<PropertyKey, never>; Returns: string }
+      get_my_legal_status: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_profile_interests: {
         Args: Record<PropertyKey, never>
         Returns: string[]
@@ -8386,6 +8545,7 @@ export type Database = {
         Args: { _label_id: string; _user_id: string }
         Returns: Database["public"]["Enums"]["label_role"]
       }
+      legal_require_admin: { Args: Record<PropertyKey, never>; Returns: string }
       list_battle_challengers: {
         Args: { _genre?: string }
         Returns: {

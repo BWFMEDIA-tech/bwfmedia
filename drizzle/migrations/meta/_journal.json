@@ -512,6 +512,13 @@
       "when": 1797179829748,
       "tag": "0072_role_based_signup_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797185011973,
+      "tag": "0073_legal_center",
+      "breakpoints": true
     }
   ]
 }

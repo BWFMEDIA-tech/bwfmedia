@@ -87,6 +87,7 @@ const NAV: NavEntry[] = [
       { to: "/admin/vote-attempts", label: "Battle Vote Attempts" },
       { to: "/admin/ops", label: "Live Ops Feed" },
       { to: "/admin/audit", label: "Audit Log" },
+      { to: "/admin/legal", label: "Legal Documents" },
     ],
   },
 ];

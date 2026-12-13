@@ -57,6 +57,7 @@ const menuGroups: Array<{
   {
     title: "Legal",
     links: [
+      { label: "Legal Center", to: "/legal" },
       { label: "Privacy Policy", to: "/privacy" },
       { label: "Terms of Service", to: "/terms" },
       { label: "Acceptable Use Policy", to: "/acceptable-use" },
