@@ -2166,7 +2166,8 @@ html.native-app .tunevio-welcome { display: none !important; }
 .tunevio-signup-card > h1 + p { margin-bottom: 16px; }
 @media (max-height: 740px) {
   .tunevio-account-card { padding: 14px; }
-  .tunevio-account-card > div:first-child { margin-bottom: 10px; }
+  .tunevio-account-card > div:first-child { margin-bottom: 6px; }
+  .tunevio-account-card > div:first-child img { height: 24px; }
   .tunevio-account-card h1 { font-size: 30px; }
   .tunevio-account-card > h1 + p { margin-top: 8px; margin-bottom: 12px; }
   .tunevio-account-card > .mt-5 { margin-top: 12px; }

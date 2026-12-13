@@ -113,7 +113,7 @@ export const Route = createRootRoute({
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", type: "image/png", href: "/favicon.png?v=blue-note" },
+      { rel: "icon", type: "image/png", href: "/favicon.png?v=cyan-silver" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png?v=blue-note" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
