@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import config from '../../capacitor.config';
 
@@ -61,5 +62,38 @@ describe('Tunevio native release configuration', () => {
     expect(config.server?.cleartext).toBe(false);
     expect(config.webDir).toBe('native-web');
     expect(readFileSync('native-web/index.html', 'utf8')).not.toContain('<script');
+  });
+  it('ships the Tunevio icon in every required size instead of the Capacitor placeholder', () => {
+    const dir = 'ios/App/App/Assets.xcassets/AppIcon.appiconset';
+    const catalog = JSON.parse(readFileSync(`${dir}/Contents.json`, 'utf8')) as {
+      images: { filename: string; idiom: string; scale: string; size: string }[];
+    };
+    const placeholder = '29e4777e319de3ee5a52c3a8004ec19d0568414004257e36d7c94a077d71c93b';
+    for (const image of catalog.images) {
+      const file = readFileSync(`${dir}/${image.filename}`);
+      const pixels = Math.round(Number.parseFloat(image.size) * Number.parseInt(image.scale, 10));
+      expect([image.filename, file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual([image.filename, pixels, pixels]);
+      // PNG colour type 2 is opaque RGB; Apple rejects icons with transparency.
+      expect([image.filename, file[25]]).toEqual([image.filename, 2]);
+      expect(createHash('sha256').update(file).digest('hex')).not.toBe(placeholder);
+    }
+    const slots = catalog.images.map((image) => `${image.idiom} ${image.size}@${image.scale}`);
+    expect(slots).toEqual(expect.arrayContaining([
+      'iphone 60x60@2x', 'iphone 60x60@3x', 'ipad 76x76@2x', 'ipad 83.5x83.5@2x', 'ios-marketing 1024x1024@1x',
+    ]));
+    expect(existsSync(`${dir}/AppIcon-512@2x.png`)).toBe(false);
+    const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
+    expect(project.match(/ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;/g)).toHaveLength(2);
+  });
+  it('opens on a dark Tunevio launch screen and checks the archived icon before upload', () => {
+    const launch = readFileSync('ios/App/App/Base.lproj/LaunchScreen.storyboard', 'utf8');
+    expect(launch).toContain('image="Splash"');
+    expect(launch).not.toContain('key="backgroundColor" systemColor="systemBackgroundColor"');
+    const splash = readFileSync('ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png');
+    expect([splash.readUInt32BE(16), splash.readUInt32BE(20), splash[25]]).toEqual([2732, 2732, 2]);
+    const workflow = readFileSync('.github/workflows/ios-testflight.yml', 'utf8');
+    const check = workflow.indexOf('Verify the archive carries the Tunevio app icon');
+    expect(check).toBeGreaterThan(workflow.indexOf('Archive signed iPhone app'));
+    expect(check).toBeLessThan(workflow.indexOf('Export signed IPA'));
   });
 });

@@ -157,6 +157,27 @@ jobs:
           if entitlements.get('com.apple.developer.team-identifier') != os.environ['APPLE_TEAM_ID']:
               raise SystemExit('Archive signing team mismatch')
           PY
+      - name: Verify the archive carries the Tunevio app icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/Tunevio.xcarchive/Products/Applications/App.app"
+          ICON_NAME=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName' "$APP/Info.plist")
+          test "$ICON_NAME" = "AppIcon" || { echo "Archive does not reference AppIcon"; exit 1; }
+          test -f "$APP/Assets.car" || { echo "Archive has no compiled asset catalog"; exit 1; }
+          EMBEDDED="$APP/AppIcon60x60@2x.png"
+          test -f "$EMBEDDED" || { echo "Archive has no embedded home screen icon"; exit 1; }
+          # The Capacitor placeholder is almost white; the Tunevio icon is dark blue on near-black.
+          sips -z 1 1 -s format bmp "$EMBEDDED" --out "$RUNNER_TEMP/icon-average.bmp" >/dev/null
+          python3 - "$RUNNER_TEMP/icon-average.bmp" <<'PY'
+          import sys
+          data = open(sys.argv[1], 'rb').read()
+          start = int.from_bytes(data[10:14], 'little')
+          blue, green, red = data[start:start + 3]
+          if (red + green + blue) / 3 > 150 or blue <= red:
+              raise SystemExit(f'Embedded icon is not the Tunevio icon (average colour {red},{green},{blue})')
+          print(f'Embedded Tunevio icon confirmed (average colour {red},{green},{blue}).')
+          PY
       - name: Export signed IPA
         shell: bash
         run: |
