@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_application_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          application_id: string
+          created_at: string
+          id: string
+          internal_note: string | null
+          message: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          application_id: string
+          created_at?: string
+          id?: string
+          internal_note?: string | null
+          message?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          application_id?: string
+          created_at?: string
+          id?: string
+          internal_note?: string | null
+          message?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_application_events_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "account_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       account_applications: {
         Row: {
           account_type: string
@@ -31,8 +73,9 @@ export type Database = {
           status: string
           updated_at: string
           user_id: string
+          account_application_missing: string[] | null
         }
-        ComputedFields: never
+        ComputedFields: "account_application_missing"
         Insert: {
           account_type: string
           country?: string | null
@@ -7883,6 +7926,16 @@ export type Database = {
     }
     Functions: {
       accept_label_invite: { Args: { _code: string }; Returns: Json }
+      account_application_details: { Args: { _a: Json }; Returns: Json }
+      account_application_missing: {
+        Args: {
+          _app: Omit<
+            Database["public"]["Tables"]["account_applications"]["Row"],
+            Database["public"]["Tables"]["account_applications"]["ComputedFields"]
+          >
+        }
+        Returns: string[]
+      }
       activate_power_up: {
         Args: { _slug: string }
         Returns: {
@@ -8027,6 +8080,15 @@ export type Database = {
         Args: { _amount_cents: number; _artist_id: string; _source_id: string }
         Returns: undefined
       }
+      decide_account_application: {
+        Args: {
+          _decision: string
+          _id: string
+          _internal_note: string
+          _message: string
+        }
+        Returns: undefined
+      }
       deliver_release: { Args: { _release_id: string }; Returns: Json }
       dequeue_matchmaking: {
         Args: Record<PropertyKey, never>
@@ -8164,6 +8226,10 @@ export type Database = {
       }
       get_label_stream_stats: {
         Args: { _days?: number; _label_id: string }
+        Returns: Json
+      }
+      get_my_account_verification: {
+        Args: Record<PropertyKey, never>
         Returns: Json
       }
       get_my_artist_dashboard: {
@@ -8576,6 +8642,10 @@ export type Database = {
           _session_id: string
           _shipping: Json
         }
+        Returns: string
+      }
+      submit_account_application: {
+        Args: { _data: Json; _type: string }
         Returns: string
       }
       submit_freestyle_challenge: {

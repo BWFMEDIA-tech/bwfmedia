@@ -505,6 +505,13 @@
       "when": 1797178621282,
       "tag": "0071_broadcasts_require_broadcaster_role",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797179829748,
+      "tag": "0072_role_based_signup_verification",
+      "breakpoints": true
     }
   ]
 }

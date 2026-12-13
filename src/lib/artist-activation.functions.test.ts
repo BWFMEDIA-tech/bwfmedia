@@ -17,7 +17,7 @@ describe("existing account artist activation", () => {
   let from: ReturnType<typeof vi.fn>;
   beforeEach(() => {
     artist = false; confirmed = "2026-11-07T14:54:00Z"; profile = { id };
-    admin.rpc.mockReset().mockResolvedValue({ error: null });
+    admin.rpc.mockReset().mockImplementation(async () => { artist = true; return { error: null }; });
     rpc = vi.fn(async () => ({ data: artist, error: null }));
     from = vi.fn((table) => {
       expect(table).toBe("profiles");
@@ -34,6 +34,10 @@ describe("existing account artist activation", () => {
   it("activates only the caller's artist role, without inserting or updating a profile", async () => {
     expect(await run()).toEqual({ profileId: id });
     expect(admin.rpc).toHaveBeenCalledExactlyOnceWith("grant_requested_signup_role", { _user_id: id, _meta: { role: "artist" } });
+  });
+  it("reports a suspended account instead of claiming activation", async () => {
+    admin.rpc.mockResolvedValue({ error: null });
+    await expect(run()).rejects.toThrow("suspended");
   });
   it("preserves email confirmation requirements", async () => {
     confirmed = null;

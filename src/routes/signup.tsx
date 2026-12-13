@@ -18,6 +18,7 @@ import { signInAccountSocial } from "@/lib/account-native-social";
 import { requireSafetyAgreement } from "@/lib/content-safety";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
+import { SIGNUP_STEPS, buildSignupMetadata, needsAdminApproval, stepProblem, type SignupField } from "@/lib/account-verification";
 
 type SignupPersona = "artist" | "dj" | "host" | "label" | "listener";
 const SIGNUP_PERSONAS: { key: SignupPersona; role: "artist" | "listener" | "host"; title: string; tagline: string; src: string }[] = [
@@ -63,19 +64,38 @@ function SignupPage() {
   }, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [stageName, setStageName] = useState("");
-  const [genre, setGenre] = useState("");
-  const [interests, setInterests] = useState("");
   const [app, setApp] = useState<Record<string, string>>({});
   const setField = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setApp((a) => ({ ...a, [k]: e.target.value }));
   const [loading, setLoading] = useState(false);
   const [confirmationPending, setConfirmationPending] = useState(false);
   const [socialLoading, setSocialLoading] = useState<"apple" | null>(null);
   const [safetyAccepted, setSafetyAccepted] = useState(false);
-  const detailsPages = persona === "listener" ? ["profile", "account"] : persona === "artist" ? ["profile", "private", "account"] : ["profile", "application", "private", "account"];
+  const steps = persona ? SIGNUP_STEPS[persona] : [];
+  const detailsPages = [...steps.map((s) => s.id), "account"];
   const detailsSection = detailsPages[detailsPage];
+  const currentStep = steps[detailsPage];
   const lastDetailsPage = detailsPage === detailsPages.length - 1;
+
+  const renderField = (field: SignupField) => {
+    const value = app[field.key] ?? "";
+    if (field.kind === "check") return (
+      <label key={field.key} className="flex items-start gap-2 text-xs leading-relaxed text-bone/85">
+        <input required type="checkbox" checked={value === "yes"} onChange={(e) => setApp((a) => ({ ...a, [field.key]: e.target.checked ? "yes" : "" }))} className="mt-0.5" />
+        {field.label}
+      </label>
+    );
+    if (field.kind === "textarea") return (
+      <textarea key={field.key} required={field.required} placeholder={field.label} aria-label={field.label} value={value} onChange={setField(field.key)} rows={4} maxLength={1000} className={`${FIELD} resize-none`} />
+    );
+    if (field.kind === "date") return (
+      <label key={field.key} className="text-xs text-bone/70">{field.label}
+        <input required={field.required} type="date" value={value} onChange={setField(field.key)} className={`${FIELD} mt-1 w-full`} />
+      </label>
+    );
+    return (
+      <input key={field.key} required={field.required} type={field.kind === "tel" ? "tel" : "text"} placeholder={field.label} aria-label={field.label} value={value} onChange={setField(field.key)} maxLength={300} className={FIELD} />
+    );
+  };
 
   async function onSocial(provider: "apple") {
     if (loading || socialLoading || auth.user) return;
@@ -110,21 +130,12 @@ function SignupPage() {
       return toast.error("Password must be 8+ chars with upper, lower, and a number.");
     }
     setLoading(true);
+    if (!persona) { setLoading(false); return; }
     const meta: Record<string, unknown> = {
-      display_name: displayName,
-      role,
+      ...buildSignupMetadata(persona, app),
       terms_accepted_at: new Date().toISOString(),
       terms_version: '2026-11-23',
     };
-    if (role === "artist") {
-      if (stageName) meta.stage_name = stageName;
-      if (genre) meta.genre = genre;
-    } else {
-      if (interests) meta.interests = interests.split(",").map((s) => s.trim()).filter(Boolean);
-    }
-    if (persona && persona !== "listener") {
-      meta.application = { ...app, account_type: persona };
-    }
     const ref = readHostReferral();
     if (ref) {
       meta.referred_by = ref.hostId;
@@ -227,6 +238,7 @@ function SignupPage() {
         {confirmationPending && (
           <div role="status" className="mt-4 text-sm text-bone">
             <p>Check your email to confirm your account.</p>
+            {persona && needsAdminApproval(persona) && <p className="mt-2 text-bone/80">After you confirm, the Tunevio team reviews your application. You can follow its status under Settings, Verification.</p>}
             <p className="mt-2 text-bone/60">Open the confirmation link in your inbox or spam folder, then sign in. If you already have an account, sign in or reset your password.</p>
           </div>
         )}
@@ -245,73 +257,19 @@ function SignupPage() {
             <form onSubmit={(event) => {
               if (!lastDetailsPage) {
                 event.preventDefault();
+                const problem = currentStep ? stepProblem(currentStep.fields, app) : null;
+                if (problem) { toast.error(problem); return; }
                 setDetailsPage(detailsPage + 1);
                 return;
               }
               void submit(event);
             }} className="flex flex-col gap-3">
-              {detailsSection === "profile" && <>
-              <input required placeholder={role === "listener" ? "Username" : "Display name"} value={displayName} onChange={(e) => setDisplayName(e.target.value)}
-                className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
-              {role === "artist" && (
-                <>
-                  <input placeholder="Stage name (optional)" value={stageName} onChange={(e) => setStageName(e.target.value)}
-                    className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
-                  <input placeholder="Genre (optional)" value={genre} onChange={(e) => setGenre(e.target.value)}
-                    className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
-                </>
-              )}
-              {role === "listener" && (
-                <input placeholder="Interests, comma separated (optional)" value={interests} onChange={(e) => setInterests(e.target.value)}
-                  className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />
-              )}
-              {persona === "artist" && (<>
-                  <input required placeholder="Independent or signed?" value={app.signed_status ?? ""} onChange={setField("signed_status")} className={FIELD} />
-                  <input placeholder="Secondary genre (optional)" value={app.secondary_genre ?? ""} onChange={setField("secondary_genre")} className={FIELD} />
-              </>)}
-              </>}
-              {detailsSection === "application" && <>
-              {persona === "dj" && (<>
-                  <input required placeholder="Years of DJ experience" value={app.years_experience ?? ""} onChange={setField("years_experience")} className={FIELD} />
-                  <input required placeholder="City / region" value={app.city ?? ""} onChange={setField("city")} className={FIELD} />
-                  <input placeholder="Equipment you use (optional)" value={app.equipment ?? ""} onChange={setField("equipment")} className={FIELD} />
-                  <input placeholder="Event availability (optional)" value={app.availability ?? ""} onChange={setField("availability")} className={FIELD} />
-              </>)}
-              {persona === "host" && (<>
-                  <input required placeholder="What do you host? (topic / show)" value={app.hosting_bio ?? ""} onChange={setField("hosting_bio")} className={FIELD} />
-                  <input required placeholder="Hosting experience" value={app.years_experience ?? ""} onChange={setField("years_experience")} className={FIELD} />
-                  <input placeholder="Demo or stream link (optional)" value={app.demo_link ?? ""} onChange={setField("demo_link")} className={FIELD} />
-                  <input placeholder="Availability (optional)" value={app.availability ?? ""} onChange={setField("availability")} className={FIELD} />
-              </>)}
-              {persona === "label" && (<>
-                  <input required placeholder="Label / company name" value={app.label_name ?? ""} onChange={setField("label_name")} className={FIELD} />
-                  <input placeholder="Website (optional)" value={app.website ?? ""} onChange={setField("website")} className={FIELD} />
-                  <input required placeholder="Business type (e.g. indie label, management)" value={app.business_type ?? ""} onChange={setField("business_type")} className={FIELD} />
-                  <input required placeholder="Number of artists represented" value={app.roster_size ?? ""} onChange={setField("roster_size")} className={FIELD} />
-              </>)}
-              </>}
-              {detailsSection === "private" && persona && persona !== "listener" && (
+              {currentStep && (currentStep.legend ? (
                 <fieldset className="mt-1 flex flex-col gap-3 rounded-md border border-white/10 p-3">
-                  <legend className="px-1 text-[10px] uppercase tracking-[0.2em] text-bone/70">Private — reviewed by Tunevio, never shown publicly</legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    <input required placeholder="Legal first name" value={app.legal_first_name ?? ""} onChange={setField("legal_first_name")} className={FIELD} />
-                    <input required placeholder="Legal last name" value={app.legal_last_name ?? ""} onChange={setField("legal_last_name")} className={FIELD} />
-                  </div>
-                  <label className="text-xs text-bone/70">Date of birth
-                    <input required type="date" value={app.date_of_birth ?? ""} onChange={setField("date_of_birth")} className={`${FIELD} mt-1 w-full`} />
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <input required placeholder="Country" value={app.country ?? ""} onChange={setField("country")} className={FIELD} />
-                    <input placeholder="State / region" value={app.state_province ?? ""} onChange={setField("state_province")} className={FIELD} />
-                  </div>
-                  {persona === "artist" && (
-                    <label className="flex items-start gap-2 text-xs text-bone/80">
-                      <input required type="checkbox" checked={app.rights_ack === "yes"} onChange={(e) => setApp((a) => ({ ...a, rights_ack: e.target.checked ? "yes" : "" }))} className="mt-0.5" />
-                      I own or control the rights to the music I upload.
-                    </label>
-                  )}
+                  <legend className="px-1 text-[10px] uppercase tracking-[0.2em] text-bone/70">{currentStep.legend}</legend>
+                  {currentStep.fields.map(renderField)}
                 </fieldset>
-              )}
+              ) : currentStep.fields.map(renderField))}
               {detailsSection === "account" && <>
               <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
                 className="rounded-md border border-white/10 bg-black/50 px-3 py-2.5 text-sm text-bone placeholder:text-bone/40 focus:border-blood/60 focus:outline-none transition-colors" />

@@ -155,6 +155,7 @@ import { Route as SettingsPayoutsRouteImport } from './routes/settings.payouts'
 import { Route as SettingsProfileRouteImport } from './routes/settings.profile'
 import { Route as SettingsSecurityRouteImport } from './routes/settings.security'
 import { Route as SettingsSocialLinksRouteImport } from './routes/settings.social-links'
+import { Route as SettingsVerificationRouteImport } from './routes/settings.verification'
 import { Route as StageRoomIdRouteImport } from './routes/stage.$roomId'
 import { Route as StreamRoomRouteImport } from './routes/stream.$room'
 import { Route as UserIdRouteImport } from './routes/user.$id'
@@ -923,6 +924,11 @@ const SettingsSocialLinksRoute = SettingsSocialLinksRouteImport.update({
   path: '/social-links',
   getParentRoute: () => SettingsRoute,
 } as any)
+const SettingsVerificationRoute = SettingsVerificationRouteImport.update({
+  id: '/verification',
+  path: '/verification',
+  getParentRoute: () => SettingsRoute,
+} as any)
 const StageRoomIdRoute = StageRoomIdRouteImport.update({
   id: '/stage/$roomId',
   path: '/stage/$roomId',
@@ -1224,6 +1230,7 @@ export interface FileRoutesByFullPath {
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/settings/social-links': typeof SettingsSocialLinksRoute
+  '/settings/verification': typeof SettingsVerificationRoute
   '/stage/$roomId': typeof StageRoomIdRoute
   '/stream/$room': typeof StreamRoomRoute
   '/user/$id': typeof UserIdRoute
@@ -1399,6 +1406,7 @@ export interface FileRoutesByTo {
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/settings/social-links': typeof SettingsSocialLinksRoute
+  '/settings/verification': typeof SettingsVerificationRoute
   '/stage/$roomId': typeof StageRoomIdRoute
   '/stream/$room': typeof StreamRoomRoute
   '/user/$id': typeof UserIdRoute
@@ -1578,6 +1586,7 @@ export interface FileRoutesById {
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/settings/social-links': typeof SettingsSocialLinksRoute
+  '/settings/verification': typeof SettingsVerificationRoute
   '/stage/$roomId': typeof StageRoomIdRoute
   '/stream/$room': typeof StreamRoomRoute
   '/user/$id': typeof UserIdRoute
@@ -1758,6 +1767,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/security'
     | '/settings/social-links'
+    | '/settings/verification'
     | '/stage/$roomId'
     | '/stream/$room'
     | '/user/$id'
@@ -1933,6 +1943,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/security'
     | '/settings/social-links'
+    | '/settings/verification'
     | '/stage/$roomId'
     | '/stream/$room'
     | '/user/$id'
@@ -2111,6 +2122,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/security'
     | '/settings/social-links'
+    | '/settings/verification'
     | '/stage/$roomId'
     | '/stream/$room'
     | '/user/$id'
@@ -3294,6 +3306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsSocialLinksRouteImport
       parentRoute: typeof SettingsRoute
     }
+    '/settings/verification': {
+      id: '/settings/verification'
+      path: '/verification'
+      fullPath: '/settings/verification'
+      preLoaderRoute: typeof SettingsVerificationRouteImport
+      parentRoute: typeof SettingsRoute
+    }
     '/stage/$roomId': {
       id: '/stage/$roomId'
       path: '/stage/$roomId'
@@ -3625,6 +3644,7 @@ interface SettingsRouteChildren {
   SettingsProfileRoute: typeof SettingsProfileRoute
   SettingsSecurityRoute: typeof SettingsSecurityRoute
   SettingsSocialLinksRoute: typeof SettingsSocialLinksRoute
+  SettingsVerificationRoute: typeof SettingsVerificationRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
 }
 
@@ -3642,6 +3662,7 @@ const SettingsRouteChildren: SettingsRouteChildren = {
   SettingsProfileRoute: SettingsProfileRoute,
   SettingsSecurityRoute: SettingsSecurityRoute,
   SettingsSocialLinksRoute: SettingsSocialLinksRoute,
+  SettingsVerificationRoute: SettingsVerificationRoute,
   SettingsIndexRoute: SettingsIndexRoute,
 }
 

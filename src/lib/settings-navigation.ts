@@ -11,6 +11,7 @@ export function settingsGroups(roles: readonly string[]): SettingsGroup[] {
     { key: "account", label: "Account", items: [
       { to: "/settings/profile", label: artist ? "Edit Profile" : "Profile" },
       { to: "/settings/security", label: "Email, Password & Security" },
+      { to: "/settings/verification", label: "Verification" },
       { to: "/settings/billing", label: "Plan & Billing" },
       { to: "/settings/membership", label: "Membership" },
     ] },

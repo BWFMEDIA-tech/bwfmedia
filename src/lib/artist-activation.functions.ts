@@ -16,11 +16,14 @@ export const activateMyArtistProfile = createServerFn({ method: "POST" })
     if (identityError || identity.user?.id !== userId || !identity.user.email_confirmed_at) {
       throw new Error("Confirm your email before activating your artist profile.");
     }
-    // Existing server-only role grant allowlists artist/host and is idempotent.
+    // Existing server-only role grant allowlists artist only and is idempotent.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.rpc("grant_requested_signup_role", {
       _user_id: userId, _meta: { role: "artist" },
     });
     if (error) throw new Error("Couldn't activate your artist profile. Please try again.");
+    // The grant is skipped while an administrator has suspended this account's access.
+    const { data: granted } = await supabase.rpc("has_role", { _user_id: userId, _role: "artist" });
+    if (!granted) throw new Error("Your artist access is suspended. Check Settings, Verification for details.");
     return { profileId: profile.id };
   });

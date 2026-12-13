@@ -235,3 +235,13 @@
 - [x] Removed speaker rejoining with an old pass: passes no longer carry speaking rights for anyone but the room owner; the app asks for them after joining and the server grants them from the person's current stage standing
 - [ ] Test speaking in a real live room with two signed-in phones (speaker joins, is removed, rejoins); not possible from the build sandbox. Anyone with the app already open during publishing must reload once to speak
 - Validation: 266 security checks passed (4 new for broadcast roles, 2 new for uploads and video links); visitor view of an ended room checked in the browser. Real R2 upload, live room removal and email sending were not exercised
+
+## Role-based signup eligibility (Dec 13)
+- [x] Signup collects the required details and agreements for all five account types
+- [x] Host, DJ and label access granted only by administrator approval; artists stay instant; Become an Artist stays open (owner confirmed)
+- [x] Member verification page under Settings with status, messages, resubmission and private document upload
+- [x] Admin review: start review, approve, request info, reject, suspend, restore, internal notes, documents, history, audit log
+- [x] New labels require an approved label application; existing labels unaffected
+- [ ] Separate Artist, Host, DJ and Label agreement documents: signup currently points to the Terms of Service; needs the owner's legal text
+- [ ] Email to applicants when a decision is made (not built; they see it under Settings, Verification)
+- [ ] Real signup with email confirmation and a real admin approval on the published site
