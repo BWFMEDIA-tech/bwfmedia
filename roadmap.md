@@ -1,5 +1,9 @@
 # Roadmap
 
+## Center mobile intro logo
+- [x] Keep the existing silent intro logo centered horizontally and vertically without asymmetric safe-area offsets or dropdowns
+- [x] Five intro tests passed; browser checks at 320×568, 393×852, 430×932 and 852×393 confirmed exact horizontal/vertical centering, loaded logo and tap dismissal to sign-in. Physical TestFlight verification and publishing remain pending.
+
 ## Remove floating 3D welcome decoration
 - [x] Remove the floating spheres, artwork tiles and extra logo from the welcome/sign-in entry without changing the background video, account links or native launch reveal
 - [x] Verified no floating decoration at 430px and 1280px; welcome video retained, Sign In opens /login with Apple/email controls, no runtime errors, preview build OK, and 29 account/entry tests passed; publishing remains pending
