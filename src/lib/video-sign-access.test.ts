@@ -11,7 +11,14 @@ vi.mock('./storage/sign-media.server', () => ({ signApprovedMedia: mocks.sign })
 import { signPublicVideoPaths, signVideoPaths } from './video-sign.functions';
 const own = '11111111-1111-4111-8111-111111111111';
 const pub = `${own}/public.mp4`, draft = `${own}/draft.mp4`;
-function query(rows: object[]) { return { select: () => ({ in: async () => ({ data: rows }) }) }; }
+function query(rows: object[]) {
+  let kept = rows as Array<Record<string, unknown>>;
+  const chain = {
+    eq: (column: string, value: unknown) => { kept = kept.filter(row => !(column in row) || row[column] === value); return chain; },
+    in: async () => ({ data: kept }),
+  };
+  return { select: () => chain };
+}
 const publicCall = signPublicVideoPaths as unknown as (args: { data: { paths: string[] } }) => Promise<{results:Record<string,string|null>}>;
 const privateCall = signVideoPaths as unknown as (args: { data: {paths:string[]}, context: {userId:string,supabase:{from:typeof mocks.publicFrom}} }) => Promise<{results:Record<string,string|null>}>;
 beforeEach(() => {
@@ -23,6 +30,15 @@ describe('video signing authorization', () => {
     mocks.publicFrom.mockImplementation(() => query([{ storage_path: pub, thumbnail_path: null }]));
     expect((await publicCall({data:{paths:[pub,draft]}})).results).toEqual({[pub]:`signed:${pub}`,[draft]:null});
     expect(mocks.publicFrom).toHaveBeenCalledWith('videos');
+  });
+  it('public signing refuses unpublished or unapproved videos even if the visitor read rule returned them', async () => {
+    const pending = `${own}/pending.mp4`;
+    mocks.publicFrom.mockImplementation(() => query([
+      { storage_path: pub, thumbnail_path: null, is_published: true, review_status: 'approved' },
+      { storage_path: draft, thumbnail_path: null, is_published: false, review_status: 'approved' },
+      { storage_path: pending, thumbnail_path: null, is_published: true, review_status: 'pending' },
+    ]));
+    expect((await publicCall({data:{paths:[pub,draft,pending]}})).results).toEqual({[pub]:`signed:${pub}`,[draft]:null,[pending]:null});
   });
   it('unrelated signed-in viewers cannot sign hidden videos', async () => {
     const from = vi.fn(() => query([]));

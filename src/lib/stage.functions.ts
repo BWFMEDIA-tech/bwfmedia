@@ -253,6 +253,9 @@ export const removeStageParticipant = createServerFn({ method: "POST" })
       .eq("stream_id", data.streamId)
       .eq("user_id", data.targetUserId);
     if (error) throw new Error(error.message);
+    // Removal takes effect in the live room at once: the room stops the
+    // removed person's microphone and camera instead of waiting for their pass to expire.
+    await syncLiveKitPublishPermission(supabase, data.streamId, data.targetUserId, "listener");
     return { ok: true };
   });
 

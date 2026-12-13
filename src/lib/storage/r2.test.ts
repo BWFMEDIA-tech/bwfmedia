@@ -85,6 +85,14 @@ describe("R2 media foundation", () => {
     expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
     expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("content-type;host;if-none-match");
   });
+  it("binds a prepared upload to its approved byte length", async () => {
+    const r2 = new R2Storage(config, privacyResponse(false));
+    const url = new URL(await r2.signAuthorizedUpload(reference, "audio/mpeg", 1048576));
+    expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("content-length;content-type;host;if-none-match");
+    const other = new URL(await r2.signAuthorizedUpload(reference, "audio/mpeg", 1048577));
+    expect(other.searchParams.get("X-Amz-Signature")).not.toBe(url.searchParams.get("X-Amz-Signature"));
+    await expect(r2.signAuthorizedUpload(reference, "audio/mpeg", 0)).rejects.toThrow("Invalid media size");
+  });
   it("never chooses the public bucket for private media when private configuration is missing", () => {
     const env = { R2_ACCOUNT_ID: config.accountId, R2_BUCKET_NAME: "public-artwork", R2_ACCESS_KEY_ID: "key", R2_SECRET_ACCESS_KEY: "secret", CLOUDFLARE_API_KEY: "management", LOVABLE_API_KEY: "gateway" };
     expect(() => r2ConfigFromEnvironment(env, "private-media")).toThrow("not fully configured");

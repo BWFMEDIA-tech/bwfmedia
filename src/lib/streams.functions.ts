@@ -175,12 +175,15 @@ export const getStreamByRoom = createServerFn({ method: "POST" })
     if (!row || row.title === "__profile_library__") return null;
     if (row.status === "live") return row;
     // Rooms that are not live are only visible to their host.
+    let uid: string | null = null;
     try {
       const auth = getRequestHeader("authorization") ?? "";
       const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-      const uid = token ? (await supabaseAdmin.auth.getUser(token)).data.user?.id : null;
-      if (uid && uid === row.host_id) return row;
-    } catch { /* fall through */ }
+      uid = token ? (await supabaseAdmin.auth.getUser(token)).data.user?.id ?? null : null;
+    } catch { /* treated as a visitor */ }
+    if (uid && uid === row.host_id) return row;
+    // Visitors learn nothing about a room that is not live, not even that it exists.
+    if (!uid) return null;
     return { id: row.id, room_name: row.room_name, status: row.status, mode: row.mode, title: null, host_id: null, stage_locked: false, started_at: null };
   });
 

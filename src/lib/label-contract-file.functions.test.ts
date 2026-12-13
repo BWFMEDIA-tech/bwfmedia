@@ -47,15 +47,15 @@ beforeEach(() => {
 });
 
 describe("private label contract signer", () => {
-  it.each(["owner", "manager", "anr"])("preserves authorized %s access with a five-minute inline link", async (role) => {
+  it.each(["owner", "manager", "anr"])("preserves authorized %s access with a one-minute inline link", async (role) => {
     await expect(run({ data: { id: "contract-one" }, context: { userId: "team-member", supabase: database(contract, role) } }))
       .resolves.toEqual({ url: "https://files.example.test/private.pdf?token=temporary" });
-    expect(mocks.sign).toHaveBeenCalledWith(contract.file_path, 300);
+    expect(mocks.sign).toHaveBeenCalledWith(contract.file_path, 60);
     expect(mocks.header).toHaveBeenCalledWith("Cache-Control", "private, no-store");
   });
   it("preserves the named artist's access without a team seat", async () => {
     await run({ data: { id: "contract-one" }, context: { userId: "named-artist", supabase: database(contract, null) } });
-    expect(mocks.sign).toHaveBeenCalledWith(contract.file_path, 300);
+    expect(mocks.sign).toHaveBeenCalledWith(contract.file_path, 60);
   });
   it.each([{ user: "new-user", role: null }, { user: "finance-member", role: "finance" }, { user: "platform-admin-without-label-access", role: null }])(
     "denies $user before privileged signing", async ({ user, role }) => {

@@ -19,6 +19,8 @@ import {
 import { Mic, MicOff, Radio, PhoneOff, Activity, Volume2, VolumeX } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { getLiveKitToken } from "@/lib/livekit.functions";
 import { LocalSpeakingSignalPublisher, StageConnectionProvider } from "@/lib/stage-connection-context";
 import { DeviceSelector } from "./DeviceSelector";
 import { classifyLiveKitError, LiveKitFatalBanner, type LiveKitFatalKind } from "./LiveKitConnectionGuard";
@@ -327,6 +329,9 @@ function ReconnectAudioGuard({ serverUrl, token }: { serverUrl: string; token: s
   const tokenRef = useRef(token);
   useEffect(() => { serverUrlRef.current = serverUrl; }, [serverUrl]);
   useEffect(() => { tokenRef.current = token; }, [token]);
+  const fetchFreshToken = useServerFn(getLiveKitToken);
+  const freshTokenRef = useRef(fetchFreshToken);
+  useEffect(() => { freshTokenRef.current = fetchFreshToken; }, [fetchFreshToken]);
 
   useEffect(() => {
     if (!room) return;
@@ -452,7 +457,10 @@ function ReconnectAudioGuard({ serverUrl, token }: { serverUrl: string; token: s
       if (rejoinTimer) clearTimeout(rejoinTimer);
       rejoinTimer = setTimeout(async () => {
         try {
-          await room.connect(serverUrlRef.current, tokenRef.current);
+          // Ask for a new pass so the rejoin carries the person's current stage
+          // standing; someone removed from the stage comes back as a listener.
+          const fresh = room.name ? await freshTokenRef.current({ data: { roomName: room.name } }).catch(() => null) : null;
+          await room.connect(fresh?.wsUrl ?? serverUrlRef.current, fresh?.token ?? tokenRef.current);
           rejoinAttempt = 0;
           resubscribeAllRemoteAudio();
           await republishMicIfNeeded();

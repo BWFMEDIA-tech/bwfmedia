@@ -61,8 +61,10 @@ export const signPublicVideoPaths = createServerFn({ method: "POST" })
     const { createPublicDb } = await import('./public-db.server');
     const publicDb = createPublicDb();
     const [a, b] = await Promise.all([
-      publicDb.from("videos").select("storage_path, thumbnail_path").in("storage_path", paths),
-      publicDb.from("videos").select("storage_path, thumbnail_path").in("thumbnail_path", paths),
+      // Published is checked here as well as by the visitor read rule, so a
+      // rule change can never turn this into a signer for unpublished videos.
+      publicDb.from("videos").select("storage_path, thumbnail_path").eq("is_published", true).eq("review_status", "approved").in("storage_path", paths),
+      publicDb.from("videos").select("storage_path, thumbnail_path").eq("is_published", true).eq("review_status", "approved").in("thumbnail_path", paths),
     ]);
     const rows = [...(a.data ?? []), ...(b.data ?? [])];
     const allowed = new Set<string>();

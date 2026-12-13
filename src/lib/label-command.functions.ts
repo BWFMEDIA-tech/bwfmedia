@@ -796,6 +796,9 @@ export const deleteLabelContract = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** The link is opened the moment it is issued, so it only needs to outlive that one navigation. */
+const CONTRACT_LINK_SECONDS = 60;
+
 /** Short-lived private link; access is checked before the file is signed. */
 export const getLabelContractFileUrl = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -816,7 +819,7 @@ export const getLabelContractFileUrl = createServerFn({ method: "GET" })
     }
     const { data: signed, error } = await (await adminRpc()).storage
       .from("label-contracts")
-      .createSignedUrl(row.file_path, 300);
+      .createSignedUrl(row.file_path, CONTRACT_LINK_SECONDS);
     if (error || !signed?.signedUrl) throw new Error("Could not open this contract");
     return { url: signed.signedUrl };
   });

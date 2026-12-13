@@ -38,7 +38,7 @@ export const prepareR2Upload = createServerFn({ method: "POST" })
     const reference = `r2://${object.bucket}/${object.path}`;
     let url: string;
     try {
-      url = await storage.signAuthorizedUpload(object, data.contentType);
+      url = await storage.signAuthorizedUpload(object, data.contentType, data.size);
     } catch {
       console.error("[R2 upload] Private upload signing unavailable");
       throw new Error("Media storage is unavailable. No file was sent to legacy storage. Please retry.");
@@ -77,7 +77,15 @@ export const finishR2Upload = createServerFn({ method: "POST" })
     const storage = new R2Storage(config);
     try {
       const metadata = await storage.inspectAuthorizedObject(reference);
-      verifyUploadedMetadata({ size: row.expected_size, contentType: row.content_type }, metadata);
+      try {
+        verifyUploadedMetadata({ size: row.expected_size, contentType: row.content_type }, metadata);
+      } catch (mismatch) {
+        // A file that is not the one that was approved is removed, never left in staging.
+        const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+        await admin.from("r2_media_uploads").update({ state: "discarded" }).eq("id", row.id).eq("owner_id", context.userId);
+        await storage.deleteAuthorizedObject(reference).catch(() => console.error("[R2 upload] Rejected staging object cleanup needs retry"));
+        throw mismatch;
+      }
       if (!metadata.etag) throw new Error("Unable to verify uploaded file.");
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const updated = await supabaseAdmin.from("r2_media_uploads").update({

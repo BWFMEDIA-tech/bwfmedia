@@ -18,9 +18,15 @@ vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth:
 vi.mock("@/lib/idempotency", () => ({ createIdempotencyKey: () => "key", runIdempotent: ({ handler }: { handler: () => Promise<unknown> }) => handler() }));
 vi.mock("./sign-media.server", () => ({ signApprovedMedia: state.sign }));
 vi.mock("../public-db.server", () => ({ createPublicDb: () => ({
-  from: () => ({ select: () => ({ in: async (column: "storage_path" | "thumbnail_path", values: string[]) => ({
-    data: state.videos.filter(row => values.includes(row[column] ?? "")), error: null,
-  }) }) }),
+  from: () => {
+    const chain = {
+      eq: () => chain,
+      in: async (column: "storage_path" | "thumbnail_path", values: string[]) => ({
+        data: state.videos.filter(row => values.includes(row[column] ?? "")), error: null,
+      }),
+    };
+    return { select: () => chain };
+  },
 }) }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {
   auth: { getUser: async () => ({ data: { user: state.userId ? { id: state.userId } : null } }) },

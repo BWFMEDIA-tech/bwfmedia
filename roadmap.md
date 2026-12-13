@@ -228,3 +228,9 @@
 - [x] Wired into every room player (audience page, now-playing strips, immersive player, battle audio); 17 new tests cover 1 and 20 listeners, early leavers, duplicates and skips
 - [ ] Verify in a real live room with two signed-in phones; not possible from the build sandbox
 - [ ] Optional: separate "Arena streams" line on the artist dashboard (room streams are already inside the totals)
+
+## Security review, 17 selected findings (Dec 13)
+- [x] Fixed 8: upload size bound to the approved size, broadcasts limited to artist/host/admin (external links artist-only), public video links limited to published and approved videos, checkout reminder gives one answer for every outcome (2 findings), visitors learn nothing about rooms that are not live, removing a speaker stops their mic/camera in the room at once, battle round results already guarded on insert
+- [x] Closed 8 as intended behavior after review: subscription and Mic Drop confirmation (verified with Stripe before saving), fan-chosen PWYW and tip amounts (bounded), NFC scan counter, play counts, go-live follower announcements, contract links (now 60 seconds instead of 5 minutes)
+- [ ] Removed speaker rejoining with a tampered app: the app now rejoins with a new pass, but an old pass still works for up to 10 minutes outside the app. Closing it fully means granting speaking rights only after joining, which changes how every speaker connects; needs the owner's go-ahead and a real two-phone test
+- Validation: 266 security checks passed (4 new for broadcast roles, 2 new for uploads and video links); visitor view of an ended room checked in the browser. Real R2 upload, live room removal and email sending were not exercised

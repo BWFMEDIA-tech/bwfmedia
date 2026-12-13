@@ -5,6 +5,10 @@ import { z } from 'zod'
 import { validateReturnUrl } from '@/lib/validate-return-url'
 import { sendAndLog } from '@/lib/email-send-log'
 
+// One answer for every outcome: a caller must not learn whether an address
+// was already emailed, rate limited or suppressed.
+const accepted = () => Response.json({ ok: true })
+
 const Schema = z.object({
   email: z.string().email().max(200),
   cartFingerprint: z.string().min(1).max(120),
@@ -52,7 +56,7 @@ export const Route = createFileRoute('/api/public/checkout-cancellation-email')(
           .gte('created_at', ipSince)
           .contains('metadata', { ip })
         if ((ipCount ?? 0) >= 5) {
-          return Response.json({ ok: true, sent: false, reason: 'rate_limited' })
+          return accepted()
         }
 
         try {
@@ -66,7 +70,7 @@ export const Route = createFileRoute('/api/public/checkout-cancellation-email')(
             .limit(1)
             .maybeSingle()
           if (prior) {
-            return Response.json({ ok: true, sent: false, reason: 'duplicate' })
+            return accepted()
           }
 
           // Per-recipient rate limit to prevent abuse via rotating cart fingerprints.
@@ -81,7 +85,7 @@ export const Route = createFileRoute('/api/public/checkout-cancellation-email')(
             // Scope to the same caller so a stranger cannot use up someone else's allowance.
             .contains('metadata', { ip })
           if ((recentCount ?? 0) >= 1) {
-            return Response.json({ ok: true, sent: false, reason: 'rate_limited' })
+            return accepted()
           }
 
           const outcome = await sendAndLog(supabase, {
@@ -98,9 +102,9 @@ export const Route = createFileRoute('/api/public/checkout-cancellation-email')(
             return Response.json({ ok: false, error: 'send_failed' }, { status: 500 })
           }
           if (outcome === 'suppressed') {
-            return Response.json({ ok: true, sent: false, reason: 'suppressed' })
+            return accepted()
           }
-          return Response.json({ ok: true, sent: true })
+          return accepted()
         } catch (err) {
           console.error('Cancellation email error', err)
           return Response.json({ ok: false, error: 'internal' }, { status: 500 })

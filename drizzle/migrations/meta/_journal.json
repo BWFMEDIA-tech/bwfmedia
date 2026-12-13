@@ -498,6 +498,13 @@
       "when": 1797176073984,
       "tag": "0070_preserve_label_invite_trigger_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797178621282,
+      "tag": "0071_broadcasts_require_broadcaster_role",
+      "breakpoints": true
     }
   ]
 }

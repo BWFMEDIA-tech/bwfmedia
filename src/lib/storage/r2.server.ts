@@ -93,9 +93,10 @@ export class R2Storage {
   }
 
   /** Not exposed through an upload endpoint until quotas/finalization are reviewed. */
-  async signAuthorizedUpload(reference: R2Reference, contentType: string): Promise<string> {
+  async signAuthorizedUpload(reference: R2Reference, contentType: string, size?: number): Promise<string> {
     if (!/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(contentType)) throw new Error("Invalid media type");
-    return this.presign(reference, "PUT", 300, contentType);
+    if (size !== undefined && (!Number.isSafeInteger(size) || size <= 0)) throw new Error("Invalid media size");
+    return this.presign(reference, "PUT", 300, contentType, size);
   }
 
   /** Verified metadata, not a client-supplied claim about upload size. */
@@ -137,7 +138,7 @@ export class R2Storage {
     }
   }
 
-  private async presign(reference: R2Reference, method: "GET" | "PUT", lifetime: number, contentType?: string): Promise<string> {
+  private async presign(reference: R2Reference, method: "GET" | "PUT", lifetime: number, contentType?: string, size?: number): Promise<string> {
     const key = r2ObjectKey(reference);
     if (!Number.isFinite(lifetime)) throw new Error("Invalid media link lifetime");
     // Fail closed on public or unverified access, including public custom domains.
@@ -148,7 +149,11 @@ export class R2Storage {
     url.searchParams.set("X-Amz-Expires", String(Math.min(Math.max(Math.floor(lifetime), 60), 600)));
     // A signed PUT is normally reusable. Conditional writes prevent replacing
     // finalized bytes using the same still-valid URL.
-    const headers = contentType ? { "Content-Type": contentType, "If-None-Match": "*" } : undefined;
+    // Signing the byte length makes storage refuse a body of any other size,
+    // so the declared (and limit-checked) size is the only size that can be stored.
+    const headers = contentType
+      ? { "Content-Type": contentType, "If-None-Match": "*", ...(size ? { "Content-Length": String(size) } : {}) }
+      : undefined;
     const signed = await this.aws.sign(url, {
       method, ...(headers ? { headers } : {}), aws: { signQuery: true, allHeaders: true },
     });
