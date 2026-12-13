@@ -1,3 +1,4 @@
+import { useArenaStreamCredit } from "@/lib/useArenaStreamCredit";
 import { getServerTime } from "@/lib/server-time.functions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Swords, Trophy, Zap, Crown, Sparkles, Loader2, Lock, Pencil, ChevronDown, Check } from "lucide-react";
@@ -148,7 +149,7 @@ function BattleArenaLive({
     try { await advanceFn({ data: { streamId, finishedTrackId: onAirTrack.id } }); }
     catch (error: any) { toast.error(error?.message ?? "Unable to advance battle playback"); }
   }, [isHost, streamId, onAirTrack?.id, advanceFn]);
-  const audioEl = playAudio ? <BattleTrackAudio audioUrl={onAirUrl} title={onAirTrack?.title ?? null} startedAt={onAirTrack?.updated_at ?? null} onEnded={onBattleTrackEnded} /> : null;
+  const audioEl = playAudio ? <BattleTrackAudio trackId={onAirUrl ? onAirTrack?.id ?? null : null} audioUrl={onAirUrl} title={onAirTrack?.title ?? null} startedAt={onAirTrack?.updated_at ?? null} onEnded={onBattleTrackEnded} /> : null;
 
   // Visible to everyone (artists, hosts, listeners) even before a battle starts.
   if (!match && !isHost) {
@@ -1528,10 +1529,11 @@ function TrackSelect({
  * player. Mobile browsers (iOS Safari, Android Chrome) block sound until a tap,
  * so a "Tap to listen" button appears and any tap on the page also unlocks it.
  */
-function BattleTrackAudio({ audioUrl, title, startedAt, onEnded }: { audioUrl: string | null; title: string | null; startedAt?: string | null; onEnded?: () => void }) {
+function BattleTrackAudio({ trackId, audioUrl, title, startedAt, onEnded }: { trackId: string | null; audioUrl: string | null; title: string | null; startedAt?: string | null; onEnded?: () => void }) {
   const src = useSignedAudioUrl(audioUrl);
   const ref = useRef<HTMLAudioElement | null>(null);
   const [blocked, setBlocked] = useState(false);
+  useArenaStreamCredit(ref, src ? trackId : null);
   const offsetRef = useRef(0);
   const startRef = useRef<number | null>(null);
   startRef.current = startedAt ? Date.parse(startedAt) : null;

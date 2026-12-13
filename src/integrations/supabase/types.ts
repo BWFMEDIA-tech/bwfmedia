@@ -8538,6 +8538,14 @@ export type Database = {
           platform_pool_cents: number
         }[]
       }
+      start_arena_audience_stream: {
+        Args: {
+          p_arena_track_id: string
+          p_client_session_id?: string
+          p_metadata?: Json
+        }
+        Returns: string
+      }
       start_freestyle_battle: {
         Args: {
           _artist_a: string

@@ -215,3 +215,9 @@
 - [ ] Publish website corrections so the HTTPS iPhone app receives them; publishing has not been requested
 
 - Validation: 159 test files and 1,065 tests passed, plus five Apple signing checks; preview build OK, real guest video playback and signed-in owner library verified, cart UI verified with controlled receipt responses. Actual Apple renewal/refund delivery and new binary availability remain external verification steps.
+
+## Arena room listener streams
+- [x] Each signed-in listener hearing a host-played room song for 30 unmuted seconds earns one stream (server-checked: live room, on-air song, no host/artist self-plays, one per listener per play, one room at a time)
+- [x] Wired into every room player (audience page, now-playing strips, immersive player, battle audio); 17 new tests cover 1 and 20 listeners, early leavers, duplicates and skips
+- [ ] Verify in a real live room with two signed-in phones; not possible from the build sandbox
+- [ ] Optional: separate "Arena streams" line on the artist dashboard (room streams are already inside the totals)

@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { useArenaStreamCredit } from "@/lib/useArenaStreamCredit";
 import {
   Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Heart, Share2,
   Volume2, VolumeX, ListMusic, Moon, Gauge, Sparkles, Radio, BadgeCheck,
@@ -499,6 +500,7 @@ export function ImmersivePlayer({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const { analyserRef, gainRef, ctxRef, resume } = useAudioGraph(audioRef);
   const trackAudioSrc = useSignedAudioUrl(track?.audio_url ?? null);
+  useArenaStreamCredit(audioRef, trackAudioSrc ? track?.id ?? null : null);
   const nextAudioSrc = useSignedAudioUrl(upNext[0]?.audio_url ?? null);
   // Stop the global mini-player whenever the immersive arena player has a
   // track. Otherwise a song the user started from an artist page keeps

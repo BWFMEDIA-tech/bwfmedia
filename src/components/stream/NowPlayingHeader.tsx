@@ -1,3 +1,4 @@
+import { useArenaStreamCredit } from "@/lib/useArenaStreamCredit";
 import { useEffect, useRef, useState } from "react";
 import { Music, Play, Pause, Radio, Disc3, Swords, Volume2, Mic, Clock, Trophy, SkipForward } from "lucide-react";
 import { usePlayQueue } from "@/lib/usePlayQueue";
@@ -54,6 +55,7 @@ export function NowPlayingHeader({
   const [round, setRound] = useState<ActiveRound | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  useArenaStreamCredit(audioRef, playing?.audio_url ? playing.id : null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);

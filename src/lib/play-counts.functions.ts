@@ -69,3 +69,27 @@ export const updatePlaybackProgress = createServerFn({ method: "POST" })
     if (error) throw new Error("Could not save playback progress.");
     return { qualified: !!qualified };
   });
+
+/**
+ * Opens one listening record for a signed-in listener hearing a song the
+ * host is playing in a live Arena room. Returns no record when the listener
+ * is not eligible (host, the song's artist, room off air). The stream only
+ * qualifies later, through updatePlaybackProgress, after 30 seconds.
+ */
+export const startArenaAudienceStream = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ trackId: z.string().uuid(), playId: z.string().min(8).max(80).optional() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: eventId, error } = await context.supabase.rpc("start_arena_audience_stream", {
+      p_arena_track_id: data.trackId,
+      p_client_session_id: data.playId,
+      p_metadata: listenerLocation(),
+    });
+    if (error) {
+      console.error("[arena-stream] start failed", error.message);
+      throw new Error("Could not save this listen.");
+    }
+    return { eventId: eventId ? String(eventId) : null };
+  });

@@ -1,3 +1,4 @@
+import { useArenaStreamCredit } from "@/lib/useArenaStreamCredit";
 import { useEffect, useRef, useState } from "react";
 import { Music, Play, Pause, Volume2 } from "lucide-react";
 import { usePlayQueue } from "@/lib/usePlayQueue";
@@ -15,6 +16,8 @@ export function NowPlayingMini({ streamId }: { streamId: string | null }) {
   const { playing } = usePlayQueue(streamId);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+
+  useArenaStreamCredit(audioRef, playing?.audio_url ? playing.id : null);
 
   // Reset playing state when the track changes
   useEffect(() => {

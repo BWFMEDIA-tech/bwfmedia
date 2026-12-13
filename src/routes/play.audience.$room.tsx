@@ -8,6 +8,7 @@ import { LiveChat } from "@/components/stream/LiveChat";
 import { useAuth } from "@/lib/auth-context";
 import { useStageGateway } from "@/lib/useStageGateway";
 import { SignedImg } from "@/components/ui/signed-img";
+import { useArenaStreamCredit } from "@/lib/useArenaStreamCredit";
 
 export const Route = createFileRoute("/play/audience/$room")({
   head: () => ({
@@ -110,6 +111,8 @@ function AudiencePage() {
 
   const playing = state?.playing ?? null;
   const isLive = state?.stream.status === "live";
+
+  useArenaStreamCredit(audioRef, playing?.audio_url ? playing.id : null);
 
   // Reset element when track changes.
   useEffect(() => { setIsPlaying(false); }, [playing?.id]);
