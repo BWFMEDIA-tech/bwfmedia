@@ -73,44 +73,12 @@ export const getLiveKitToken = createServerFn({ method: "POST" })
       return { token: await at.toJwt(), wsUrl, identity };
     }
 
-    // Mirror LiveKit publish rights to the stage role recorded in
-    // `stage_participants`. Only host / co_host / speaker get canPublish;
-    // listeners (and anyone who hasn't been promoted) cannot publish even
-    // by driving the LiveKit SDK directly. Hosts/admins always can.
-    let canPublish = isHost;
-    let allowCamera = isHost; // hosts always allowed video
-    if (!canPublish && stream) {
-      const { data: streamIdRow } = await supabase
-        .from("streams")
-        .select("id")
-        .eq("room_name", data.roomName)
-        .maybeSingle();
-      if (streamIdRow?.id) {
-        const { data: sp } = await supabase
-          .from("stage_participants")
-          .select("stage_role, allow_camera")
-          .eq("stream_id", streamIdRow.id)
-          .eq("user_id", userId)
-          .maybeSingle();
-        const role = sp?.stage_role as string | undefined;
-        if (role === "host" || role === "co_host" || role === "speaker") {
-          canPublish = true;
-          allowCamera = !!sp?.allow_camera || role === "host" || role === "co_host";
-        }
-        // Freestyle artists: the two artists of a live battle or an accepted
-        // matchup on this stream may publish camera + mic without a stage
-        // promotion, so they can join their A/B video box.
-        if (!allowCamera) {
-          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const pair = `artist_a_id.eq.${userId},artist_b_id.eq.${userId}`;
-          const [{ data: fb, error: battleError }, { data: fc, error: challengeError }] = await Promise.all([
-            supabaseAdmin.from("freestyle_battles").select("id").eq("stream_id", streamIdRow.id).eq("status", "live").or(pair).limit(1),
-            supabaseAdmin.from("freestyle_challenges").select("id").eq("stream_id", streamIdRow.id).in("status", ["accepted", "scheduled", "live"]).or(pair).limit(1),
-          ]);
-          if (!battleError && !challengeError && ((fb?.length ?? 0) > 0 || (fc?.length ?? 0) > 0)) { canPublish = true; allowCamera = true; }
-        }
-      }
-    }
+    // The pass itself only lets the stream owner publish. Everyone else is
+    // granted speaking rights after joining, from their current stage standing
+    // (syncMyStagePublishing), so a pass kept from before a removal can never
+    // be used to speak again.
+    const canPublish = isHost;
+    const allowCamera = isHost;
 
     const at = new AccessToken(apiKey, apiSecret, {
       identity: userId,
@@ -165,6 +133,88 @@ export const getLiveKitToken = createServerFn({ method: "POST" })
     }
 
     return { token, wsUrl, identity: userId };
+  });
+
+/** Current speaking standing of a non-owner on a stream: stage role, or an assigned freestyle artist. */
+async function resolveStagePublishing(supabase: any, streamId: string, userId: string): Promise<{ canPublish: boolean; allowCamera: boolean }> {
+  let canPublish = false;
+  let allowCamera = false;
+  const { data: sp } = await supabase
+    .from("stage_participants")
+    .select("stage_role, allow_camera")
+    .eq("stream_id", streamId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  const role = sp?.stage_role as string | undefined;
+  if (role === "host" || role === "co_host" || role === "speaker") {
+    canPublish = true;
+    allowCamera = !!sp?.allow_camera || role === "host" || role === "co_host";
+  }
+  // Freestyle artists: the two artists of a live battle or an accepted
+  // matchup on this stream may publish camera + mic without a stage
+  // promotion, so they can join their A/B video box.
+  if (!allowCamera) {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const pair = `artist_a_id.eq.${userId},artist_b_id.eq.${userId}`;
+    const [{ data: fb, error: battleError }, { data: fc, error: challengeError }] = await Promise.all([
+      supabaseAdmin.from("freestyle_battles").select("id").eq("stream_id", streamId).eq("status", "live").or(pair).limit(1),
+      supabaseAdmin.from("freestyle_challenges").select("id").eq("stream_id", streamId).in("status", ["accepted", "scheduled", "live"]).or(pair).limit(1),
+    ]);
+    if (!battleError && !challengeError && ((fb?.length ?? 0) > 0 || (fc?.length ?? 0) > 0)) { canPublish = true; allowCamera = true; }
+  }
+  return { canPublish, allowCamera };
+}
+
+/**
+ * Called by the app right after it joins a room. Speaking rights are granted
+ * here, from the caller's standing at this moment, and never by the pass.
+ * `applied` is false when there was nothing to grant or the room has not
+ * registered the caller yet (the app asks again).
+ */
+export const syncMyStagePublishing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ roomName: tokenInput.shape.roomName }).parse(input))
+  .handler(async ({ data, context }): Promise<{ canPublish: boolean; applied: boolean }> => {
+    const apiKey = process.env.LIVEKIT_API_KEY;
+    const apiSecret = process.env.LIVEKIT_API_SECRET;
+    const wsUrl = process.env.LIVEKIT_URL;
+    if (!apiKey || !apiSecret || !wsUrl) throw new Error("LiveKit not configured");
+    const { userId, supabase } = context;
+    const denied = { canPublish: false, applied: false };
+
+    const { data: stream } = await supabase
+      .from("streams").select("id, host_id, status").eq("room_name", data.roomName).maybeSingle();
+    // Standalone stages and the stream owner are covered by their own pass.
+    if (!stream) return denied;
+    if (stream.host_id === userId) return { canPublish: true, applied: false };
+    if (stream.status !== "live") return denied;
+
+    const { data: ban } = await supabase
+      .from("user_bans").select("id")
+      .eq("user_id", userId)
+      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+      .maybeSingle();
+    if (ban) return denied;
+
+    const standing = await resolveStagePublishing(supabase, stream.id, userId);
+    if (!standing.canPublish) return denied;
+
+    const { RoomServiceClient } = await import("livekit-server-sdk");
+    const service = new RoomServiceClient(wsUrl.replace(/^wss:/, "https:").replace(/^ws:/, "http:"), apiKey, apiSecret);
+    try {
+      await service.updateParticipant(data.roomName, userId, undefined, {
+        canPublish: true,
+        canSubscribe: true,
+        canPublishData: true,
+        canPublishSources: standing.allowCamera
+          ? [TrackSource.MICROPHONE, TrackSource.CAMERA, TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO]
+          : [TrackSource.MICROPHONE],
+      });
+      return { canPublish: true, applied: true };
+    } catch (e: any) {
+      if (!/not.*found|404/i.test(String(e?.message ?? e))) console.warn("[stage] speaking rights could not be applied", e?.message ?? e);
+      return { canPublish: true, applied: false };
+    }
   });
 
 // Public guest token (no auth required) — used by /stream/$room invite link

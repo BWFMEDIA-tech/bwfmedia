@@ -17,6 +17,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { Mic, MicOff, Camera, CameraOff, MonitorUp, UserPlus, Settings, PhoneOff, Wifi, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { StagePublishingSync } from "@/components/stream/StagePublishingSync";
+import { isStagePublishingPending } from "@/lib/stage-publishing";
 import { RecordButton } from "@/components/stream/RecordButton";
 import { supabase } from "@/integrations/supabase/client";
 import { DeviceSelector } from "@/components/stream/DeviceSelector";
@@ -108,6 +110,7 @@ export function StudioLiveStage({ token, serverUrl, onEnd, onInvite, hostImage, 
       onMediaDeviceFailure={(failure) => toast.error(friendlyDeviceError(failure))}
       className="contents"
     >
+      <StagePublishingSync />
       <RoomAudioRenderer />
       <AudioPlaybackUnblocker />
       {streamId && <div className="flex justify-end"><ContentSafetyMenu target={{ targetType: 'stream', targetId: streamId }} label="Live stage" /></div>}
@@ -244,6 +247,8 @@ function useResilientLocalMediaPublish({
         }
 
         if (localParticipant.permissions?.canPublish === false) {
+          // Speaking rights arrive just after joining; this runs again when they do.
+          if (isStagePublishingPending(room)) return;
           const msg = camera && !microphone
             ? "You don't have permission to publish video on this stage."
             : "You don't have permission to publish media on this stage.";

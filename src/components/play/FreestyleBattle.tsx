@@ -17,7 +17,8 @@ import { assignedFreestyleSide, currentFreestyleMatchup } from '@/lib/freestyle-
 import { StageAudioShell } from '@/components/stream/StageAudioShell';
 import { SelfMicrophoneButton } from '@/components/stream/SelfMicrophoneButton';
 import { useAuth } from '@/lib/auth-context';
-import { getLiveKitToken } from '@/lib/livekit.functions';
+import { getLiveKitToken, syncMyStagePublishing } from '@/lib/livekit.functions';
+import { requestStagePublishing } from '@/lib/stage-publishing';
 import { getFreestyleState, startFreestyle, voteFreestyle, endFreestyle, cancelFreestyle, getFreestyleQueue, prepareFreestyle } from '@/lib/freestyle.functions';
 import { FreestyleQueue } from './FreestyleQueue';
 import { supabase } from '@/integrations/supabase/client';
@@ -216,7 +217,7 @@ interface LocalCameraControlProps { streamId: string; artistA?: string; artistB?
 
 function LocalCameraControl({ streamId, artistA, artistB }: LocalCameraControlProps) {
   const room = useMaybeRoomContext();
-  const token = useServerFn(getLiveKitToken);
+  const syncPublishing = useServerFn(syncMyStagePublishing);
   const { localParticipant, isCameraEnabled, isMicrophoneEnabled } = useLocalParticipant();
   const [joining, setJoining] = useState(false);
   const [joined, setJoined] = useState(false);
@@ -231,9 +232,8 @@ function LocalCameraControl({ streamId, artistA, artistB }: LocalCameraControlPr
     void room.startAudio().catch(() => {});
     try {
       if (localParticipant.permissions?.canPublish !== true || (localParticipant.permissions.canPublishSources?.length && !localParticipant.permissions.canPublishSources.includes(TrackSource.CAMERA))) {
-        const fresh = await token({ data: { roomName: room.name } });
-        await room.disconnect();
-        await room.connect(fresh.wsUrl, fresh.token);
+        // Speaking rights come from the server's view of the accepted matchup, not from a new pass.
+        await requestStagePublishing(room, (roomName) => syncPublishing({ data: { roomName } }));
       }
       if (room.localParticipant.permissions?.canPublish !== true) throw new Error('The host must select your accepted matchup before you can join this box.');
       await enableCameraWithFallback(room.localParticipant);
