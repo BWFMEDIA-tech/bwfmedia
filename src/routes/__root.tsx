@@ -66,6 +66,7 @@ export const Route = createRootRoute({
       { title: "Tunevio | Stream Independent Music & Discover New Artists" },
       { name: "description", content: "Discover independent music on Tunevio. Stream songs, watch music videos, connect with emerging artists, join live music events, and compete in exclusive artist battles." },
       { name: "author", content: "Tunevio" },
+      { name: "google-site-verification", content: "pEGgi2NUfeOufyWJEn5ok3E22s1qQCvR_jWgEf0fGe8" },
       { property: "og:title", content: "Tunevio | Stream Independent Music & Discover New Artists" },
       { property: "og:description", content: "Discover independent music on Tunevio. Stream songs, watch music videos, connect with emerging artists, join live music events, and compete in exclusive artist battles." },
       { property: "og:type", content: "website" },

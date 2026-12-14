@@ -1,5 +1,11 @@
 # Roadmap
 
+## Google Search Console setup
+- [x] Confirm linked Google connection and list verified properties
+- [x] Add published-site META verification and correct sitemap origin, retaining existing canonical URLs and robots rules
+- [ ] Publish with approval, confirm live verification tag and same-origin sitemap
+- [ ] Verify ownership, add root property, re-list access and submit sitemap
+
 ## Selected security findings
 - [x] Protect purchased audio signing with seller-bound provider-aware references in purchase history and downloads; preserve legacy/R2 providers, paid-only buyer authorization and existing payment records
 - [x] Reinforce label ownership grants across direct member/invitation writes and invite acceptance; verify applied functions/triggers and preserve ordinary manager invitations and owner-approved grants

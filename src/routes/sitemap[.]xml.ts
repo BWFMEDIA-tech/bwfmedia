@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
-
-const BASE_URL = "https://tunevio.com";
+import { SITEMAP_BASE_URL as BASE_URL, readSitemapVideos } from "@/lib/sitemap-videos.server";
 
 interface SitemapEntry {
   path: string;
@@ -38,13 +36,9 @@ export const Route = createFileRoute("/sitemap.xml")({
         ];
 
         try {
-          const { data } = await supabaseAdmin
-            .from("videos")
-            .select("id, created_at")
-            .eq("is_published", true)
-            .order("created_at", { ascending: false });
-          if (data) {
-            for (const v of data) {
+          const { createPublicDb } = await import('@/lib/public-db.server');
+          const videos = await readSitemapVideos(createPublicDb());
+            for (const v of videos) {
               entries.push({
                 path: `/videos/${v.id}`,
                 lastmod: v.created_at ? new Date(v.created_at).toISOString() : undefined,
@@ -52,9 +46,9 @@ export const Route = createFileRoute("/sitemap.xml")({
                 priority: "0.6",
               });
             }
-          }
-        } catch {
-          // ignore — still serve static entries
+        } catch (error) {
+          console.error('Sitemap catalog read failed', error);
+          return new Response('Sitemap temporarily unavailable', { status: 503 });
         }
 
         const urls = entries.map((e) =>
