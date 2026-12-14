@@ -1,5 +1,5 @@
 // @auth-exempt: public read of non-sensitive data via anon-readable tables / narrow RLS.
-import { countProfileListeners } from "@/lib/profile-listeners";
+import { countProfileListeners, getProfileTotalStreams } from "@/lib/profile-listeners";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { computeStreaks, getArtistTitle } from "@/lib/artist-titles";
@@ -29,7 +29,7 @@ export const getArtistMeta = createServerFn({ method: "GET" })
       const libRes = await sb.from("streams").select("id")
         .eq("host_id", id).eq("title", "__profile_library__").maybeSingle();
       const profileLibraryId: string | null = (libRes.data as any)?.id ?? null;
-      const [queueRes, tracksRes, videosRes, streamsRes, socialsRes, trackListRes, videoListRes, profileStreamRes] = await Promise.all([
+      const [queueRes, tracksRes, videosRes, streamsRes, socialsRes, trackListRes, videoListRes, profileStreamRes, totalStreams] = await Promise.all([
         sb.from("live_queue_public").select("artist_name, photo_url").eq("id", id).maybeSingle(),
         sb.from("play_tracks").select("like_count, dislike_count, stream_id").eq("artist_user_id", id),
         sb.from("videos").select("id", { count: "exact", head: true }).eq("user_id", id).eq("is_published", true),
@@ -60,6 +60,7 @@ export const getArtistMeta = createServerFn({ method: "GET" })
         // play_tracks rows in the arena's stream — those must NOT appear
         // on the profile, or every submission duplicates the track.
         Promise.resolve({ data: profileLibraryId ? { id: profileLibraryId } : null }),
+        getProfileTotalStreams(sb, id),
       ]);
 
       const p = profileRes.data ?? {};
@@ -183,6 +184,7 @@ export const getArtistMeta = createServerFn({ method: "GET" })
         genre,
         memberSince: (p.member_since as string | null) ?? (p.created_at as string | null) ?? null,
         stats: {
+          totalStreams,
           songs: songCount,
           videos: videosRes.count ?? 0,
           likes: likeCount,
@@ -214,7 +216,7 @@ export const getArtistMeta = createServerFn({ method: "GET" })
         banner: null as string | null, bio: null as string | null,
         location: null as string | null, genre: null as string | null,
         memberSince: null as string | null,
-        stats: { songs: 0, videos: 0, likes: 0, tipsCents: 0, battleWins: 0, currentStreak: 0, bestStreak: 0 },
+        stats: { totalStreams: null as number | null, songs: 0, videos: 0, likes: 0, tipsCents: 0, battleWins: 0, currentStreak: 0, bestStreak: 0 },
         title: null,
         socials: [] as Array<{ provider: string; url: string; handle: string | null }>,
         tracks: [] as Array<{ id: string; title: string; cover_url: string | null; like_count: number; dislike_count: number; play_count: number; duration_seconds: number | null; created_at: string; audio_url: string | null }>,

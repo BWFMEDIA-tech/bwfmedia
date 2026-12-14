@@ -457,7 +457,7 @@ function AboutBlock({ name, bio }: { name: string; bio: string | null }) {
   );
 }
 
-function StatsRow({ stats, title }: { stats: { songs: number; videos: number; likes: number; tipsCents: number; showTips?: boolean; battleWins: number; currentStreak: number; bestStreak: number }; title: { key: string; label: string; minWins: number; color: string } | null }) {
+function StatsRow({ stats, title }: { stats: { totalStreams?: number | null; songs: number; videos: number; likes: number; tipsCents: number; showTips?: boolean; battleWins: number; currentStreak: number; bestStreak: number }; title: { key: string; label: string; minWins: number; color: string } | null }) {
   const fmt = (n: number) => {
     if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
     if (n >= 1_000) return (n / 1_000).toFixed(1).replace(/\.0$/, "") + "K";
@@ -467,6 +467,7 @@ function StatsRow({ stats, title }: { stats: { songs: number; videos: number; li
     ? "$" + (stats.tipsCents / 100).toLocaleString(undefined, { maximumFractionDigits: 0 })
     : "$0";
   const items = [
+    { icon: Headphones, label: "Total Streams", value: stats.totalStreams == null ? "—" : stats.totalStreams.toLocaleString() },
     { icon: ThumbsUp,   label: "Likes Received",  value: fmt(stats.likes) },
     ...(stats.showTips ? [{ icon: Dollar, label: "Tips Received", value: tips }] : []),
     { icon: Trophy,     label: "Battle Wins",     value: fmt(stats.battleWins) },
