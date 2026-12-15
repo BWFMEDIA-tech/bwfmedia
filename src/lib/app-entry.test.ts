@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { appEntryDestination } from "./app-entry";
+import { describe, expect, it, vi } from "vitest";
+import { APP_ENTRY_SESSION_TIMEOUT_MS, appEntryDestination, readSignedInWithin } from "./app-entry";
 
 describe("app opening destination", () => {
   it("opens Sign In for first-time signed-out native users", () => {
@@ -16,5 +16,25 @@ describe("app opening destination", () => {
   });
   it("preserves Home for signed-in website visitors", () => {
     expect(appEntryDestination(false, true, true)).toBe("/home");
+  });
+});
+describe("app opening never stalls on the session read", () => {
+  it("reports a saved session", async () => {
+    await expect(readSignedInWithin(() => Promise.resolve(true))).resolves.toBe(true);
+  });
+  it("continues as signed out when the session read fails", async () => {
+    await expect(readSignedInWithin(() => Promise.reject(new Error("storage unavailable")))).resolves.toBe(false);
+    await expect(readSignedInWithin(() => { throw new Error("blocked"); })).resolves.toBe(false);
+  });
+  it("continues as signed out after 4 seconds when the session read hangs", async () => {
+    vi.useFakeTimers();
+    try {
+      expect(APP_ENTRY_SESSION_TIMEOUT_MS).toBe(4000);
+      const result = readSignedInWithin(() => new Promise<boolean>(() => {}));
+      await vi.advanceTimersByTimeAsync(4000);
+      await expect(result).resolves.toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

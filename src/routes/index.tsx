@@ -3,7 +3,8 @@ import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { LandingPage } from "@/components/tunevio/LandingPage";
 import { isNativeApp } from "@/lib/native-app";
-import { appEntryDestination } from "@/lib/app-entry";
+import { appEntryDestination, readSignedInWithin } from "@/lib/app-entry";
+import tunevioLogo from "@/assets/tunevio-icon.png.asset.json";
 import { isAppHost } from "@/lib/app-host";
 
 const subscribeNative = () => () => {};
@@ -37,7 +38,6 @@ function Index() {
   const nav = useNavigate();
   const native = useSyncExternalStore(subscribeNative, isNativeApp, serverNativeSnapshot);
 
-  // Signed-in visitors go straight to the app home. Signed-out visitors who
   // Native visitors skip the welcome page. Website account routing stays intact.
   useEffect(() => {
     let cancelled = false;
@@ -45,9 +45,10 @@ function Index() {
       nav({ to: "/home", replace: true });
       return;
     }
-    supabase.auth.getSession().then(({ data }) => {
+    // A slow or failed session read counts as signed out so launch never stalls.
+    void readSignedInWithin(async () => !!(await supabase.auth.getSession()).data.session).then((signedIn) => {
       if (cancelled) return;
-      if (data.session) {
+      if (signedIn) {
         nav({ to: "/home", replace: true });
         return;
       }
@@ -65,5 +66,20 @@ function Index() {
     };
   }, [nav]);
 
-  return native ? null : <LandingPage />;
+  return native ? <NativeOpening /> : <LandingPage />;
+}
+
+/** Shown in the app while the saved session is read, so launch is never an empty screen. */
+function NativeOpening() {
+  return (
+    <main
+      role="status"
+      aria-live="polite"
+      className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-background px-6 text-center text-foreground"
+    >
+      <img src={tunevioLogo.url} width={96} height={96} alt="Tunevio" className="size-24 object-contain" />
+      <span className="size-6 animate-spin rounded-full border-2 border-muted border-t-primary motion-reduce:animate-none" aria-hidden="true" />
+      <p className="text-sm text-muted-foreground">Opening Tunevio…</p>
+    </main>
+  );
 }
