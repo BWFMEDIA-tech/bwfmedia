@@ -273,7 +273,7 @@
 - [ ] Owner to supply legal entity name, address, governing state, minimum age, tie-break rule and dispute windows; attorney review of all 17 drafts
 
 ## App Review 2.1(a): blank screen at launch (Dec 15)
-- [x] App opening shows the Tunevio logo and a loading indicator instead of an empty screen; a failed or slow session check continues to Sign In after 4 seconds
+- [x] App opening shows the supplied rounded-square Tunevio logo without visible spinner or text instead of an empty screen; a failed or slow session check continues to Sign In after 4 seconds
 - [x] iPhone and iPad support kept (owner answer)
 - [x] Checked at iPad size in the browser, including a stalled session check; 8 opening tests pass
 - [ ] Owner: publish, run the iOS TestFlight workflow on lovable-sync (version 1.0.3, build 20.0), open it on a real iPad, then resubmit

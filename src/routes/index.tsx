@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { LandingPage } from "@/components/tunevio/LandingPage";
 import { isNativeApp } from "@/lib/native-app";
 import { appEntryDestination, readSignedInWithin } from "@/lib/app-entry";
-import tunevioLogo from "@/assets/tunevio-icon.png.asset.json";
+import tunevioLogo from "@/assets/tunevio-opening-logo.png.asset.json";
 import { isAppHost } from "@/lib/app-host";
 
 const subscribeNative = () => () => {};
@@ -77,9 +77,8 @@ function NativeOpening() {
       aria-live="polite"
       className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-background px-6 text-center text-foreground"
     >
-      <img src={tunevioLogo.url} width={96} height={96} alt="Tunevio" className="size-24 object-contain" />
-      <span className="size-6 animate-spin rounded-full border-2 border-muted border-t-primary motion-reduce:animate-none" aria-hidden="true" />
-      <p className="text-sm text-muted-foreground">Opening Tunevio…</p>
+      <img src={tunevioLogo.url} width={96} height={96} alt="Tunevio" fetchPriority="high" loading="eager" className="size-24 object-contain" />
+      <p className="sr-only">Opening Tunevio…</p>
     </main>
   );
 }
