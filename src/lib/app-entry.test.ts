@@ -26,12 +26,16 @@ describe("app opening never stalls on the session read", () => {
     await expect(readSignedInWithin(() => Promise.reject(new Error("storage unavailable")))).resolves.toBe(false);
     await expect(readSignedInWithin(() => { throw new Error("blocked"); })).resolves.toBe(false);
   });
-  it("continues as signed out after 4 seconds when the session read hangs", async () => {
+  it("continues as signed out at 1.5 seconds when the session read hangs", async () => {
     vi.useFakeTimers();
     try {
-      expect(APP_ENTRY_SESSION_TIMEOUT_MS).toBe(4000);
+      expect(APP_ENTRY_SESSION_TIMEOUT_MS).toBe(1500);
       const result = readSignedInWithin(() => new Promise<boolean>(() => {}));
-      await vi.advanceTimersByTimeAsync(4000);
+      const settled = vi.fn();
+      void result.then(settled);
+      await vi.advanceTimersByTimeAsync(1499);
+      expect(settled).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
       await expect(result).resolves.toBe(false);
     } finally {
       vi.useRealTimers();

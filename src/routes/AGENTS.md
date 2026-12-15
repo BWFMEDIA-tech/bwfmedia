@@ -1,2 +1,3 @@
 - Scope the restored cinematic artist header to artist-profile-page and artist-cinematic selectors, because normal profile styling must not change live stages or shared music playback.
 - The native opening route always renders a visible branded screen and resolves the saved-session read through readSignedInWithin (failure or timeout counts as signed out), because an empty launch screen fails App Review; destination pages keep their own authorization.
+- Share the opening session timeout with the native reveal dismissal timer, because independent timers can keep the app covered after entry has finished.

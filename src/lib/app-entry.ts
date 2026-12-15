@@ -4,7 +4,7 @@ export function appEntryDestination(native: boolean, signedIn: boolean, hasAccou
   return native || hasAccount ? "/login" : null;
 }
 /** Longest the opening screen waits for the saved session before moving on. */
-export const APP_ENTRY_SESSION_TIMEOUT_MS = 4000;
+export const APP_ENTRY_SESSION_TIMEOUT_MS = 1500;
 
 /**
  * Reads whether a saved session exists without ever stalling the opening

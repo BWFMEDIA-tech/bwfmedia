@@ -23,9 +23,9 @@ afterEach(async () => {
 async function open() { await act(async () => { renderer = create(createElement(NativeLaunchReveal)); }); }
 
 describe("native launch reveal", () => {
-  it("dismisses at two seconds without waiting for media or sign-in", async () => {
+  it("dismisses at 1.5 seconds without waiting for media or sign-in", async () => {
     await open();
-    await act(async () => { vi.advanceTimersByTime(1999); });
+    await act(async () => { vi.advanceTimersByTime(1499); });
     expect(renderer?.toJSON()).not.toBeNull();
     await act(async () => { vi.advanceTimersByTime(1); });
     expect(renderer?.toJSON()).toBeNull();
@@ -42,7 +42,7 @@ describe("native launch reveal", () => {
   });
   it("does not replay when the shell rerenders during navigation or resume", async () => {
     await open();
-    await act(async () => { vi.advanceTimersByTime(2000); });
+    await act(async () => { vi.advanceTimersByTime(1500); });
     await act(async () => renderer?.update(createElement(NativeLaunchReveal)));
     expect(renderer?.toJSON()).toBeNull();
   });

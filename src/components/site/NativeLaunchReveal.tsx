@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import tunevioLogo from "@/assets/tunevio-icon.png.asset.json";
+import { APP_ENTRY_SESSION_TIMEOUT_MS } from "@/lib/app-entry";
 
 /** Mounted once by the native app shell, never by individual pages. */
 export function NativeLaunchReveal() {
@@ -10,7 +11,7 @@ export function NativeLaunchReveal() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const dismissForMotion = () => { if (motion.matches) setVisible(false); };
     dismissForMotion();
-    const timeout = window.setTimeout(() => setVisible(false), 2000);
+    const timeout = window.setTimeout(() => setVisible(false), APP_ENTRY_SESSION_TIMEOUT_MS);
     motion.addEventListener("change", dismissForMotion);
     return () => {
       window.clearTimeout(timeout);
