@@ -1,5 +1,15 @@
 type AccountError = { code?: string; status?: number; message?: string };
 
+// Navigation only. Admin pages and handlers retain their own authorization.
+export function accountLoginDestination(roles: readonly string[], next?: string): string {
+  const destination = safeAccountDestination(next);
+  if (roles.includes("admin")) return destination?.startsWith("/admin/") && destination.split(/[?#]/)[0] !== "/admin/login" ? destination : "/admin/bookings";
+  if (destination && !destination.startsWith("/admin")) return destination;
+  if (roles.includes("manager") || roles.includes("host")) return "/stream-studio";
+  if (roles.includes("artist")) return "/artist-dashboard";
+  return "/home";
+}
+
 export function safeAccountDestination(value: unknown): string | undefined {
   if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u001f]/.test(value)) return undefined;
   if (["/login", "/signup", "/auth"].includes(value.split(/[?#]/)[0])) return undefined;

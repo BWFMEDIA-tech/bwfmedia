@@ -1,5 +1,10 @@
 # Roadmap
 
+## Single admin sign-in
+- [x] Keep successful admin sessions and route password, Apple and restored-session sign-ins directly to the console
+- [x] Hide the admin login card while checking the returned Google session; preserve server authorization and existing member sign-in choices
+- [x] Passed 26 account regressions and 321 security checks; the existing admin session reaches Bookings directly from both login pages, signed-out mobile admin login has no horizontal overflow, and preview build is OK. Fresh password/Apple/Google credential entry and physical TestFlight were not exercised; publishing remains pending.
+
 ## Google Search Console setup
 - [x] Confirm linked Google connection and list verified properties
 - [x] Add published-site META verification and correct sitemap origin, retaining existing canonical URLs and robots rules

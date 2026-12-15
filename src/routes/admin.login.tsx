@@ -1,10 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { LoaderCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/admin/login")({
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Admin Login - Tunevio" },
@@ -23,45 +25,55 @@ function AdminLoginPage() {
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
 
-  useEffect(() => {
-    (async () => {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const uid = sessionData.session?.user?.id;
-      if (!uid) return;
-      // Verify admin role before letting the session into the admin console.
-      // A non-admin who happens to be signed in (e.g. as an artist on another
-      // tab) must not silently land in /admin/* — sign them out of this
-      // surface and surface a clear error instead.
-      const { data: roleRow } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", uid)
-        .eq("role", "admin")
-        .maybeSingle();
-      if (roleRow) {
-        navigate({ to: "/admin/bookings" });
-      } else {
-        await supabase.auth.signOut();
-        setError("This account does not have admin access. Sign in with an authorized admin account.");
-      }
-    })();
+  const verifyAdmin = useCallback(async (isActive: () => boolean) => {
+    const { data, error: userError } = await supabase.auth.getUser();
+    if (!isActive()) return;
+    if (userError || !data.user) return;
+    const { data: roleRow, error: roleError } = await supabase
+      .from("user_roles").select("role")
+      .eq("user_id", data.user.id).eq("role", "admin").maybeSingle();
+    if (!isActive()) return;
+    if (roleError) throw new Error("Unable to check admin access. Please try again.");
+    if (!roleRow) throw new Error("This account does not have admin access. Sign in with an authorized admin account.");
+    await navigate({ to: "/admin/bookings", replace: true });
   }, [navigate]);
 
+  useEffect(() => {
+    let active = true;
+    void verifyAdmin(() => active).catch(err => {
+      if (active) setError(err instanceof Error ? err.message : "Unable to check admin access. Please try again.");
+    }).finally(() => { if (active) setChecking(false); });
+    return () => { active = false; };
+  }, [verifyAdmin]);
+
   async function onGoogle() {
+    if (loading || checking) return;
     setError(null);
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + "/admin/login",
-    });
-    if (result.error) {
-      setError(result.error.message ?? "Google sign-in failed");
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin + "/admin/login",
+      });
+      if (result.error) throw new Error(result.error.message ?? "Google sign-in failed");
+      if (result.redirected) return;
+      setChecking(true);
+      await verifyAdmin(() => true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-in failed. Please try again.");
+    } finally {
+      setChecking(false);
       setLoading(false);
-      return;
     }
-    if (result.redirected) return;
-    navigate({ to: "/admin/bookings" });
   }
+
+  if (checking) return (
+    <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-background text-foreground" role="status">
+      <LoaderCircle className="h-6 w-6 animate-spin motion-reduce:animate-none text-primary" aria-hidden="true" />
+      <p>Checking admin access…</p>
+    </div>
+  );
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">

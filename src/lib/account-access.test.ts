@@ -1,5 +1,30 @@
 import { describe, expect, it, vi } from "vitest";
-import { accountErrorMessage, hydrateAccountSession, safeAccountDestination } from "./account-access";
+import { accountErrorMessage, accountLoginDestination, hydrateAccountSession, safeAccountDestination } from "./account-access";
+
+describe("single account sign-in navigation", () => {
+  it("sends admins directly to bookings without a second sign-in", () => {
+    expect(accountLoginDestination(["admin", "artist"])).toBe("/admin/bookings");
+    expect(accountLoginDestination(["admin"], "/admin/login")).toBe("/admin/bookings");
+    expect(accountLoginDestination(["admin"], "/home")).toBe("/admin/bookings");
+  });
+  it("preserves an admin's requested console destination", () => {
+    expect(accountLoginDestination(["admin"], "/admin/legal")).toBe("/admin/legal");
+  });
+  it("does not send non-admins into the admin console", () => {
+    expect(accountLoginDestination(["listener"], "/admin/bookings")).toBe("/home");
+  });
+  it("preserves member role destinations", () => {
+    expect(accountLoginDestination(["artist"])).toBe("/artist-dashboard");
+    expect(accountLoginDestination(["host", "artist"])).toBe("/stream-studio");
+    expect(accountLoginDestination(["manager"])).toBe("/stream-studio");
+    expect(accountLoginDestination([])).toBe("/home");
+    expect(accountLoginDestination(["listener"], "/library")).toBe("/library");
+  });
+  it("rejects external destinations after sign-in", () => {
+    expect(accountLoginDestination(["admin"], "//example.com")).toBe("/admin/bookings");
+    expect(accountLoginDestination(["artist"], "https://example.com")).toBe("/artist-dashboard");
+  });
+});
 
 describe("existing account access", () => {
   it("rejects external and backslash redirect destinations", () => {

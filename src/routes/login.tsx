@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { AccountScreen } from "@/components/auth/AccountScreen";
-import { accountErrorMessage, safeAccountDestination } from "@/lib/account-access";
+import { accountErrorMessage, accountLoginDestination, safeAccountDestination } from "@/lib/account-access";
 import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
 import { Button } from "@/components/ui/button";
 import { finishAccountOAuth } from "@/lib/account-social";
@@ -55,12 +55,9 @@ function LoginPage() {
           saved = safeAccountDestination(sessionStorage.getItem("bwf:post-login"));
           sessionStorage.removeItem("bwf:post-login");
         } catch { /* Browser storage must not block sign-in. */ }
-        const destination = next ?? saved;
-        if (destination) {
-          await nav({ to: destination, replace: true });
-          return;
-        }
-        nav({ to: "/home", replace: true });
+        const { data: roles, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
+        if (cancelled || roleError) return;
+        await nav({ to: accountLoginDestination((roles ?? []).map(r => r.role), next ?? saved), replace: true });
       } catch {
         // Keep the sign-in form available when a stale browser session cannot
         // be restored; submitting the form will establish a fresh session.
@@ -91,7 +88,11 @@ function LoginPage() {
         // Storage unavailable — skip the remember step.
       }
       if (outcome.redirected) return;
-      await nav({ to: outcome.destination, replace: true });
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data.user) throw new Error("Unable to confirm your sign-in. Please try again.");
+      const { data: roles, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
+      if (roleError) throw new Error("Unable to load your account access. Please try again.");
+      await nav({ to: accountLoginDestination((roles ?? []).map(r => r.role), next), replace: true });
     } catch (error) {
       setSocialLoading(null);
       toast.error(error instanceof Error ? error.message : "Unable to connect to Apple. Please try again.");
@@ -122,27 +123,10 @@ function LoginPage() {
       }
       toast.success("Signed in");
       const uid = data.user?.id;
-      let dest: "/stream-studio" | "/home" | "/artist-dashboard" = "/home";
-      if (uid) {
-        const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", uid);
-        const list = (roles ?? []).map((r: { role: string }) => r.role);
-        // Admins must use the dedicated /admin/login surface so admin sessions
-        // never leak into the member-facing app. Reject here and redirect.
-        if (list.includes("admin")) {
-          await supabase.auth.signOut();
-          toast.error("Admin accounts must sign in at /admin/login.");
-          setLoading(false);
-          return nav({ to: "/admin/login" });
-        }
-        if (list.includes("listener") && !list.includes("artist")) dest = "/home";
-        // Artists do not get Stream Now / hosting tools — only hosts/managers
-        // do. Send artist-only accounts to their dashboard, from which they
-        // can join existing stages as guests.
-        const isPrivileged = list.includes("manager") || list.includes("host");
-        if (isPrivileged) dest = "/stream-studio";
-        if (list.includes("artist") && !isPrivileged) dest = "/artist-dashboard";
-      }
-      await nav({ to: next ?? dest, replace: true });
+      if (!uid) throw new Error("Missing signed-in account");
+      const { data: roles, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", uid);
+      if (roleError) throw roleError;
+      await nav({ to: accountLoginDestination((roles ?? []).map(r => r.role), next), replace: true });
     } catch {
       const message = accountErrorMessage({}, "signin");
       setFailed(message);
