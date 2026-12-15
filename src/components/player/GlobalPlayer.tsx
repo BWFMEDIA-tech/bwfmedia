@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SignedImg } from "@/components/ui/signed-img";
 import { Button } from "@/components/ui/button";
 import { MusicDetails, formatPlayerTime } from "./MusicDetails";
+import { useVideoSession } from "@/lib/video-session";
 
 export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
   const p = usePlayer();
@@ -15,14 +16,17 @@ export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const [saving, setSaving] = useState(false);
   const qc = useQueryClient();
+  const videoSession = useVideoSession();
+  // A minimized video takes over the bottom bar until it is closed or a song starts.
+  const videoDocked = !!videoSession.current && !videoSession.expanded;
   const track = p.track?.mediaType === "video" ? null : p.track;
   const detailTrack = p.detailTrack?.mediaType === "video" ? null : p.detailTrack;
   const likes = useQuery({ queryKey: ["my-track-likes", track ? [track.id] : []], queryFn: () => getMyTrackLikes({ data: { trackIds: track ? [track.id] : [] } }), enabled: !!auth.user && !!track && track.mediaType !== "video" });
   const liked = !!track && (likes.data?.liked.includes(track.id) ?? false);
   useEffect(() => {
-    document.documentElement.toggleAttribute("data-music-player", !!track && !hidden);
+    document.documentElement.toggleAttribute("data-music-player", (!!track || videoDocked) && !hidden);
     return () => document.documentElement.removeAttribute("data-music-player");
-  }, [!!track, hidden]);
+  }, [!!track, videoDocked, hidden]);
   // Tapping the album in the iPhone Dynamic Island / lock-screen player foregrounds
   // the installed app — open Now Playing so the song is front and center.
   useEffect(() => {
@@ -48,7 +52,7 @@ export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
   if (hidden) return null;
   return <>
     {(detailTrack || (expanded && track)) && <MusicDetails nowPlaying={!detailTrack} onClose={() => { p.closeDetails(); setExpanded(false); }} />}
-    {track && <section aria-label="Music player" className="music-mini-player fixed inset-x-0 z-40 border-t border-border bg-card/95 text-foreground backdrop-blur-xl">
+    {track && !videoDocked && <section aria-label="Music player" className="music-mini-player fixed inset-x-0 z-40 border-t border-border bg-card/95 text-foreground backdrop-blur-xl">
       <div className="music-mini-layout grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(320px,2fr)_minmax(0,1fr)] md:px-5">
         <div className="flex min-w-0 items-center gap-2">
           <Button variant="ghost" aria-label={`Open Now Playing: ${track.title}`} onClick={() => { p.closeDetails(); setExpanded(true); }} className="h-auto min-w-0 flex-1 justify-start gap-3 px-0 text-left hover:bg-transparent">

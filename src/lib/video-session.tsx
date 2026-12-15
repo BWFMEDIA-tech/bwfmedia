@@ -23,6 +23,8 @@ type VideoSessionApi = {
   minimize: () => void;
   close: () => void;
   retry: () => void;
+  /** The shared element, for hosts that show its time or seek it. */
+  video: () => HTMLVideoElement;
 };
 
 const LOAD_ERROR = "This video could not load. Please try again.";
@@ -156,7 +158,7 @@ export function VideoSessionProvider({ children }: { children: ReactNode }) {
     if (player.isPlaying) videoRef.current?.pause();
   }, [player.isPlaying]);
 
-  const value = useMemo<VideoSessionApi>(() => ({ current, loading, error, playing, expanded, open, mount, toggle, minimize, close, retry }), [current, loading, error, playing, expanded, open, mount, toggle, minimize, close, retry]);
+  const value = useMemo<VideoSessionApi>(() => ({ current, loading, error, playing, expanded, open, mount, toggle, minimize, close, retry, video: element }), [current, loading, error, playing, expanded, open, mount, toggle, minimize, close, retry, element]);
   return <VideoSessionContext.Provider value={value}>{children}</VideoSessionContext.Provider>;
 }
 
