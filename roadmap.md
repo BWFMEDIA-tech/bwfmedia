@@ -281,3 +281,8 @@
 ## 1.5-second app opening
 - [x] Cap the saved-session check and native logo reveal at the same 1,500 ms, retaining earlier navigation for fast reads
 - [x] All 13 timing/entry tests passed; stalled-session native entry reaches Sign In with the intro dismissed at phone and iPad sizes, no runtime errors, preview build OK. Real network loading and physical-device performance cannot be guaranteed by a timer; publishing remains pending.
+
+## Artist promotional posters (Dec 15)
+- [x] Confirm music-inspired black/cyan/blue imagery and approved artist headline, support text and contact label
+- [x] Generate square and portrait artwork, place the supplied logo and QR code unchanged, and inspect wording and QR readability; both final QR codes decode to the original supplied contact
+- [x] Deliver finished poster images: square 1024×1024 and portrait 1152×1440; full-size and feed-size checks completed
