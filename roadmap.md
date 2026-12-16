@@ -21,6 +21,7 @@
 ## Google Search Console setup
 - [x] Confirm linked Google connection and list verified properties
 - [x] Add published-site META verification and correct sitemap origin, retaining existing canonical URLs and robots rules
+- [x] Sitemap addresses now use https://tunevio.com, matching canonical URLs and robots.txt (Dec 16)
 - [ ] Publish with approval, confirm live verification tag and same-origin sitemap
 - [ ] Verify ownership, add root property, re-list access and submit sitemap
 

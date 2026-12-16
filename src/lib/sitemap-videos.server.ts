@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { onlyPublicVideos } from './video-visibility';
 
-export const SITEMAP_BASE_URL = 'https://tunevio.lovable.app';
+export const SITEMAP_BASE_URL = 'https://tunevio.com';
 
 /** Read every public video, never private catalog rows or a partial result. */
 export async function readSitemapVideos(db: Pick<SupabaseClient<Database>, 'from'>) {
