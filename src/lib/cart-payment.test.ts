@@ -62,12 +62,29 @@ describe("Guest cart verified receipt", () => {
     expect(await readCartPayment(stripe, base.id, "sandbox")).toEqual({ kind: "other_checkout" });
   });
 });
-describe("shared receipt quantity limits", () => {
+describe("historical receipt quantities", () => {
   it("confirms the maximum paid new cart for a guest", async () => {
     const { stripe } = mockStripe(base, [{ ...line, quantity: 10 }, { ...line, quantity: 10 }]);
     expect(await readCartPayment(stripe, base.id, "sandbox")).toEqual({ kind: "cart", status: "paid" });
   });
-  it.each([[11], [10, 10, 1], [1.5]].map(quantities => ({ quantities })))("rejects invalid receipt quantities $quantities", async ({ quantities }) => {
+  it.each([[11], [10, 10, 1], Array.from({ length: 21 }, () => 1)].map(quantities => ({ quantities })))("confirms paid older carts beyond today's creation limits $quantities", async ({ quantities }) => {
+    const { stripe } = mockStripe(base, quantities.map(quantity => ({ ...line, quantity })));
+    expect(await readCartPayment(stripe, base.id, "sandbox")).toEqual({ kind: "cart", status: "paid" });
+  });
+  it("confirms a paid legacy unmarked cart beyond today's limits", async () => {
+    const { stripe } = mockStripe({ ...base, metadata: {} }, [{ ...line, quantity: 11 }]);
+    expect(await readCartPayment(stripe, base.id, "sandbox")).toEqual({ kind: "cart", status: "paid" });
+  });
+  it("confirms live receipts without mixing payment modes", async () => {
+    const id = "cs_live_receipt";
+    const { stripe } = mockStripe({ ...base, id, livemode: true }, [{ ...line, quantity: 11 }]);
+    expect(await readCartPayment(stripe, id, "live")).toEqual({ kind: "cart", status: "paid" });
+  });
+  it("does not clear an unpaid older cart", async () => {
+    const { stripe } = mockStripe({ ...base, payment_status: "unpaid" }, [{ ...line, quantity: 11 }]);
+    expect(await readCartPayment(stripe, base.id, "sandbox")).toEqual({ kind: "cart", status: "processing" });
+  });
+  it.each([[0], [-1], [1.5]].map(quantities => ({ quantities })))("rejects invalid receipt quantities $quantities", async ({ quantities }) => {
     const { stripe } = mockStripe(base, quantities.map(quantity => ({ ...line, quantity })));
     expect(await readCartPayment(stripe, base.id, "sandbox")).toEqual({ kind: "other_checkout" });
   });

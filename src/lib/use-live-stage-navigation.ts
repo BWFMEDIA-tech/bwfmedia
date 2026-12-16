@@ -7,6 +7,7 @@ import { listLiveStreams } from "@/lib/live-broadcast.functions";
 import { liveRosterRows, type LiveRosterRow } from "./live-roster";
 import { liveStageDestination, navigationStageEntries } from "./live-stage-navigation";
 import { useStageNavigationConnection } from "./stage-navigation-connection";
+import { externalBroadcastIsCurrent } from "./live-directory";
 
 /**
  * One shared poll of the public live listing (streams + stage rooms). Consumers that
@@ -17,6 +18,7 @@ export function useLiveStageFeed() {
   const id = useId();
   const fetchLive = useServerFn(listLiveStreams);
   const [online, setOnline] = useState(true);
+  const [now, setNow] = useState<number | null>(null);
   const query = useQuery({
     queryKey: ["live-stage-navigation"],
     queryFn: () => fetchLive({ data: {} }),
@@ -43,7 +45,14 @@ export function useLiveStageFeed() {
       void supabase.removeChannel(channel);
     };
   }, [id, query.refetch]);
-  const entries = query.data?.streams ?? [];
+  useEffect(() => {
+    setNow(Date.now());
+    if (!query.data?.streams.some(entry => entry.mode === "external")) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 5_000);
+    return () => window.clearInterval(timer);
+  }, [query.data]);
+  const entries = (query.data?.streams ?? []).filter(entry =>
+    entry.mode !== "external" || now === null || externalBroadcastIsCurrent(entry.started_at, now));
   return {
     entries,
     online,

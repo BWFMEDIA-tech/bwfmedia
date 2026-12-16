@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { CART_KIND, validCartQuantities } from "./cart-policy";
+import { CART_KIND } from "./cart-policy";
 
 export type CartPaymentResult =
   | { kind: "cart"; status: "paid" | "processing" | "failed" }
@@ -15,7 +15,10 @@ export async function readCartPayment(stripe: Stripe, sessionId: string, environ
     return { kind: "other_checkout" };
   }
   const items = await stripe.checkout.sessions.listLineItems(sessionId, { limit: 100 });
-  if (items.has_more || !validCartQuantities(items.data.map(item => item.quantity ?? 0)) || items.data.some(item =>
+  // Creation limits must not invalidate an already-issued receipt. Keep catalog,
+  // integer quantity, complete-list and payment/mode verification intact.
+  if (items.has_more || items.data.length === 0 || items.data.some(item =>
+    !Number.isSafeInteger(item.quantity) || (item.quantity ?? 0) < 1 ||
     !item.price || item.price.type !== "one_time" || !item.price.lookup_key
   )) return { kind: "other_checkout" };
   if (session.status === "complete" && session.payment_status === "paid") return { kind: "cart", status: "paid" };

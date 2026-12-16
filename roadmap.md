@@ -1,5 +1,12 @@
 # Roadmap
 
+## Checkout receipts and external LIVE expiration (Dec 16)
+- [x] Keep issued cart receipts valid beyond current creation limits, retaining verified payment, catalog and mode checks
+- [x] Shorten external link listings from twelve to three hours and exclude listings at expiration
+- [x] 63 focused regressions and 327 security tests passed; controlled guest paid return clears persisted cart, pending/expired returns retain it; mobile Live opens and preview build is OK
+- [x] Cached external listings expire locally within five seconds even when refresh fails; expiry boundary tests passed, but no real external broadcast was running for an end-to-end expiry check
+- [ ] Owner: publish changes; real Stripe settlement is not exercised in the sandbox
+
 ## Web entry logo
 - [x] Owner chose all web entry: reuse the official 1.5-second intro whenever the website first opens, not only sign-in; no replay during navigation or second native intro
 - [x] Preserve underlying public pages and authentication

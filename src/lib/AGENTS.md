@@ -37,7 +37,7 @@
 
 - Use anonymous-policy video reads for Discover, public details and public signing, and keep My Videos and authenticated details owner-scoped, because unpublished videos must remain manageable without entering public shelves.
 - Send both RevenueCat webhook addresses through apple-webhook.server with verified provider rereads before acknowledgment, because legacy deliveries must update memberships and failures must retry.
-- Share cart identity and quantity limits through cart-policy while keeping legacy receipt recognition and paid/mode checks server-side, because checkout and guest confirmation must not diverge.
+- Share cart creation identity and quantity limits through cart-policy, but verify legacy receipts independently of creation limits with catalog and paid/mode checks server-side, because issued purchases must survive later rule changes.
 - Keep TestFlight signing temporary and gate release automation on security tests, because native audio and Apple purchases require a signed iOS binary.
 - Gate video publication in the videos_review_guard database trigger and admin server functions with audit rows; compute screening flags on read from video-moderation.ts, because client inserts and owner updates must never publish an unreviewed video and stored flags can go stale.
 - Uploaded videos play on one element owned by VideoSessionProvider; the video page and VideoMiniPlayer are only hosts it moves between, because a second element would restart playback when minimizing or expanding. A minimized video docks in the bottom bar in place of the music bar, never as a floating overlay; starting a song closes it.
