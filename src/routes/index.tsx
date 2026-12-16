@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { LandingPage } from "@/components/tunevio/LandingPage";
 import { isNativeApp } from "@/lib/native-app";
 import { appEntryDestination, readSignedInWithin } from "@/lib/app-entry";
-import tunevioLogo from "@/assets/tunevio-opening-logo.png.asset.json";
 import { isAppHost } from "@/lib/app-host";
 
 const subscribeNative = () => () => {};
@@ -69,7 +68,7 @@ function Index() {
   return native ? <NativeOpening /> : <LandingPage />;
 }
 
-/** Shown in the app while the saved session is read, so launch is never an empty screen. */
+/** The shell owns the single visible logo while this route resolves the session. */
 function NativeOpening() {
   return (
     <main
@@ -77,7 +76,6 @@ function NativeOpening() {
       aria-live="polite"
       className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-background px-6 text-center text-foreground"
     >
-      <img src={tunevioLogo.url} width={96} height={96} alt="Tunevio" fetchPriority="high" loading="eager" className="size-24 object-contain" />
       <p className="sr-only">Opening Tunevio…</p>
     </main>
   );

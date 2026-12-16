@@ -35,9 +35,13 @@ describe("native launch reveal", () => {
     await act(async () => renderer?.root.findByType("button").props["onClick"]());
     expect(renderer?.toJSON()).toBeNull();
   });
-  it("skips the reveal for reduced motion", async () => {
+  it("keeps the static intro visible for 1.5 seconds with reduced motion", async () => {
     reducedMotion = true;
     await open();
+    expect(renderer?.toJSON()).not.toBeNull();
+    await act(async () => { vi.advanceTimersByTime(1499); });
+    expect(renderer?.toJSON()).not.toBeNull();
+    await act(async () => { vi.advanceTimersByTime(1); });
     expect(renderer?.toJSON()).toBeNull();
   });
   it("does not replay when the shell rerenders during navigation or resume", async () => {

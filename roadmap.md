@@ -286,3 +286,8 @@
 - [x] Confirm music-inspired black/cyan/blue imagery and approved artist headline, support text and contact label
 - [x] Generate square and portrait artwork, place the supplied logo and QR code unchanged, and inspect wording and QR readability; both final QR codes decode to the original supplied contact
 - [x] Deliver finished poster images: square 1024×1024 and portrait 1152×1440; full-size and feed-size checks completed
+
+## Native logo before sign-in (Dec 16)
+- [x] Use the official rounded-square logo in one static app-only intro, preserving the 1.5-second timer even with reduced motion and fast session navigation.
+- [x] All 13 timing/entry tests passed; phone and iPad browser launches show the decoded official logo then Sign In, including reduced motion, with no runtime errors; preview build OK.
+- [ ] Owner: publish this web update and confirm the intro on the installed iPhone app; no native files changed.
