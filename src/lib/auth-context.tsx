@@ -17,6 +17,19 @@ export interface AuthState {
   signOut: () => Promise<void>;
 }
 
+type SavedProfile = { display_name: string | null; avatar_url: string | null };
+const profileKey = (uid: string) => `tunevio:profile:${uid}`;
+function readSavedProfile(uid: string): SavedProfile | null {
+  try {
+    const raw = window.localStorage.getItem(profileKey(uid));
+    const value = raw ? JSON.parse(raw) : null;
+    return value && typeof value === "object" ? { display_name: value.display_name ?? null, avatar_url: value.avatar_url ?? null } : null;
+  } catch { return null; }
+}
+function saveProfile(uid: string, profile: SavedProfile) {
+  try { window.localStorage.setItem(profileKey(uid), JSON.stringify({ display_name: profile.display_name, avatar_url: profile.avatar_url })); } catch { /* storage blocked */ }
+}
+
 export function useAuth(): AuthState {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
@@ -52,6 +65,8 @@ export function useAuth(): AuthState {
   useEffect(() => {
     if (!session?.user) return;
     const uid = session.user.id;
+    // Show the name and photo saved on this device right away; the fresh copy replaces it below.
+    setProfile(readSavedProfile(uid));
     setRolesLoading(true);
     let cancelled = false;
     const MAX_ATTEMPTS = 5;
@@ -66,7 +81,7 @@ export function useAuth(): AuthState {
         ]);
         if (cancelled) return;
 
-        if (profileRes.data) setProfile(profileRes.data as any);
+        if (profileRes.data) { setProfile(profileRes.data as any); saveProfile(uid, profileRes.data as any); }
 
         if (!rolesRes.error && rolesRes.data) {
           lastRoles = rolesRes.data.map((r: any) => r.role as AppRole);
@@ -121,6 +136,7 @@ export function useAuth(): AuthState {
       } catch (e) {
         console.warn("Push cleanup failed during sign-out", e);
       }
+      try { if (user) window.localStorage.removeItem(profileKey(user.id)); } catch { /* storage blocked */ }
       await supabase.auth.signOut();
     },
   };

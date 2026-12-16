@@ -90,20 +90,36 @@ export const signAvatarUrls = createServerFn({ method: "POST" })
     if (pathMap.size === 0) return { results: out, expiresIn };
     const paths = Array.from(pathMap.keys());
     const { signApprovedMedia } = await import("./storage/sign-media.server");
+    const { reuseSignedLink, saveSignedLink, signedLinkKey } = await import("./signed-link-cache.server");
+    const now = Date.now();
+    // Access was checked above; an already-prepared link is reused so every
+    // visitor gets the same address and the resized picture is served from cache.
+    let soonest = now + expiresIn * 1000;
+    const keyOf = (p: string) => signedLinkKey(p, pathMap.get(p)?.match(/[?&]v=([^&]+)/)?.[1] ?? null, width);
     const signed = await signApprovedMedia({ bucket: "avatars", references: paths, expiresIn,
       signLegacy: async (legacy) => {
         const bucket = supabaseAdmin.storage.from("avatars");
-        if (width) {
-          const entries = await Promise.all(legacy.map(async (p) => {
-            const { data: one } = await bucket.createSignedUrl(p, expiresIn, { transform: { width, height: width, resize: "contain", quality: 75 } });
-            return [p, one?.signedUrl ?? null] as const;
-          }));
-          return Object.fromEntries(entries);
+        const ready: Record<string, string | null> = {};
+        const missing: string[] = [];
+        for (const p of legacy) {
+          const hit = reuseSignedLink(keyOf(p), expiresIn, now);
+          if (hit) { ready[p] = hit.url; soonest = Math.min(soonest, hit.expiresAt); }
+          else missing.push(p);
         }
-        const { data: urls } = await bucket.createSignedUrls(legacy, expiresIn);
-        return Object.fromEntries((urls ?? []).filter((item) => item.path).map((item) => [item.path, item.signedUrl ?? null]));
+        if (!missing.length) return ready;
+        if (width) {
+          await Promise.all(missing.map(async (p) => {
+            const { data: one } = await bucket.createSignedUrl(p, expiresIn, { transform: { width, height: width, resize: "contain", quality: 75 } });
+            ready[p] = one?.signedUrl ?? null;
+          }));
+        } else {
+          const { data: urls } = await bucket.createSignedUrls(missing, expiresIn);
+          for (const item of urls ?? []) if (item.path) ready[item.path] = item.signedUrl ?? null;
+        }
+        for (const p of missing) { const url = ready[p]; if (url) saveSignedLink(keyOf(p), url, expiresIn, now); }
+        return ready;
       },
     }).catch(() => ({} as Record<string, string | null>));
     for (const [path, original] of pathMap) out[original] = signed[path] ?? null;
-    return { results: out, expiresIn };
+    return { results: out, expiresIn: Math.max(60, Math.floor((soonest - now) / 1000)) };
   });

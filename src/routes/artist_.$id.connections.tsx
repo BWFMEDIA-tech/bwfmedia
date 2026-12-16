@@ -180,7 +180,7 @@ function ConnectionsPage() {
 }
 
 function PersonRow({ p, isSelf, isFollowing, followsYou, onToggle }: { p: Person; isSelf: boolean; isFollowing: boolean; followsYou: boolean; onToggle: () => void }) {
-  const avatar = useSignedAvatarUrl(p.avatarUrl);
+  const avatar = useSignedAvatarUrl(p.avatarUrl, 160);
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3">
       <Link to="/artist/$id" params={{ id: p.id }} className="shrink-0 rounded-full p-[2px]" style={{ background: "linear-gradient(135deg, var(--brand-cyan), var(--brand-blue))" }}>

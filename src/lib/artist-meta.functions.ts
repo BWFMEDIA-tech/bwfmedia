@@ -151,11 +151,16 @@ export const getArtistMeta = createServerFn({ method: "GET" })
         });
       const allowedArtwork = await publicArtworkPaths(sb, artworkPaths);
 
-      const [photoSigned, bannerSigned, trackCovers] = await Promise.all([
-        presign(rawPhoto),
-        presign(rawBanner),
-        Promise.all(trackList.map((t) => presign(t.cover_url ?? null))),
-      ]);
+      // Song covers keep their stable reference: the page requests small resized
+      // copies itself, so one link per song is never prepared here.
+      const coverReference = (raw: string | null): string | null => {
+        if (!raw) return raw;
+        const path = avatarObjectPath(raw);
+        if (!path) return raw.includes("/avatars/") ? null : raw;
+        return allowedArtwork.has(path) ? raw : null;
+      };
+      const [photoSigned, bannerSigned] = await Promise.all([presign(rawPhoto), presign(rawBanner)]);
+      const trackCovers = trackList.map((t) => coverReference(t.cover_url ?? null));
       const tracksSigned = trackList.map((t, i) => ({ ...t, cover_url: trackCovers[i] }));
 
       // Only a public aggregate leaves this handler; private listener IDs stay server-side.

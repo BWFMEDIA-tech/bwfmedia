@@ -137,8 +137,12 @@ export function TunevioHome() {
                     <SignedImg
                       src={auth.avatarUrl}
                       alt=""
-                      className="h-10 w-10 rounded-full border border-tv-line object-cover"
+                      displayWidth={64}
+                      loading="eager"
+                      className="h-10 w-10 rounded-full border border-tv-line bg-tv-card object-cover"
                     />
+                  ) : auth.rolesLoading ? (
+                    <span className="block h-10 w-10 rounded-full border border-tv-line bg-tv-card" aria-hidden="true" />
                   ) : (
                     <span className="grid h-10 w-10 place-items-center rounded-full bg-tv-cyan text-sm font-black text-black">
                       {(auth.displayName || "U").slice(0, 1).toUpperCase()}

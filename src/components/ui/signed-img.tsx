@@ -74,7 +74,7 @@ type SignedBackgroundProps = React.HTMLAttributes<HTMLDivElement> & {
 
 export const SignedBackground = React.forwardRef<HTMLDivElement, SignedBackgroundProps>(
   ({ src, fallbackBackground, style, ...props }, ref) => {
-    const resolved = useSignedAvatarUrl(src ?? undefined);
+    const resolved = useSignedAvatarUrl(src ?? undefined, 1280);
     return (
       <div
         ref={ref}

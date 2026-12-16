@@ -284,7 +284,7 @@ function HeroBanner({
     <section className="artist-cinematic-header" aria-label="Artist profile header">
       <div className="artist-cinematic-cover">
         <SignedImg src={artist.banner || artist.photo || defaultAvatar.url} alt="" data-crop
-          loading="eager" className="h-full w-full object-cover" />
+          displayWidth={640} loading="eager" fetchPriority="high" className="h-full w-full object-cover" />
         <div className="artist-cinematic-shade" />
         {isOwner && <Button asChild variant="outline" size="icon" className="artist-cover-edit rounded-full">
           <Link to="/settings/profile" aria-label="Edit cover image" title="Edit cover image"><Camera className="h-5 w-5" /></Link>

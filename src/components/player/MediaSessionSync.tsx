@@ -18,7 +18,7 @@ const FALLBACK = [
  */
 export function MediaSessionSync() {
   const { track, progress, duration, isPlaying, play, pause, next, prev, seek } = usePlayer();
-  const cover = useSignedAvatarUrl(track?.coverUrl ?? undefined);
+  const cover = useSignedAvatarUrl(track?.coverUrl ?? undefined, 640);
   const path = useRouterState({ select: (s) => s.location.pathname });
   const liveProduction = isLiveProductionPath(path);
 
