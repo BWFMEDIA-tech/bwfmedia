@@ -17,6 +17,15 @@ data['NSCameraUsageDescription'] = 'Tunevio uses your camera for live video broa
 with path.open('wb') as file:
     plistlib.dump(data, file, sort_keys=False)
 print('Configured background audio and live camera/microphone permission descriptions.')
+delegate = Path('ios/App/App/AppDelegate.swift')
+if delegate.exists():
+    text = delegate.read_text()
+    if 'window?.backgroundColor = .black' not in text:
+        signature = r'(func application\(_ application: UIApplication, didFinishLaunchingWithOptions[^\n]*\{)'
+        text, changed = re.subn(signature, r'\1\n        window?.backgroundColor = .black', text, count=1)
+        if changed != 1:
+            raise SystemExit('Cannot configure the native launch window: launch handler not found.')
+        delegate.write_text(text)
 package = Path('ios/App/CapApp-SPM/Package.swift')
 if package.exists():
     text = package.read_text()

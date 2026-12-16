@@ -2,3 +2,4 @@
 - Refresh installed local native packages through refresh-package before Capacitor sync, because Bun hardlinks can make copying over existing files fail on clean release runners.
 - Apply manual distribution signing only to the App target's Release configuration through signing.py and verify the archived app before export, because Swift Package resource bundles reject provisioning profiles.
 - Regenerate the AppIcon set and launch image from ios/branding/tunevio-logo.png with branding.py after every prepare-ios native sync, install Pillow in both release jobs, and keep the archive icon check before export, because clean Capacitor projects must never ship placeholder branding.
+- Keep the Capacitor canvas, iOS window and minimal local page black; configure-ios.py restores the window setting idempotently after generation, because remote page loading must not expose a white native canvas.

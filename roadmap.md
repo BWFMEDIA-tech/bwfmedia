@@ -1,5 +1,11 @@
 # Roadmap
 
+## TestFlight white startup flash (Dec 16)
+- [x] Set the native canvas, iOS window and local fallback to black without changing the Tunevio logo, intro timer or sign-in
+- [x] Preserve the window setting during clean native project preparation
+- [x] Native preparation and all 24 release/refresh/entry tests passed; generated canvas settings are black, repeated configuration preserves one window setting, and phone/iPad local fallback stays black in light mode; preview build OK
+- [ ] Owner: upload a new signed TestFlight build and confirm cold launch on a real iPhone and iPad; native rendering cannot be exercised in this sandbox
+
 ## Checkout receipts and external LIVE expiration (Dec 16)
 - [x] Keep issued cart receipts valid beyond current creation limits, retaining verified payment, catalog and mode checks
 - [x] Shorten external link listings from twelve to three hours and exclude listings at expiration

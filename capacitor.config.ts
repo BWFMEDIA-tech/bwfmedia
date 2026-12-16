@@ -4,6 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.tunevio.app',
   appName: 'Tunevio',
   webDir: 'native-web',
+  backgroundColor: '#000000',
   server: {
     url: 'https://tunevio.com',
     cleartext: false,
@@ -14,6 +15,7 @@ const config: CapacitorConfig = {
   loggingBehavior: 'none',
   appendUserAgent: 'TunevioApp',
   ios: {
+    backgroundColor: '#000000',
     contentInset: 'always',
   },
 };

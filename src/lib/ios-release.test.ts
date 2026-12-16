@@ -4,6 +4,12 @@ import { describe, expect, it } from 'vitest';
 import config from '../../capacitor.config';
 
 describe('Tunevio native release configuration', () => {
+  it('keeps the initial native canvas black before the remote logo loads', () => {
+    expect(config.backgroundColor).toBe('#000000');
+  });
+  it('keeps the iOS webview black in either device appearance', () => {
+    expect(config.ios?.backgroundColor).toBe('#000000');
+  });
   it('regenerates Tunevio branding after Capacitor sync on every release preparation', () => {
     const preparation = readFileSync('scripts/prepare-ios.ts', 'utf8');
     const sync = preparation.indexOf("run('bunx', ['cap', 'sync', 'ios'])");
