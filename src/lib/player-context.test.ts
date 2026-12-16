@@ -3,7 +3,13 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlayerProvider, usePlayer, type PlayerTrack } from "./player-context";
 
-vi.mock("@/lib/useSignedAudio", () => ({ getSignedAudioUrl: vi.fn(async (url: string) => url) }));
+const signing = vi.hoisted(() => ({ ready: new Set<string>(), prewarmed: [] as string[] }));
+vi.mock("@/lib/useSignedAudio", () => ({
+  getSignedAudioUrl: vi.fn(async (url: string) => url),
+  peekSignedAudioUrl: (url: string) => (signing.ready.has(url) ? url : null),
+  prewarmAudio: vi.fn(async (url: string) => { signing.prewarmed.push(url); }),
+  cancelAudioPrewarm: vi.fn(),
+}));
 vi.mock("@/lib/useSignedAvatar", () => ({ preloadSignedImage: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: vi.fn(async () => ({ data: { session: null } })) } } }));
 vi.mock("@/lib/play-counts.functions", () => ({ incrementTrackPlayCount: vi.fn(), updatePlaybackProgress: vi.fn() }));
@@ -210,3 +216,31 @@ describe("starting a song in the iPhone app", () => {
     expect(sent.steps.map((step) => step.step)).toEqual(expect.arrayContaining(["tap", "link", "play-called", "play-failed"]));
   });
 });
+
+describe("starting songs without a wait", () => {
+  afterEach(() => { signing.ready.clear(); signing.prewarmed.length = 0; });
+
+  it("gets the next song ready once the current one is audible", async () => {
+    await start();
+    await act(async () => audio().listeners.get("playing")?.());
+    expect(signing.prewarmed).toEqual(["https://example.test/second.mp3"]);
+  });
+
+  it("does not prepare a next song after the last one in the queue", async () => {
+    const last = tracks[2];
+    if (!last) throw new Error("Missing last track");
+    await act(async () => player().play(last, tracks));
+    await act(async () => audio().listeners.get("playing")?.());
+    expect(signing.prewarmed).toEqual([]);
+  });
+
+  it("starts a prepared song directly, without the silent starter clip", async () => {
+    signing.ready.add("https://example.test/first.mp3");
+    const sources: string[] = [];
+    const real = TestAudio.prototype.play;
+    TestAudio.prototype.play = async function (this: TestAudio) { sources.push(this.src); return real.call(this); };
+    try { await start(); } finally { TestAudio.prototype.play = real; }
+    expect(sources).toEqual(["https://example.test/first.mp3"]);
+  });
+});
+

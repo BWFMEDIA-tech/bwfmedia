@@ -3,6 +3,8 @@ import { getRequest, getRequestHeader, getRequestIP } from "@tanstack/react-star
 import { createIdempotencyKey, runIdempotent } from "@/lib/idempotency";
 import { mediaIdentity, mediaObjectPath } from "./storage/media-reference";
 const BUCKET = "artist-audio";
+/** Lifetime of a listener link; only links of this lifetime are shared between listeners. */
+const PUBLISHED_LINK_SECONDS = 600;
 
 /**
  * Mint a short-lived signed URL for a private `artist-audio/` storage object.
@@ -57,30 +59,26 @@ export const signAudioUrl = createServerFn({ method: "POST" })
         });
     };
 
-    // Rate limit: 60 calls / minute per user, 120 / minute per IP.
-    if (userId) {
-      const rl = await supabaseAdmin.rpc("check_rate_limit", {
-        _bucket_key: `u:${userId}`,
+    // Rate limit: 60 calls / minute per user, 120 / minute per IP. Both checks
+    // run together so a song start waits for one round trip, not two.
+    const limit = (bucketKey: string, maxHits: number) =>
+      supabaseAdmin.rpc("check_rate_limit", {
+        _bucket_key: bucketKey,
         _action: "sign_audio_url",
-        _max_hits: 60,
+        _max_hits: maxHits,
         _window_secs: 60,
       });
-      if (rl.data && Array.isArray(rl.data) && rl.data[0]?.allowed === false) {
-        audit("rate_limited", "rate_limit_user", null, { retry_after_secs: rl.data[0].retry_after_secs });
-        throw new Response("Too Many Requests", { status: 429 });
-      }
+    const [rl, rlIp] = await Promise.all([
+      userId ? limit(`u:${userId}`, 60) : null,
+      ip ? limit(`ip:${ip}`, 120) : null,
+    ]);
+    if (rl?.data && Array.isArray(rl.data) && rl.data[0]?.allowed === false) {
+      audit("rate_limited", "rate_limit_user", null, { retry_after_secs: rl.data[0].retry_after_secs });
+      throw new Response("Too Many Requests", { status: 429 });
     }
-    if (ip) {
-      const rlIp = await supabaseAdmin.rpc("check_rate_limit", {
-        _bucket_key: `ip:${ip}`,
-        _action: "sign_audio_url",
-        _max_hits: 120,
-        _window_secs: 60,
-      });
-      if (rlIp.data && Array.isArray(rlIp.data) && rlIp.data[0]?.allowed === false) {
-        audit("rate_limited", "rate_limit_ip", null, { retry_after_secs: rlIp.data[0].retry_after_secs });
-        throw new Response("Too Many Requests", { status: 429 });
-      }
+    if (rlIp?.data && Array.isArray(rlIp.data) && rlIp.data[0]?.allowed === false) {
+      audit("rate_limited", "rate_limit_ip", null, { retry_after_secs: rlIp.data[0].retry_after_secs });
+      throw new Response("Too Many Requests", { status: 429 });
     }
 
     const path = mediaIdentity(data.url, BUCKET);
@@ -97,17 +95,6 @@ export const signAudioUrl = createServerFn({ method: "POST" })
     let authorized = ownsPath;
     let reason = ownsPath ? "owner" : "";
 
-    if (!authorized && userId) {
-      const { data: adminCheck } = await supabaseAdmin.rpc("has_role", {
-        _user_id: userId,
-        _role: "admin",
-      });
-      if (adminCheck === true) {
-        authorized = true;
-        reason = "admin";
-      }
-    }
-
     const refersToPath = (u: unknown) =>
       typeof u === "string" && mediaIdentity(u, BUCKET) === path;
     if (path.includes("..")) {
@@ -115,15 +102,32 @@ export const signAudioUrl = createServerFn({ method: "POST" })
       return { url: null as string | null, expiresIn: 0 };
     }
 
+    // A link already prepared for a published song is handed to the next
+    // listener of that song. Rate limits and the audit entry above still apply.
+    const { reuseSignedLink, saveSignedLink } = await import("./signed-link-cache.server");
+    const publishedKey = `audio:${path}`;
+    const reused = reuseSignedLink(publishedKey, PUBLISHED_LINK_SECONDS, Date.now());
+    if (reused) {
+      const remaining = Math.floor((reused.expiresAt - Date.now()) / 1000);
+      audit("allowed", "published_track_reused", path, { expires_in: remaining });
+      return { url: reused.url as string | null, expiresIn: remaining };
+    }
+
     if (!authorized) {
-      // Look up a published track whose audio_url contains this path.
-      const { data: track } = await supabaseAdmin
-        .from("play_tracks")
-        .select("id, audio_url")
-        .in("status", ["queued", "playing", "completed"])
-        .ilike("audio_url", `%${path}%`)
-        .limit(20);
-      if ((track ?? []).some((t: any) => refersToPath(t.audio_url))) {
+      // The admin check and the published-song lookup run together.
+      const [adminResult, trackResult] = await Promise.all([
+        userId ? supabaseAdmin.rpc("has_role", { _user_id: userId, _role: "admin" }) : null,
+        supabaseAdmin
+          .from("play_tracks")
+          .select("id, audio_url")
+          .in("status", ["queued", "playing", "completed"])
+          .ilike("audio_url", `%${path}%`)
+          .limit(20),
+      ]);
+      if (adminResult?.data === true) {
+        authorized = true;
+        reason = "admin";
+      } else if ((trackResult.data ?? []).some((t: any) => refersToPath(t.audio_url))) {
         authorized = true;
         reason = "published_track";
       }
@@ -186,6 +190,9 @@ export const signAudioUrl = createServerFn({ method: "POST" })
         return { url: null as string | null, expiresIn: 0 };
       }
       audit("allowed", reason || "ok", path, { expires_in: expiresIn });
+      if (reason === "published_track" && expiresIn === PUBLISHED_LINK_SECONDS) {
+        saveSignedLink(publishedKey, signed[path] as string, expiresIn, Date.now());
+      }
       return { url: signed[path], expiresIn };
     };
 

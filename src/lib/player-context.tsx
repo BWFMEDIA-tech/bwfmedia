@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { getSignedAudioUrl } from "@/lib/useSignedAudio";
+import { cancelAudioPrewarm, getSignedAudioUrl, peekSignedAudioUrl, prewarmAudio } from "@/lib/useSignedAudio";
 import { preloadSignedImage } from "@/lib/useSignedAvatar";
 import { supabase } from "@/integrations/supabase/client";
 import { incrementTrackPlayCount, updatePlaybackProgress } from "@/lib/play-counts.functions";
@@ -173,16 +173,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     } else if (pendingCountRef.current) {
       pendingCountRef.current.token = token;
     }
-    if (track.mediaType !== "video" && !unlockedRef.current && a.paused) {
+    cancelAudioPrewarm();
+    // A link prepared ahead of time starts the song at once, with no silent clip and no wait.
+    const ready = track.mediaType === "video" ? null : peekSignedAudioUrl(track.audioUrl);
+    if (!ready && track.mediaType !== "video" && !unlockedRef.current && a.paused) {
       primingRef.current = a;
       a.src = SILENT_AUDIO;
       a.play().then(() => { unlockedRef.current = true; trace.mark("prime-ok"); }).catch((error) => { trace.mark("prime-failed", errorLabel(error)); });
     }
     const signStarted = Date.now();
-    const src = track.mediaType === "video"
+    const src = ready ?? (track.mediaType === "video"
       ? await signVideoPath(track.videoUrl)
-      : (await getSignedAudioUrl(track.audioUrl)) ?? track.audioUrl;
-    trace.mark("link", `${Date.now() - signStarted}ms ${mediaSourceLabel(src)}${src && src === track.audioUrl && track.mediaType !== "video" ? " unsigned" : ""}`);
+      : (await getSignedAudioUrl(track.audioUrl)) ?? track.audioUrl);
+    trace.mark("link", `${ready ? "ready" : `${Date.now() - signStarted}ms`} ${mediaSourceLabel(src)}${src && src === track.audioUrl && track.mediaType !== "video" ? " unsigned" : ""}`);
     if (token !== playTokenRef.current || audioRef.current !== a) { trace.mark("replaced"); return; }
     if (primingRef.current === a) { primingRef.current = null; if (!src) a.pause(); }
     if (!src) {
@@ -216,7 +219,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     videoRef.current = video;
     musicRef.current = a;
     parkingRef.current?.appendChild(video);
-    a.preload = "metadata";
+    a.preload = "auto";
     a.volume = stateRef.current?.volume ?? 0.8;
     audioRef.current = a;
     const connect = (a: HTMLMediaElement) => {
@@ -251,6 +254,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (watchdogRef.current) { clearTimeout(watchdogRef.current); watchdogRef.current = null; }
         traceRef.current?.mark("sound");
         console.info("[player] playing", traceRef.current?.trackId, traceRef.current?.steps);
+        // Once this song is audible, get the next one ready so the change is immediate.
+        const now = stateRef.current;
+        if (now?.track && !now.shuffle && now.repeat !== "one") {
+          const at = now.queue.findIndex((t) => t.id === now.track?.id);
+          const upcoming = now.queue[at + 1] ?? (now.repeat === "all" ? now.queue[0] : null);
+          if (upcoming && upcoming.id !== now.track.id && upcoming.mediaType !== "video") {
+            preloadSignedImage(upcoming.coverUrl, 960);
+            void prewarmAudio(upcoming.audioUrl);
+          }
+        }
       }
       if (primingRef.current === a || audioRef.current !== a || stateRef.current?.track?.mediaType === "video") return;
       if (a.src === SILENT_AUDIO) return; // the silent starter clip is never a play

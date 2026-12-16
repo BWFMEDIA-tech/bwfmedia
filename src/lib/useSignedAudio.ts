@@ -6,7 +6,8 @@ type ResolvedState = { source: string | null; url: string | undefined };
 const cache = new Map<string, CacheEntry>();
 const inflight = new Map<string, Promise<string | null>>();
 const TTL_SECONDS = 3600;
-const REFRESH_BUFFER_MS = 5 * 60 * 1000;
+// Links live 10 minutes and a shared one can arrive half used, so keep a short margin.
+const REFRESH_BUFFER_MS = 60 * 1000;
 const PUBLIC_MARKER = "/storage/v1/object/public/artist-audio/";
 const SIGNED_MARKER = "/storage/v1/object/sign/artist-audio/";
 
@@ -16,6 +17,43 @@ function isPrivateAudioUrl(url: string | null | undefined): url is string {
 
 function cacheKey(url: string): string {
   return url.split("?")[0];
+}
+
+/** A ready link for this song, if one was prepared earlier. Never waits. */
+export function peekSignedAudioUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (!isPrivateAudioUrl(url)) return url;
+  const hit = cache.get(cacheKey(url));
+  return hit && hit.expiresAt - REFRESH_BUFFER_MS > Date.now() ? hit.url : null;
+}
+
+let warmEl: HTMLAudioElement | null = null;
+let warmFor: string | null = null;
+
+/** Stop any early loading of an upcoming song. */
+export function cancelAudioPrewarm(): void {
+  warmFor = null;
+  if (!warmEl) return;
+  try { warmEl.removeAttribute("src"); warmEl.load(); } catch { /* nothing was loading */ }
+}
+
+/**
+ * Prepare the upcoming song: get its link now, then let the browser fetch its
+ * opening on a silent element that is never played. Skipped on data-saver.
+ */
+export async function prewarmAudio(url: string | null | undefined): Promise<void> {
+  if (!url || typeof window === "undefined") return;
+  warmFor = url;
+  const signed = await getSignedAudioUrl(url);
+  if (!signed || warmFor !== url) return;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (connection?.saveData) return;
+  try {
+    warmEl ??= new Audio();
+    warmEl.muted = true;
+    warmEl.preload = "auto";
+    if (warmEl.src !== signed) warmEl.src = signed;
+  } catch { /* early loading is optional */ }
 }
 
 export async function getSignedAudioUrl(url: string | null | undefined): Promise<string | null> {
