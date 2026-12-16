@@ -32,7 +32,7 @@ export const getArtistMeta = createServerFn({ method: "GET" })
       const [queueRes, tracksRes, videosRes, streamsRes, socialsRes, trackListRes, videoListRes, profileStreamRes, totalStreams] = await Promise.all([
         sb.from("live_queue_public").select("artist_name, photo_url").eq("id", id).maybeSingle(),
         sb.from("play_tracks").select("like_count, dislike_count, stream_id").eq("artist_user_id", id),
-        sb.from("videos").select("id", { count: "exact", head: true }).eq("user_id", id).eq("is_published", true),
+        sb.from("videos").select("id", { count: "exact", head: true }).eq("user_id", id).eq("is_published", true).eq("review_status", "approved"),
         sb.from("streams").select("id").eq("host_id", id),
         sb.from("user_social_links")
           .select("provider, url, handle, sort_order")
@@ -53,6 +53,7 @@ export const getArtistMeta = createServerFn({ method: "GET" })
           .select("id, title, thumbnail_path, external_url, created_at")
           .eq("user_id", id)
           .eq("is_published", true)
+          .eq("review_status", "approved")
           .order("created_at", { ascending: false })
           .limit(8),
         // The artist's profile library lives in a dedicated hidden stream

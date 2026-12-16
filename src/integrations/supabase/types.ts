@@ -8820,6 +8820,10 @@ export type Database = {
         Args: { p_name: string; p_token: string }
         Returns: boolean
       }
+      video_is_public: {
+        Args: { _is_published: boolean; _review_status: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role:

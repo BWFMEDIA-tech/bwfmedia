@@ -105,4 +105,27 @@ describe("Studio checkout and confirmation ownership", () => {
     expect(await (createBookingCheckout as unknown as Handler)(input)).toBe("original-secret");
     expect(writes).toEqual([]); expect(mocks.create).not.toHaveBeenCalled();
   });
+  it("reopens a payment link sent before booking details were attached", async () => {
+    Object.assign(row, { user_id: "buyer", status: "awaiting_payment", stripe_session_id: "cs_test_original", package_id: "studio_1hr" });
+    mocks.retrieve.mockResolvedValue({ id: "cs_test_original", status: "open", livemode: false, mode: "payment", metadata: {}, client_secret: "original-secret" });
+    expect(await (createBookingCheckout as unknown as Handler)(input)).toBe("original-secret");
+  });
+  it("refuses a saved checkout whose details name another booking", async () => {
+    Object.assign(row, { user_id: "buyer", status: "awaiting_payment", stripe_session_id: "cs_test_original", package_id: "studio_1hr" });
+    mocks.retrieve.mockResolvedValue({ id: "cs_test_original", status: "open", livemode: false, mode: "payment", metadata: { bookingId: "22222222-2222-4222-8222-222222222222", bookingTable: "studio_bookings" }, client_secret: "original-secret" });
+    await expect((createBookingCheckout as unknown as Handler)(input)).rejects.toThrow("no longer available");
+  });
+  it("confirms a paid live booking on the return page instead of leaving it waiting", async () => {
+    Object.assign(row, { id: "11111111-1111-4111-8111-111111111111", user_id: "buyer", status: "awaiting_payment", stripe_session_id: "cs_live_paid", package_id: "studio_1hr" });
+    mocks.retrieve.mockResolvedValue({ id: "cs_live_paid", status: "complete", livemode: true, mode: "payment", payment_status: "paid", payment_intent: "pi_1", amount_total: 15000, metadata: { bookingId: row.id, bookingTable: "studio_bookings", packageId: "studio_1hr" } });
+    const result = await (getBookingByStripeSession as unknown as Handler)({ data: { sessionId: "cs_live_paid" }, context });
+    expect(result).toMatchObject({ booking: { status: "confirmed", amount_paid_cents: 15000 } });
+    expect(row.stripe_payment_intent_id).toBe("pi_1");
+  });
+  it("never confirms a booking from a test payment", async () => {
+    Object.assign(row, { user_id: "buyer", status: "awaiting_payment", stripe_session_id: "cs_test_paid", package_id: "studio_1hr" });
+    const result = await (getBookingByStripeSession as unknown as Handler)({ data: { sessionId: "cs_test_paid" }, context });
+    expect(result).toMatchObject({ booking: { status: "awaiting_payment" } });
+    expect(mocks.retrieve).not.toHaveBeenCalled(); expect(writes).toEqual([]);
+  });
 });

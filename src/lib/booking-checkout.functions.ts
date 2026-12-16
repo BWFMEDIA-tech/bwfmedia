@@ -5,6 +5,7 @@ import { BOOKING_PACKAGES } from '@/lib/booking-packages';
 import { validateReturnUrl } from '@/lib/validate-return-url';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { canAccessBooking } from '@/lib/booking-access';
+import { bookingPaymentMetadata, checkoutBelongsToBooking, isSettledLiveBookingPayment } from '@/lib/booking-payment';
 
 const Schema = z.object({
   bookingId: z.string().uuid(),
@@ -43,9 +44,15 @@ export const createBookingCheckout = createServerFn({ method: 'POST' })
     const stripe = createStripeClient(data.environment);
     if (booking.status === 'awaiting_payment' && booking.stripe_session_id && booking.package_id === pkg.id) {
       const original = await stripe.checkout.sessions.retrieve(booking.stripe_session_id);
-      if (original.livemode === (data.environment === 'live') && original.status === 'open' &&
-        original.mode === 'payment' && original.metadata?.['bookingId'] === booking.id &&
-        original.metadata?.['bookingTable'] === pkg.table && original.client_secret) return original.client_secret;
+      const sameBooking = original.livemode === (data.environment === 'live') && original.mode === 'payment' &&
+        checkoutBelongsToBooking(original, pkg.table, booking);
+      if (sameBooking && original.status === 'open' && original.client_secret) return original.client_secret;
+      // The payment already settled but its confirmation never arrived: confirm it now instead of leaving it waiting.
+      if (sameBooking && original.status === 'complete' && isSettledLiveBookingPayment(original)) {
+        const { confirmBookingPayment } = await import('@/lib/booking-payment.server');
+        await confirmBookingPayment(supabase, original);
+        throw new Error('Booking is already paid');
+      }
       throw new Error('The original checkout is no longer available. Please check your booking payment status.');
     }
     // Ownership/idempotency guard: only allow checkout creation for fresh,
@@ -65,24 +72,15 @@ export const createBookingCheckout = createServerFn({ method: 'POST' })
     const { resolveBillingCustomer } = await import('@/lib/billing-ownership.server');
     const customerId = await resolveBillingCustomer(stripe, context, data.environment);
 
+    const bookingDetails = bookingPaymentMetadata({ table: pkg.table, bookingId: booking.id, packageId: pkg.id });
     const session = await stripe.checkout.sessions.create({
       line_items: [{ price: stripePrice.id, quantity: 1 }],
       mode: 'payment',
       ui_mode: 'embedded_page',
       return_url: data.returnUrl,
       customer: customerId,
-      metadata: {
-        bookingTable: pkg.table,
-        bookingId: booking.id,
-        packageId: pkg.id,
-      },
-      payment_intent_data: {
-        metadata: {
-          bookingTable: pkg.table,
-          bookingId: booking.id,
-          packageId: pkg.id,
-        },
-      },
+      metadata: bookingDetails,
+      payment_intent_data: { metadata: bookingDetails },
     }, { idempotencyKey: `booking:${data.environment}:${booking.id}:${pkg.id}:${context.userId}` });
 
     let save = supabase
@@ -124,12 +122,26 @@ export const getBookingByStripeSession = createServerFn({ method: 'GET' })
       ? { id: context.userId, email: null, emailConfirmed: false }
       : await verifiedBookingIdentity(context.supabase, context.userId);
     for (const table of ['studio_bookings', 'block_bookings'] as const) {
-      const query = supabase
+      const readRow = () => supabase
         .from(table)
         .select('id, user_id, full_name, email, status, package_id, amount_cents, amount_paid_cents, paid_at')
-        .eq('stripe_session_id', data.sessionId);
-      const { data: row } = await query.maybeSingle();
+        .eq('stripe_session_id', data.sessionId).maybeSingle();
+      let { data: row } = await readRow();
       if (row && canAccessBooking(table, row, identity, isAdmin === true)) {
+        // A real payment can settle before its confirmation arrives. Check it with the
+        // payment provider so a paid booking never keeps showing as waiting.
+        if (row.status === 'awaiting_payment' && !row.paid_at && data.sessionId.startsWith('cs_live_')) {
+          try {
+            const { createStripeClient } = await import('@/lib/stripe.server');
+            const session = await createStripeClient('live').checkout.sessions.retrieve(data.sessionId);
+            const { confirmBookingPayment } = await import('@/lib/booking-payment.server');
+            if (checkoutBelongsToBooking(session, table, { id: row.id, stripe_session_id: data.sessionId }) &&
+              (await confirmBookingPayment(supabase, session)) !== 'not_settled') {
+              const fresh = await readRow();
+              if (fresh.data) row = fresh.data;
+            }
+          } catch (error) { console.error('Booking payment check failed', error); }
+        }
         const { user_id: _owner, ...booking } = row;
         return { table, booking };
       }

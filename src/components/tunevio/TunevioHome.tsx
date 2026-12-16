@@ -68,6 +68,7 @@ export function TunevioHome() {
         .from("videos")
         .select("id, title, artist, storage_path, thumbnail_path")
         .eq("is_published", true)
+        .eq("review_status", "approved")
         .order("created_at", { ascending: false })
         .limit(12);
       return (data ?? []) as {

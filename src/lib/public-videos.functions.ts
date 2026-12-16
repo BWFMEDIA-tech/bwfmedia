@@ -1,12 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { onlyPublicVideos } from "./video-visibility";
 
 export const getPublicVideoDetail = createServerFn({ method: "POST" })
   .inputValidator(d => z.object({ id: z.uuid() }).parse(d))
   .handler(async ({ data }) => {
     const { createPublicDb } = await import('./public-db.server');
     const db = createPublicDb();
-    const { data: video, error } = await db.from('videos').select('*').eq('id', data.id).maybeSingle();
+    // Direct links follow the same public rule as the lists and the guest signer.
+    const { data: video, error } = await onlyPublicVideos(db.from('videos').select('*').eq('id', data.id)).maybeSingle();
     if (error) throw new Error('Video could not load');
     if (!video) return { video: null, artist: null };
     const { data: artist } = await db.from('profiles')

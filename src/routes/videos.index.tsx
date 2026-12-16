@@ -12,6 +12,7 @@ import logo from "@/assets/tunevio-logo.png.asset.json";
 import { usePlayer } from "@/lib/player-context";
 import { OFF_THE_BLOCK_VIDEOS } from "@/lib/off-the-block-videos";
 import { visibleVideoRows } from "@/lib/video-shelf";
+import { onlyPublicVideos } from "@/lib/video-visibility";
 import { VIDEO_TYPES, PROHIBITED_CONTENT, RIGHTS_STATEMENT, MIN_PROJECT_NOTES, REVIEW_STATUS_LABELS, submissionProblem, type ReviewStatus } from "@/lib/video-moderation";
 
 export const Route = createFileRoute("/videos/")({
@@ -139,7 +140,7 @@ function VideosPage() {
     setLoading(true); setError("");
     let query = supabase.from("videos").select("*").order("created_at", { ascending: false }).limit(100);
     if (tab === "My Videos" && userId) query = query.eq("user_id", userId);
-    else query = query.eq("is_published", true);
+    else query = onlyPublicVideos(query);
     const { data, error: err } = await query;
     if (requestId !== loadId.current) return;
     if (err) setError("Videos could not load. Please try again.");

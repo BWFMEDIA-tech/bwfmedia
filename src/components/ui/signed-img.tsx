@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useSignedAvatarUrl } from "@/lib/useSignedAvatar";
+import { imageIdentity, useSignedAvatarUrl } from "@/lib/useSignedAvatar";
 
 /**
  * Drop-in replacement for `<img>` that transparently signs private
@@ -18,13 +18,14 @@ export const SignedImg = React.forwardRef<HTMLImageElement, SignedImgProps>(
     typeof src === "string" ? src : undefined,
     displayWidth > 0 ? displayWidth * DPR : 0,
   );
-  const [converted, setConverted] = React.useState<string | null>(null);
-  React.useEffect(() => setConverted(null), [resolved]);
+  // A converted copy belongs to one link only; it is never reused for the next picture.
+  const [conversion, setConversion] = React.useState<{ from: string; url: string } | null>(null);
+  const converted = conversion && conversion.from === resolved ? conversion.url : null;
   const handleError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
     // Most browsers (non-Safari) can't display iPhone HEIC photos; convert them on the fly.
     if (!converted && resolved && isHeic(resolved)) {
       convertHeic(resolved)
-        .then(setConverted)
+        .then((url) => setConversion({ from: resolved, url }))
         .catch(() => onError?.(e));
       return;
     }
@@ -32,6 +33,8 @@ export const SignedImg = React.forwardRef<HTMLImageElement, SignedImgProps>(
   };
   return (
     <img
+      // A new picture gets a fresh element, so the previous one never lingers while it loads.
+      key={typeof src === "string" ? imageIdentity(src) : undefined}
       ref={ref}
       src={typeof src === "string" ? (converted ?? resolved) : src}
       onError={handleError}

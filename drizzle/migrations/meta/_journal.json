@@ -519,6 +519,13 @@
       "when": 1797185011973,
       "tag": "0073_legal_center",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1797429037090,
+      "tag": "0074_videos_one_public_rule",
+      "breakpoints": true
     }
   ]
 }

@@ -16,29 +16,12 @@ function getSupabase(): any {
   return _supabase;
 }
 
+/** Studio and Block bookings: one shared confirmation, including links sent before booking details were attached. */
 async function markBookingPaid(session: any) {
-  const meta = session.metadata || {};
-  const table = meta.bookingTable as 'studio_bookings' | 'block_bookings' | undefined;
-  const bookingId = meta.bookingId as string | undefined;
-  if (!table || !bookingId) {
-    console.warn('Webhook: missing bookingTable/bookingId metadata', session.id);
-    return;
-  }
-  if (table !== 'studio_bookings' && table !== 'block_bookings') {
-    console.warn('Webhook: invalid bookingTable', table);
-    return;
-  }
-  const supabase = getSupabase();
-  const { error } = await supabase
-    .from(table)
-    .update({
-      status: 'confirmed',
-      stripe_payment_intent_id: session.payment_intent ?? null,
-      amount_paid_cents: session.amount_total ?? null,
-      paid_at: new Date().toISOString(),
-    })
-    .eq('id', bookingId);
-  if (error) console.error('Webhook: failed to mark booking paid', error);
+  const { confirmBookingPayment } = await import('@/lib/booking-payment.server');
+  const outcome = await confirmBookingPayment(getSupabase(), session);
+  if (outcome === 'unmatched') console.warn('Webhook: paid session matches no booking', session.id);
+  return outcome;
 }
 
 async function recordTip(session: any) {
@@ -334,7 +317,8 @@ function routeSessionPaid(session: any) {
   if (meta.kind === 'play_boost') return grantPlayBoost(session);
   if (meta.kind === 'boost_credit_pack') return grantBoostCreditPack(session);
   if (meta.kind === 'play_membership') return Promise.resolve(); // handled via subscription events
-  if (meta.bookingTable) return markBookingPaid(session);
+  // Anything else is a booking payment, matched by its booking details or its saved checkout.
+  if (!meta.kind) return markBookingPaid(session);
   console.warn('Webhook: session has no recognized metadata', session.id);
   return Promise.resolve();
 }

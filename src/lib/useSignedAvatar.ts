@@ -155,6 +155,21 @@ function anyCachedUrl(url: string, width: number): string | undefined {
   return best?.url;
 }
 
+/** Which picture a reference points at, whatever size it is shown at. Empty when there is none. */
+export function imageIdentity(url: string | null | undefined): string {
+  if (!url) return "";
+  return isPrivateAvatarUrl(url) ? keyFor(url, 0).replace(/#0$/, "") : url;
+}
+
+/** A resolved link is shown only for the picture it was resolved for, never for the next one. */
+export function linkForCurrentImage(
+  held: { identity: string; url: string | undefined },
+  identity: string,
+  ready: string | undefined,
+): string | undefined {
+  return held.identity === identity ? held.url : ready;
+}
+
 export function useSignedAvatarUrl(
   url: string | null | undefined,
   displayWidth?: number,
@@ -162,11 +177,13 @@ export function useSignedAvatarUrl(
   const width = imageWidthBucket(displayWidth);
   const cacheKey = (u: string) => keyFor(u, width);
   const isPrivate = isPrivateAvatarUrl(url);
+  const identity = imageIdentity(url);
   const initial = isPrivate ? anyCachedUrl(url, width) : (url ?? undefined);
 
-  const [resolved, setResolved] = useState<string | undefined>(initial);
+  const [held, setHeld] = useState<{ identity: string; url: string | undefined }>({ identity, url: initial });
 
   useEffect(() => {
+    const setResolved = (next: string | undefined) => setHeld({ identity: imageIdentity(url), url: next });
     if (!url) {
       setResolved(undefined);
       return;
@@ -192,5 +209,6 @@ export function useSignedAvatarUrl(
     };
   }, [url, width]);
 
-  return resolved;
+  // While a different picture is still being prepared, show its own ready copy or nothing.
+  return linkForCurrentImage(held, identity, initial);
 }

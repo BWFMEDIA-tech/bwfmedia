@@ -304,3 +304,10 @@
 - [x] Use the official rounded-square logo in one static app-only intro, preserving the 1.5-second timer even with reduced motion and fast session navigation.
 - [x] All 13 timing/entry tests passed; phone and iPad browser launches show the decoded official logo then Sign In, including reduced motion, with no runtime errors; preview build OK.
 - [ ] Owner: publish this web update and confirm the intro on the installed iPhone app; no native files changed.
+
+## Video visibility, booking confirmation, photo flash (Dec 16)
+- [x] One public-video rule (published and approved) for lists, direct links, sitemap and playback
+- [x] Booking checkout, reopened links and payment confirmation share one set of booking details
+- [x] Covers and profile photos never show the previous view's picture
+- [ ] Owner: publish, then confirm a real Studio or Block payment shows as confirmed (not testable here)
+- [ ] Owner decision: built-in payments need the current self-managed Stripe disconnected first

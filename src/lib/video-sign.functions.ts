@@ -2,11 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { mediaIdentity, mediaObjectPath } from "./storage/media-reference";
+import { onlyPublicVideos } from "./video-visibility";
 
 /**
  * Signs files in the private `videos` bucket for signed-in viewers.
- * Only paths that belong to a published video row (or the caller's own
- * folder) can be signed, so arbitrary bucket files are never exposed.
+ * Only paths on a video row the viewer may read (public, their own, or any
+ * for admins) or in the caller's own folder can be signed, so arbitrary bucket files are never exposed.
  */
 export const signVideoPaths = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -63,8 +64,8 @@ export const signPublicVideoPaths = createServerFn({ method: "POST" })
     const [a, b] = await Promise.all([
       // Published is checked here as well as by the visitor read rule, so a
       // rule change can never turn this into a signer for unpublished videos.
-      publicDb.from("videos").select("storage_path, thumbnail_path").eq("is_published", true).eq("review_status", "approved").in("storage_path", paths),
-      publicDb.from("videos").select("storage_path, thumbnail_path").eq("is_published", true).eq("review_status", "approved").in("thumbnail_path", paths),
+      onlyPublicVideos(publicDb.from("videos").select("storage_path, thumbnail_path")).in("storage_path", paths),
+      onlyPublicVideos(publicDb.from("videos").select("storage_path, thumbnail_path")).in("thumbnail_path", paths),
     ]);
     const rows = [...(a.data ?? []), ...(b.data ?? [])];
     const allowed = new Set<string>();
