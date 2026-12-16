@@ -3,7 +3,12 @@ import { Button } from "@/components/ui/button";
 import tunevioLogo from "@/assets/tunevio-opening-logo.png.asset.json";
 import { APP_ENTRY_SESSION_TIMEOUT_MS } from "@/lib/app-entry";
 
-/** Mounted once by the native app shell, never by individual pages. */
+/** Wait for platform detection so native and web entry never mount competing intros. */
+export function shouldShowLaunchReveal(native: boolean | null): boolean {
+  return native !== null;
+}
+
+/** Shared by native and web entry, mounted once through the root shell. */
 export function NativeLaunchReveal() {
   const [visible, setVisible] = useState(true);
 

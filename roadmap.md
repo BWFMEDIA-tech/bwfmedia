@@ -1,5 +1,11 @@
 # Roadmap
 
+## Web entry logo
+- [x] Owner chose all web entry: reuse the official 1.5-second intro whenever the website first opens, not only sign-in; no replay during navigation or second native intro
+- [x] Preserve underlying public pages and authentication
+- [x] All 16 timing/entry tests passed; desktop and phone show one decoded logo then the page, internal navigation does not replay, native entry retains one intro, and preview build is OK
+- [ ] Owner: publish to apply the website intro; no new iOS build required
+
 ## Single admin sign-in
 - [x] Keep successful admin sessions and route password, Apple and restored-session sign-ins directly to the console
 - [x] Hide the admin login card while checking the returned Google session; preserve server authorization and existing member sign-in choices

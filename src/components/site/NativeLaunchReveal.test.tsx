@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NativeLaunchReveal } from "./NativeLaunchReveal";
+import { NativeLaunchReveal, shouldShowLaunchReveal } from "./NativeLaunchReveal";
 
 let renderer: ReactTestRenderer | undefined;
 let reducedMotion = false;
@@ -23,6 +23,15 @@ afterEach(async () => {
 async function open() { await act(async () => { renderer = create(createElement(NativeLaunchReveal)); }); }
 
 describe("native launch reveal", () => {
+  it("shows the shared intro on all web entry", () => {
+    expect(shouldShowLaunchReveal(false)).toBe(true);
+  });
+  it("keeps native launch available across navigation", () => {
+    expect(shouldShowLaunchReveal(true)).toBe(true);
+  });
+  it("does not mount an intro until the platform is detected", () => {
+    expect(shouldShowLaunchReveal(null)).toBe(false);
+  });
   it("dismisses at 1.5 seconds without waiting for media or sign-in", async () => {
     await open();
     await act(async () => { vi.advanceTimersByTime(1499); });

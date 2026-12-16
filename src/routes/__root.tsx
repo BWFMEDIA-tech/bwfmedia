@@ -29,7 +29,7 @@ import { VideoSessionProvider } from "@/lib/video-session";
 import { VideoMiniPlayer } from "@/components/player/VideoMiniPlayer";
 import { MediaSessionSync } from "@/components/player/MediaSessionSync";
 import { Toaster } from "@/components/ui/sonner";
-import { NativeLaunchReveal } from "@/components/site/NativeLaunchReveal";
+import { NativeLaunchReveal, shouldShowLaunchReveal } from "@/components/site/NativeLaunchReveal";
 
 function NotFoundComponent() {
   return (
@@ -165,7 +165,7 @@ function RootComponent() {
   }, []);
   useEffect(() => installHorizontalCardDragging(), []);
   useEffect(() => installZoomBlocker(), []);
-  const [isNative, setIsNative] = useState(false);
+  const [isNative, setIsNative] = useState<boolean | null>(null);
   useEffect(() => setIsNative(installNativeAppMode()), []);
   useEffect(() => { if (installNativeAppMode()) return; void registerTunevioPwa().catch(() => { /* Installation must never interrupt the website. */ }); }, []);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -207,7 +207,7 @@ function RootComponent() {
         <ProfilePhotoGate />
          <FreestyleChallengePopup />
          <BattleChallengePopup />
-        {isNative && <NativeLaunchReveal />}
+        {shouldShowLaunchReveal(isNative) && <NativeLaunchReveal />}
         </ArtistStatusProvider>
           </VideoSessionProvider>
         </PlayerProvider>
