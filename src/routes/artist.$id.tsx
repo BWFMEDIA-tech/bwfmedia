@@ -1,3 +1,4 @@
+import { appShareUrl } from "@/lib/app-host";
 import defaultAvatar from "@/assets/default-artist-avatar.png.asset.json";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { ArtistMerchSection } from "@/components/merch/ArtistMerchSection";
@@ -1042,7 +1043,7 @@ function SupportArtist({
 
 
 async function shareProfile(name: string) {
-  const url = typeof window !== "undefined" ? window.location.href : "";
+  const url = typeof window !== "undefined" ? appShareUrl(window.location.pathname) : "";
   const data = { title: `${name} on Tunevio`, text: `Check out ${name} on Tunevio`, url };
   try {
     if (navigator.share) { await navigator.share(data); return; }

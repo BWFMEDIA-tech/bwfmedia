@@ -1,3 +1,4 @@
+import { appShareUrl } from "@/lib/app-host";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, ChevronDown, Heart, Info, ListMusic, Mic2, MoreHorizontal, Pause, Play, PlusCircle, Repeat, Repeat1, Share, Share2, Shuffle, SkipBack, SkipForward } from "lucide-react";
@@ -21,7 +22,7 @@ export function formatPlayerTime(seconds: number) {
 }
 
 export async function shareMusic(track: PlayerTrack) {
-  const url = track.mediaType === "video" ? `${window.location.origin}/videos/${encodeURIComponent(track.id)}` : track.artistId ? `${window.location.origin}/artist/${encodeURIComponent(track.artistId)}` : `${window.location.origin}/`;
+  const url = appShareUrl(track.mediaType === "video" ? `/videos/${encodeURIComponent(track.id)}` : track.artistId ? `/artist/${encodeURIComponent(track.artistId)}` : "/");
   try {
     if (navigator.share) await navigator.share({ title: track.title, text: `${track.title} — ${track.artist}`, url });
     else { await navigator.clipboard.writeText(url); toast.success("Music link copied"); }

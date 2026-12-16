@@ -1,3 +1,4 @@
+import { appShareUrl } from "@/lib/app-host";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -110,7 +111,7 @@ function VideoDetailPage() {
     }
   };
   async function share() {
-    const url = `${window.location.origin}/videos/${id}`;
+    const url = appShareUrl(`/videos/${encodeURIComponent(id)}`);
     try {
       if (navigator.share) await navigator.share({ title: v?.title ?? "TUNEVIO video", url });
       else {
