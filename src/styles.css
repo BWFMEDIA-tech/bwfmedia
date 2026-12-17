@@ -1271,7 +1271,7 @@ html.light :is(.tunevio-always-dark, .tunevio-site-navigation, .music-detail-dia
 }
 .music-detail-dialog { inset: 0; translate: none; transform: none; animation: none !important; width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; overflow-x: hidden; border: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); border-radius: 0; isolation: isolate;
   background:
-    radial-gradient(85% 52% at 50% 12%, color-mix(in srgb, var(--music-art-glow, hsl(197 55% 34%)) 55%, transparent), transparent 78%),
+    radial-gradient(130% 100% at 50% 0%, color-mix(in srgb, var(--music-art-glow, hsl(197 55% 34%)) 55%, transparent), transparent 100%),
     linear-gradient(180deg, var(--music-art-top, hsl(197 45% 24%)) 0%, var(--music-art-bottom, hsl(210 25% 8%)) 100%);
   background-color: var(--music-art-bottom, hsl(210 25% 8%));
   --music-transition-duration: 400ms;
@@ -1284,9 +1284,11 @@ html.light :is(.tunevio-always-dark, .tunevio-site-navigation, .music-detail-dia
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(85% 52% at 50% 12%, color-mix(in srgb, var(--music-art-glow) 55%, transparent), transparent 78%),
+    radial-gradient(130% 100% at 50% 0%, color-mix(in srgb, var(--music-art-glow) 55%, transparent), transparent 100%),
     linear-gradient(180deg, var(--music-art-top) 0%, var(--music-art-bottom) 100%);
 }
+/* The full-screen player paints its wash once, on its own non-scrolling box; a second pinned layer can scroll away on iPhone and leave a seam. */
+.music-detail-dialog > .music-detail-background { display: none; }
 .music-detail-art { touch-action: pan-y; }
 .music-detail-art[data-sliding="true"] .music-cover-incoming { animation: music-cover-next-in var(--music-transition-duration) var(--music-transition-ease) both; }
 .music-cover-outgoing { animation: music-cover-next-out var(--music-transition-duration) var(--music-transition-ease) both; }
