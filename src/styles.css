@@ -2309,3 +2309,48 @@ html.native-app .tunevio-welcome { display: none !important; }
   .tunevio-signup-card > .mt-5 { margin-top: 8px; }
   .tunevio-signup-card > .mt-4 { margin-top: 6px; padding-top: 6px; }
 }
+
+/* Notification Command Center: its own midnight palette, following the chosen theme. */
+.notif-center {
+  --nc-bg: #030407;
+  --nc-surface: #070b14;
+  --nc-raised: #0c1424;
+  --nc-line: color-mix(in srgb, var(--brand-silver) 13%, transparent);
+  --nc-blue: #087BFF;
+  --nc-cyan: #00D9FF;
+  --nc-text: #F4F7FB;
+  --nc-muted: #8793A6;
+  --nc-live: var(--status-live);
+  background:
+    radial-gradient(60% 320px at 50% 0%, color-mix(in srgb, var(--nc-blue) 9%, transparent), transparent),
+    var(--nc-bg);
+  color: var(--nc-text);
+}
+html.light .notif-center {
+  --nc-bg: #F4F6F9;
+  --nc-surface: #FFFFFF;
+  --nc-raised: #EEF2F8;
+  --nc-line: #D3D9E2;
+  --nc-blue: #0A66D8;
+  --nc-cyan: #0A6FA3;
+  --nc-text: #0B0D12;
+  --nc-muted: #556070;
+}
+.notif-center .nc-row { transition: background-color 160ms ease; }
+.notif-center .nc-row:hover { background: color-mix(in srgb, var(--nc-blue) 6%, transparent); }
+.notif-center .nc-row[data-unread="true"] { background: color-mix(in srgb, var(--nc-blue) 7%, transparent); }
+.notif-center .nc-row[data-unread="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--nc-blue);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--nc-blue) 70%, transparent);
+}
+.notif-center :is(button, a, [role="button"]):focus-visible {
+  outline: 2px solid var(--nc-cyan);
+  outline-offset: 2px;
+}
