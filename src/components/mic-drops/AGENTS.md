@@ -1,0 +1,2 @@
+- The Mic Drop viewer is a priority-1 host of the shared video element and closes the video session when it closes, because in-place playback must not add a second video element or leave a docked mini player behind.
+- Keep the viewer's open video in the gallery URL search, because the phone back gesture must close the viewer instead of leaving the gallery.

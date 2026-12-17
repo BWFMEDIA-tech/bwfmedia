@@ -8,7 +8,7 @@ import { formatMicDropCount, micDropAge, type MicDropItem } from "@/lib/mic-drop
  * Branded Tunevio frame laid over a Mic Drop's existing thumbnail.
  * Purely visual: the uploaded video and image are never modified.
  */
-export function MicDropFrame({ item, eager = false }: { item: MicDropItem; eager?: boolean }) {
+export function MicDropFrame({ item, eager = false, onPlay }: { item: MicDropItem; eager?: boolean; onPlay?: (id: string) => void }) {
   const thumb = useSignedVideoUrl(item.thumbnail_path);
   // Only videos without a poster load a muted first frame.
   const firstFrame = useSignedVideoUrl(item.thumbnail_path ? null : item.storage_path);
@@ -20,7 +20,13 @@ export function MicDropFrame({ item, eager = false }: { item: MicDropItem; eager
           : <div className="micdrop-frame-media micdrop-frame-empty"><Film aria-hidden="true" /></div>}
         <div className="micdrop-frame-shade" aria-hidden="true" />
         <img src={takeOffLogo.url} alt="Tunevio No Co-Sign Take Off" width={96} height={96} loading="lazy" decoding="async" className="micdrop-frame-logo" />
-        <Link to="/videos/$id" params={{ id: item.id }} className="micdrop-frame-link" aria-label={`Play ${item.title} by ${item.artist_name}`}>
+        <Link to="/videos/$id" params={{ id: item.id }} className="micdrop-frame-link" aria-label={`Play ${item.title} by ${item.artist_name}`}
+          onClick={e => {
+            // Plain taps play in place; new-tab clicks keep the normal video page link.
+            if (!onPlay || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            onPlay(item.id);
+          }}>
           <span className="micdrop-play" aria-hidden="true"><Play /></span>
         </Link>
         <div className="micdrop-frame-info">

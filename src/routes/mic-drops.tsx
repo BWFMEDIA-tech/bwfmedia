@@ -1,11 +1,12 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Clock, Crown, Flame, MicVocal, Search, X } from "lucide-react";
 import takeOffLogo from "@/assets/tunevio-no-cosign-takeoff.webp.asset.json";
 import { MicDropFrame, MicDropFrameSkeleton } from "@/components/mic-drops/MicDropFrame";
+import { MicDropReel } from "@/components/mic-drops/MicDropReel";
 import { useAuth } from "@/lib/auth-context";
 import { hasArtistTools } from "@/lib/artist-navigation";
 import { listMicDrops } from "@/lib/mic-drops.functions";
@@ -15,6 +16,8 @@ const searchSchema = z.object({
   tab: z.enum(MIC_DROP_TABS).optional().catch(undefined),
   sort: z.enum(MIC_DROP_SORTS).optional().catch(undefined),
   q: z.string().trim().max(60).optional().catch(undefined),
+  /** Mic Drop open in the in-page viewer. */
+  v: z.string().uuid().optional().catch(undefined),
 });
 
 const TITLE = "Mic Drop Gallery — Real Artists. Real Bars. | TUNEVIO";
@@ -87,6 +90,21 @@ function MicDropGalleryPage() {
 
   const artist = hasArtistTools(auth.roles);
 
+  const router = useRouter();
+  const qc = useQueryClient();
+  const playing = search.v ? items.find(item => item.id === search.v) : undefined;
+  const openedHere = useRef(false), likeChanged = useRef(false);
+  const openReel = (id: string) => {
+    openedHere.current = true;
+    void navigate({ search: prev => ({ ...prev, v: id }), resetScroll: false });
+  };
+  const closeReel = () => {
+    if (likeChanged.current) { likeChanged.current = false; void qc.invalidateQueries({ queryKey: ["mic-drops"] }); }
+    // Opened from a card: step back so the gallery is not left twice in the history.
+    if (openedHere.current) { openedHere.current = false; router.history.back(); }
+    else void navigate({ search: prev => ({ ...prev, v: undefined }), replace: true, resetScroll: false });
+  };
+
   return (
     <div className="micdrop-page">
       <header className="micdrop-hero">
@@ -144,7 +162,7 @@ function MicDropGalleryPage() {
           <>
             <p className="sr-only" role="status">{total} Mic Drop{total === 1 ? "" : "s"}</p>
             <div className="micdrop-grid">
-              {items.map((item, i) => <MicDropFrame key={item.id} item={item} eager={i < 3} />)}
+              {items.map((item, i) => <MicDropFrame key={item.id} item={item} eager={i < 3} onPlay={openReel} />)}
               {isFetchingNextPage && Array.from({ length: 3 }, (_, i) => <MicDropFrameSkeleton key={`more-${i}`} />)}
             </div>
             <div ref={sentinel} />
@@ -172,6 +190,7 @@ function MicDropGalleryPage() {
           <Crown aria-hidden="true" />
         </div>
       </section>
+      {playing && <MicDropReel item={playing} onClose={closeReel} onLiked={() => { likeChanged.current = true; }} />}
     </div>
   );
 }

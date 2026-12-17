@@ -336,3 +336,5 @@
 - [ ] Owner: new TestFlight build needed for the App Store app to show the number; test 1, 10, mark all read, reopen on a real iPhone
 - [ ] Owner decision: closed-app updates in the App Store app need Apple push set up (Push capability on com.tunevio.app plus an Apple push key); today that app has no closed-app push at all
 - [x] Mic Drop Gallery at /mic-drops: branded frames, search, Latest/Trending, sort, admin gallery button, submit link. Views and Featured picks left out by owner's choice (no database change).
+- [x] Mic Drops play on the gallery in a Reels-style viewer with like, share and a comment button that opens comments
+- [ ] Owner: publish, then play a Mic Drop on a real iPhone and confirm sound starts by itself (not testable here)

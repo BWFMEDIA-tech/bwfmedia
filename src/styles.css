@@ -2414,7 +2414,7 @@ html.light .notif-center {
 }
 
 /* Mic Drop Gallery: black, gold, chrome and electric blue from the supplied reference. Gold is allowed on this page only. */
-.micdrop-page {
+.micdrop-page, .micdrop-reel {
   --md-gold: oklch(0.84 0.16 88);
   --md-gold-hi: oklch(0.94 0.1 95);
   --md-gold-deep: oklch(0.56 0.12 72);
@@ -2428,6 +2428,8 @@ html.light .notif-center {
   --md-display: "Anton", "Oswald", "Inter", system-ui, sans-serif;
   --md-cond: "Oswald", "Inter", system-ui, sans-serif;
   color-scheme: dark;
+}
+.micdrop-page {
   min-height: 100dvh;
   overflow-x: clip;
   padding: 0 clamp(12px, 3vw, 32px) 48px;
@@ -2514,6 +2516,58 @@ a.micdrop-frame-artist:hover { color: var(--md-gold); }
   .micdrop-frame-mic { display: none; }
   .micdrop-frame-info { grid-template-columns: minmax(0, 1fr); }
 }
+/* In-page Reels-style viewer */
+.micdrop-reel-backdrop { position: fixed; inset: 0; z-index: 100; background: oklch(0 0 0 / .95); }
+.micdrop-reel { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 16px; color: var(--md-text); font-family: var(--md-cond); outline: none; }
+.micdrop-reel :is(a, button):focus-visible { outline: 2px solid var(--md-gold); outline-offset: 2px; }
+.micdrop-reel-stage { position: relative; display: flex; align-items: flex-end; gap: 14px; height: 100%; min-width: 0; }
+.micdrop-reel-video { position: relative; height: 100%; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 14px; background: oklch(0 0 0); box-shadow: 0 0 0 1px var(--md-line), 0 0 44px -12px var(--md-blue); }
+.micdrop-reel-video video { background: oklch(0 0 0); }
+.micdrop-reel-head { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 12px 14px 34px; pointer-events: none; background: linear-gradient(to bottom, oklch(0 0 0 / .8), transparent); }
+.micdrop-reel-head img { flex: none; width: 44px; height: 44px; mix-blend-mode: screen; }
+.micdrop-reel-head a { pointer-events: auto; }
+.micdrop-reel-artist { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 17px; line-height: 1.2; letter-spacing: .02em; text-transform: uppercase; color: var(--md-text); }
+a.micdrop-reel-artist:hover { color: var(--md-gold); }
+.micdrop-reel-title { margin: 1px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--md-muted); }
+.micdrop-reel-state { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; font-size: 15px; color: var(--md-muted); pointer-events: none; }
+.micdrop-reel-error { background: oklch(0 0 0 / .8); color: var(--md-text); pointer-events: auto; }
+.micdrop-reel-actions { display: flex; flex-direction: column; gap: 16px; padding-bottom: 8px; }
+.micdrop-reel-action { display: grid; justify-items: center; gap: 4px; min-width: 52px; font-weight: 600; font-size: 12px; letter-spacing: .04em; color: var(--md-text); font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px oklch(0 0 0); }
+.micdrop-reel-action > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; border: 1px solid oklch(1 0 0 / .22); background: oklch(0 0 0 / .6); transition: border-color .2s, color .2s, transform .15s; }
+.micdrop-reel-action svg { width: 22px; height: 22px; }
+.micdrop-reel-action:hover > span { border-color: var(--md-gold); }
+.micdrop-reel-action:active > span { transform: scale(.94); }
+.micdrop-reel-action:is([aria-pressed="true"], [aria-expanded="true"]) > span { border-color: var(--md-gold); color: var(--md-gold); box-shadow: 0 0 16px -4px var(--md-gold); }
+.micdrop-reel-action:disabled { opacity: .6; }
+.micdrop-reel-close, .micdrop-reel-sheet-close { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; }
+.micdrop-reel-close { position: absolute; z-index: 3; top: max(12px, env(safe-area-inset-top)); right: 12px; border: 1px solid oklch(1 0 0 / .22); background: oklch(0 0 0 / .6); color: var(--md-text); }
+.micdrop-reel-close:hover { border-color: var(--md-gold); color: var(--md-gold); }
+.micdrop-reel-close svg, .micdrop-reel-sheet-close svg { width: 20px; height: 20px; }
+.micdrop-reel-sheet { position: relative; display: flex; flex-direction: column; width: 400px; max-width: 100%; height: 100%; overflow: hidden; border-radius: 14px; border: 1px solid var(--md-line); font-family: var(--font-body); }
+.micdrop-reel-sheet-close { position: absolute; z-index: 1; top: 6px; right: 6px; }
+.micdrop-reel-sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px max(18px, env(safe-area-inset-bottom)); }
+.micdrop-reel-sheet-body > section { margin-top: 0; border-top: 0; padding-top: 0; }
+.micdrop-reel-sheet-body > section > header { padding-right: 44px; }
+.micdrop-reel-signin { display: grid; justify-items: start; gap: 12px; }
+.micdrop-reel-signin h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.micdrop-reel-signin p { margin: 0; font-size: 14px; opacity: .75; }
+.micdrop-reel-notice { position: absolute; z-index: 4; left: 50%; bottom: max(96px, calc(env(safe-area-inset-bottom) + 96px)); translate: -50% 0; margin: 0; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--md-line); background: oklch(0 0 0 / .85); font-size: 14px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.micdrop-reel-notice[data-show] { opacity: 1; }
+/* Menus opened from comments must sit above the viewer. */
+body:has(.micdrop-reel) [data-radix-popper-content-wrapper] { z-index: 110 !important; }
+@media (max-width: 1099px) {
+  .micdrop-reel-sheet { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; width: min(100%, 560px); height: min(70dvh, 620px); margin-inline: auto; border-radius: 18px 18px 0 0; border-bottom: 0; box-shadow: 0 -18px 40px -10px oklch(0 0 0); animation: micdrop-sheet-up .22s ease-out; }
+}
+@keyframes micdrop-sheet-up { from { translate: 0 100%; } }
+@media (max-width: 767px) {
+  .micdrop-reel { padding: 0; }
+  .micdrop-reel-stage { width: 100%; }
+  .micdrop-reel-video { width: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .micdrop-reel-head { padding: max(12px, env(safe-area-inset-top)) 68px 34px 14px; }
+  .micdrop-reel-actions { position: absolute; z-index: 2; right: 8px; bottom: calc(96px + env(safe-area-inset-bottom)); gap: 14px; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .micdrop-reel-sheet { animation: none; } .micdrop-reel-action > span, .micdrop-reel-notice { transition: none; } }
+
 .micdrop-frame-loading { background: oklch(1 0 0 / .08); box-shadow: none; }
 .micdrop-frame-loading::before, .micdrop-frame-loading::after { display: none; }
 .micdrop-frame-loading .micdrop-frame-inner { animation: micdrop-pulse 1.4s ease-in-out infinite; }
