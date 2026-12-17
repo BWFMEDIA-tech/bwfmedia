@@ -325,3 +325,7 @@
 - [x] Autoplay, Gapless, Crossfade, Remember position, Background playback, Data Saver, Sleep timer and Visualizer act on the shared player
 - [ ] Owner decision: equalizer and volume normalization (computer and Android only, not iPhone); lyrics, explicit flags and extra quality tiers need new song data
 - [ ] Owner: check Light theme on a real iPhone and report any page that looks off
+
+## 1v1 Freestyle reference style (Dec 17)
+- [x] Pill tabs with icons, glowing blue and red artist cards with round photos, joined vote and count boxes, compact queue bar with View Queue
+- [ ] Owner: publish, then run one real battle to confirm live cameras and voting in the new look

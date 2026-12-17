@@ -5,7 +5,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { useMaybeRoomContext, useTracks, useParticipants, VideoTrack, useLocalParticipant } from '@livekit/components-react';
 import { RoomEvent, Track } from 'livekit-client';
 import { TrackSource } from '@livekit/protocol';
-import { Camera, CameraOff, MicOff, Eye, ThumbsUp, Trophy, Radio } from 'lucide-react';
+import { Camera, CameraOff, MicOff, Eye, ThumbsUp, Trophy, Radio, User, Swords, ChevronRight, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { SignedImg } from '@/components/ui/signed-img';
@@ -21,6 +21,7 @@ import { getLiveKitToken, syncMyStagePublishing } from '@/lib/livekit.functions'
 import { requestStagePublishing } from '@/lib/stage-publishing';
 import { getFreestyleState, startFreestyle, voteFreestyle, endFreestyle, cancelFreestyle, getFreestyleQueue, prepareFreestyle } from '@/lib/freestyle.functions';
 import { FreestyleQueue } from './FreestyleQueue';
+import { confirmedFreestyleMatchups } from '@/lib/confirmed-freestyle';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface FreestyleBattleProps { streamId: string; hostId: string; room?: string; participants: { user_id: string; display_name: string | null; stage_role?: string | null }[] }
@@ -91,6 +92,8 @@ function FreestyleContent({ streamId, hostId, placementId, onPlace }: FreestyleC
   const artistB = placement?.artistB ?? '';
   const [duration, setDuration] = useState(180);
   const [busy, setBusy] = useState(false);
+  const [queueOpen, setQueueOpen] = useState(false);
+  const filledSlots = confirmedFreestyleMatchups(queue.data?.challenges ?? []).length;
   const [optimisticEndsAt, setOptimisticEndsAt] = useState<number | null>(null);
   const isHost = queue.data?.isAdmin || (queue.data?.isHost && auth.user?.id === hostId);
   useEffect(() => {
@@ -126,7 +129,7 @@ function FreestyleContent({ streamId, hostId, placementId, onPlace }: FreestyleC
   };
   return <section className="freestyle-arena" aria-label="1v1 Freestyle Battle">
     <header className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:mb-5">
-      <div className="min-w-0"><h2 className="freestyle-title text-xl font-black tracking-tight sm:text-3xl">1v1 <span>Freestyle</span> Battle</h2><p className="freestyle-status mt-1.5" data-state={battle?.status === 'cancelled' ? 'idle' : open ? 'live' : battle?.status === 'completed' ? 'final' : 'idle'}><span className="freestyle-status-dot" aria-hidden="true" />{battle ? battle.status === 'cancelled' ? 'Battle cancelled' : open ? 'Live freestyle' : battle.status === 'completed' ? 'Final result' : 'Validating final votes…' : optimisticEndsAt ? 'Starting…' : 'Waiting for the host to start'}</p></div>
+      <div className="min-w-0"><h2 className="freestyle-title text-xl font-black tracking-tight sm:text-3xl"><span>1v1</span> Freestyle Battle</h2><p className="freestyle-status mt-1.5" data-state={battle?.status === 'cancelled' ? 'idle' : open ? 'live' : battle?.status === 'completed' ? 'final' : 'idle'}><span className="freestyle-status-dot" aria-hidden="true" />{battle ? battle.status === 'cancelled' ? 'Battle cancelled' : open ? 'Live freestyle' : battle.status === 'completed' ? 'Final result' : 'Validating final votes…' : optimisticEndsAt ? 'Starting…' : 'Waiting for the host to start'}</p></div>
       <div className="freestyle-timer shrink-0" data-state={open ? (remaining <= 10 ? 'urgent' : 'live') : 'idle'} role="timer" aria-label="Time remaining"><p className="freestyle-timer-label">Time remaining</p><p className="freestyle-timer-value">{String(Math.floor(remaining / 60)).padStart(2, '0')}:{String(remaining % 60).padStart(2, '0')}</p></div>
     </header>
     {state.isError && <p role="alert" className="mb-3 text-sm text-destructive">Could not load the battle. <Button variant="link" onClick={() => void state.refetch()}>Retry</Button></p>}
@@ -140,18 +143,19 @@ function FreestyleContent({ streamId, hostId, placementId, onPlace }: FreestyleC
         const total = side === 'a' ? battle?.votes_a ?? 0 : battle?.votes_b ?? 0;
         return <div key={side} className="freestyle-side min-w-0" data-side={side}>
           <div className="freestyle-frame">
-            {room ? <ArtistCamera artistId={id} name={name} photo={artist?.avatar_url} hostId={hostId} artistA={placement && !open ? artistA : battle?.artist_a_id} artistB={placement && !open ? artistB : battle?.artist_b_id} /> : <div className="freestyle-camera grid place-items-center">{artist?.avatar_url ? <SignedImg src={artist.avatar_url} alt={name} className="h-full w-full object-contain" /> : <CameraOff className="h-8 w-8 text-muted-foreground sm:h-10 sm:w-10" />}</div>}
+            {room ? <ArtistCamera artistId={id} name={name} photo={artist?.avatar_url} hostId={hostId} artistA={placement && !open ? artistA : battle?.artist_a_id} artistB={placement && !open ? artistB : battle?.artist_b_id} /> : <div className="freestyle-camera" data-video="false"><span className="freestyle-ring">{artist?.avatar_url ? <SignedImg src={artist.avatar_url} alt={name} className="h-full w-full object-cover" /> : <User aria-hidden="true" />}</span></div>}
+            {!room && <div className="freestyle-chip"><span className="freestyle-chip-status"><Radio className="h-3.5 w-3.5 shrink-0" />{id ? 'Join to watch' : 'Waiting'}</span></div>}
             <span className="freestyle-label">Artist {side.toUpperCase()}</span>
             {room && id === auth.user?.id && (open || placement) && <LocalCameraControl streamId={streamId} artistA={open ? battle?.artist_a_id : artistA} artistB={open ? battle?.artist_b_id : artistB} />}
-            <div className="freestyle-artist">{artist?.avatar_url && <SignedImg src={artist.avatar_url} alt="" className="freestyle-avatar" />}<div className="min-w-0"><p className="line-clamp-2 break-words text-sm font-extrabold leading-tight sm:text-base">{name}</p><p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">{id ? genres?.join(' · ') || artist?.genre || '—' : 'Waiting for artist'}</p></div></div>
-            {isHost && !open && <div className="px-2 pb-2 sm:px-3 sm:pb-3"><Select value={placement ? sharedMatchup?.id ?? placementId : ''} onValueChange={id => void place(id)} disabled={busy}><SelectTrigger className="h-10 min-w-0 px-2.5 text-sm sm:px-3 [&>span]:truncate" aria-label={`Place artist in video box ${side.toUpperCase()}`}><SelectValue placeholder={`Place Artist ${side.toUpperCase()}`} /></SelectTrigger><SelectContent>{(queue.data?.challenges ?? []).filter(c => freestylePlacement([c], c.id, streamId)).map(c => {
+            <div className="freestyle-artist"><div className="min-w-0"><p className="line-clamp-2 break-words text-base font-extrabold leading-tight sm:text-xl">{name}</p><p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">{id ? genres?.join(' · ') || artist?.genre || '—' : 'Waiting for artist'}</p></div></div>
+            {isHost && !open && <div className="freestyle-place"><Select value={placement ? sharedMatchup?.id ?? placementId : ''} onValueChange={id => void place(id)} disabled={busy}><SelectTrigger className="h-10 min-w-0 px-2.5 text-sm sm:px-3 [&>span]:truncate" aria-label={`Place artist in video box ${side.toUpperCase()}`}><SelectValue placeholder={`Place Artist ${side.toUpperCase()}`} /></SelectTrigger><SelectContent>{(queue.data?.challenges ?? []).filter(c => freestylePlacement([c], c.id, streamId)).map(c => {
               const profile = queue.data?.profiles.find(p => p.id === (side === 'a' ? c.artist_a_id : c.artist_b_id));
               return <SelectItem key={c.id} value={c.id}>Slot {c.slot_number} · {profile?.stage_name || profile?.display_name || 'Artist'}</SelectItem>;
             })}</SelectContent></Select></div>}
-          </div>
-          <div className="freestyle-votes">
-            <Button className="freestyle-vote h-auto min-h-12 min-w-0 whitespace-normal px-2 py-2 text-sm font-bold leading-tight sm:px-4" disabled={!open || !!selected || busy || !auth.user} onClick={() => { if (battle) void action(() => vote({ data: { battleId: battle.id, choice: side } })); }}><ThumbsUp className="shrink-0" />{selected === side ? 'Vote submitted' : selected ? 'Voting complete' : <><span className="sm:hidden">Vote {side.toUpperCase()}</span><span className="hidden sm:inline">Vote for Artist {side.toUpperCase()}</span></>}</Button>
-            <div className="freestyle-count"><p className="text-lg font-black tabular-nums sm:text-xl" aria-live="polite">{total}</p><p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Votes</p></div>
+            <div className="freestyle-votes">
+              <Button className="freestyle-vote h-auto min-h-12 min-w-0 whitespace-normal px-2 py-2 text-sm font-bold leading-tight sm:px-4" disabled={!open || !!selected || busy || !auth.user} onClick={() => { if (battle) void action(() => vote({ data: { battleId: battle.id, choice: side } })); }}><ThumbsUp className="shrink-0" />{selected === side ? 'Vote submitted' : selected ? 'Voting complete' : <span className="text-left leading-tight">Vote for<br />Artist {side.toUpperCase()}</span>}</Button>
+              <div className="freestyle-count"><p className="text-lg font-black tabular-nums sm:text-xl" aria-live="polite">{total}</p><p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Votes</p></div>
+            </div>
           </div>
         </div>;
       })}
@@ -159,7 +163,10 @@ function FreestyleContent({ streamId, hostId, placementId, onPlace }: FreestyleC
     </div>
     {battle && (() => { const a = battle.votes_a ?? 0; const b = battle.votes_b ?? 0; const share = a + b > 0 ? Math.round((a / (a + b)) * 100) : 50; return <div className="freestyle-share" data-empty={a + b === 0} role="img" aria-label={`Artist A ${a} votes, Artist B ${b} votes`}><span style={{ width: `${share}%` }} /></div>; })()}
     {!auth.user && <p className="mt-3 text-center text-sm text-muted-foreground">Sign in to watch and vote.</p>}
-    <div className="freestyle-queue-wrap"><FreestyleQueue streamId={streamId} hostId={hostId} onSelect={isHost && !open ? c => void place(c.id) : undefined} /></div>
+    <div className="freestyle-queue-wrap">
+      <div className="freestyle-queue-bar"><Swords className="h-6 w-6 shrink-0" aria-hidden="true" /><div className="min-w-0 flex-1"><p className="text-sm font-extrabold sm:text-base">Freestyle Battle Queue</p><p className="text-xs text-muted-foreground">{queue.data ? `${filledSlots}/10 · ${10 - filledSlots} available` : '—/10'}</p></div><Button variant="outline" size="sm" className="shrink-0" aria-expanded={queueOpen} aria-controls="freestyle-queue-panel" onClick={() => setQueueOpen(v => !v)}>{queueOpen ? 'Hide Queue' : 'View Queue'}{queueOpen ? <ChevronDown /> : <ChevronRight />}</Button></div>
+      <div id="freestyle-queue-panel" hidden={!queueOpen}><FreestyleQueue streamId={streamId} hostId={hostId} onSelect={isHost && !open ? c => void place(c.id) : undefined} /></div>
+    </div>
     {isHost && <div className="freestyle-host">
       <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Host controls</p>
       {open ? <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy} onClick={() => { if (battle && window.confirm('End this battle and finalize votes?')) void action(() => end({ data: { battleId: battle.id } })); }}>End battle & record result</Button><Button variant="ghost" disabled={busy} onClick={() => { if (battle && window.confirm('Cancel this battle? The slot will be released.')) void action(() => cancel({ data: { battleId: battle.id } })); }}>Cancel battle</Button></div> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_auto_auto]">
@@ -208,11 +215,13 @@ function ArtistCamera({ artistId, name, photo, hostId, artistA, artistB }: { art
   const micTrack = participants.find(p => p.identity === artistId);
   const micMuted = !!micTrack && !micTrack.isMicrophoneEnabled;
   const viewers = new Set(participants.filter(p => ![hostId, artistA, artistB].includes(p.identity) && !p.identity.startsWith('preview_')).map(p => p.identity)).size;
-  return <div className="freestyle-camera relative">
-    {track && track.publication && !track.publication.isMuted ? <VideoTrack ref={video} autoPlay playsInline muted manageSubscription={false} aria-label={`${name} live camera`} trackRef={{ participant: track.participant, publication: track.publication, source: Track.Source.Camera }} className="h-full w-full object-cover" onPlaying={() => setPlaybackBlocked(false)} /> : photo ? <SignedImg src={photo} alt={name} className="h-full w-full object-contain" /> : <div className="grid h-full place-items-center"><CameraOff className="h-8 w-8 text-muted-foreground sm:h-10 sm:w-10" /></div>}
+  const hasVideo = !!track?.publication && !track.publication.isMuted;
+  return <><div className="freestyle-camera relative" data-video={hasVideo}>
+    {track && track.publication && !track.publication.isMuted ? <VideoTrack ref={video} autoPlay playsInline muted manageSubscription={false} aria-label={`${name} live camera`} trackRef={{ participant: track.participant, publication: track.publication, source: Track.Source.Camera }} className="h-full w-full object-cover" onPlaying={() => setPlaybackBlocked(false)} /> : <span className="freestyle-ring">{photo ? <SignedImg src={photo} alt={name} className="h-full w-full object-cover" /> : <User aria-hidden="true" />}</span>}
     {playbackBlocked && <div className="absolute inset-0 grid place-items-center bg-background/60"><Button size="sm" onClick={() => { void video.current?.play().then(() => setPlaybackBlocked(false)).catch(() => toast.error('Video could not start. Tap again or reconnect to the live room.')); }}><Radio />Show video</Button></div>}
-    <div className="freestyle-chip" data-live={live}><span className="flex items-center gap-1"><Radio className="h-3 w-3 shrink-0" />{live ? 'LIVE' : artistId && participants.some(p => p.identity === artistId) ? 'Camera off' : artistId ? 'Offline' : 'Waiting'}</span>{micMuted && <span className="flex items-center gap-1"><MicOff className="h-3 w-3" />Muted</span>}<span className="flex items-center gap-1" aria-label={`${viewers} viewers`}><Eye className="h-3 w-3 shrink-0" />{viewers}<span className="hidden sm:inline">&nbsp;viewers</span></span></div>
-  </div>;
+    </div>
+    <div className="freestyle-chip" data-live={live}><span className="freestyle-chip-status"><Radio className="h-3.5 w-3.5 shrink-0" />{live ? 'LIVE' : artistId && participants.some(p => p.identity === artistId) ? 'Camera off' : artistId ? 'Offline' : 'Waiting'}{micMuted && <><MicOff className="ml-1 h-3 w-3" />Muted</>}</span><span className="freestyle-viewers"><Eye className="h-3.5 w-3.5 shrink-0" />{viewers} {viewers === 1 ? 'viewer' : 'viewers'}</span></div>
+  </>;
 }
 
 interface LocalCameraControlProps { streamId: string; artistA?: string; artistB?: string }

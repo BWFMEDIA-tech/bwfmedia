@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Music, Trophy, Zap, SkipForward, Play, Flag, Trash2, Share2 } from "lucide-react";
+import { Music, Trophy, Zap, SkipForward, Play, Flag, Trash2, Share2, User, Swords } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getStreamByRoom } from "@/lib/streams.functions";
@@ -187,11 +187,12 @@ export function PlayArenaView({ stream, showChat = true, room, showBattlePanels 
   return (
     <>
       <div className="space-y-5">
-        <div role="tablist" aria-label="Live view" className="flex w-fit max-w-full flex-wrap gap-1 rounded-md border border-border bg-muted p-1">
+        <div role="tablist" aria-label="Live view" className="arena-tabs">
           {(["player", "battle", "freestyle"] as const).map((t) => (
-            <Button key={t} role="tab" size="sm" variant={view === t ? "default" : "ghost"} aria-selected={view === t} onClick={() => setView(t)}
-              className="min-w-0 px-2 text-xs font-bold sm:px-4">
-              {t === "player" ? "Player" : t === "battle" ? "Battle" : "1v1 Freestyle Battle"}
+            <Button key={t} role="tab" size="sm" variant="ghost" aria-selected={view === t} onClick={() => setView(t)}
+              className="arena-tab">
+              {t === "player" ? <User /> : t === "battle" ? <Swords /> : <Zap />}
+              {t === "player" ? "Player" : t === "battle" ? "Battle" : "1v1 Freestyle"}
             </Button>
           ))}
         </div>
