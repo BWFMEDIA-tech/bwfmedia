@@ -335,3 +335,4 @@
 - [x] Home Screen (web) installs: each push carries the unread total so the icon updates while Tunevio is closed
 - [ ] Owner: new TestFlight build needed for the App Store app to show the number; test 1, 10, mark all read, reopen on a real iPhone
 - [ ] Owner decision: closed-app updates in the App Store app need Apple push set up (Push capability on com.tunevio.app plus an Apple push key); today that app has no closed-app push at all
+- [x] Mic Drop Gallery at /mic-drops: branded frames, search, Latest/Trending, sort, admin gallery button, submit link. Views and Featured picks left out by owner's choice (no database change).

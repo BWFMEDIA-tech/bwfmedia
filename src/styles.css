@@ -2412,3 +2412,142 @@ html.light .notif-center {
   outline: 2px solid var(--nc-cyan);
   outline-offset: 2px;
 }
+
+/* Mic Drop Gallery: black, gold, chrome and electric blue from the supplied reference. Gold is allowed on this page only. */
+.micdrop-page {
+  --md-gold: oklch(0.84 0.16 88);
+  --md-gold-hi: oklch(0.94 0.1 95);
+  --md-gold-deep: oklch(0.56 0.12 72);
+  --md-chrome: oklch(0.9 0.012 250);
+  --md-chrome-deep: oklch(0.58 0.015 250);
+  --md-blue: oklch(0.6 0.23 262);
+  --md-ink: oklch(0.09 0.012 262);
+  --md-text: oklch(0.97 0.004 250);
+  --md-muted: oklch(0.76 0.02 250);
+  --md-line: color-mix(in oklab, var(--md-gold) 28%, transparent);
+  --md-display: "Anton", "Oswald", "Inter", system-ui, sans-serif;
+  --md-cond: "Oswald", "Inter", system-ui, sans-serif;
+  color-scheme: dark;
+  min-height: 100dvh;
+  overflow-x: clip;
+  padding: 0 clamp(12px, 3vw, 32px) 48px;
+  color: var(--md-text);
+  background:
+    radial-gradient(90% 420px at 85% 0%, color-mix(in oklab, var(--md-blue) 34%, transparent), transparent 70%),
+    radial-gradient(70% 360px at 8% 0%, color-mix(in oklab, var(--md-gold) 14%, transparent), transparent 70%),
+    oklch(0.04 0.006 262);
+}
+.micdrop-page > * { max-width: 1180px; margin-inline: auto; }
+.micdrop-hero { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(8px, 2vw, 28px); padding: clamp(14px, 3vw, 30px) 0 clamp(14px, 2.4vw, 26px); border-bottom: 1px solid var(--md-line); }
+.micdrop-hero-logo { position: relative; width: clamp(84px, 17vw, 210px); height: auto; aspect-ratio: 1; mix-blend-mode: screen; }
+.micdrop-hero-copy { position: relative; min-width: 0; text-align: center; }
+.micdrop-title { margin: 0; font-family: var(--md-display); font-style: italic; font-weight: 400; text-transform: uppercase; line-height: .92; letter-spacing: .01em; font-size: clamp(38px, 10.5vw, 112px); }
+.micdrop-title-gold, .micdrop-title-chrome { display: inline-block; padding-inline: .05em .16em; margin-right: -.1em; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 oklch(0 0 0 / .8)) drop-shadow(0 0 22px color-mix(in oklab, var(--md-gold) 35%, transparent)); }
+.micdrop-title-gold { background-image: linear-gradient(175deg, var(--md-gold-hi) 8%, var(--md-gold) 42%, var(--md-gold-deep) 62%, var(--md-gold) 88%); }
+.micdrop-title-chrome { background-image: linear-gradient(175deg, oklch(1 0 0) 6%, var(--md-chrome) 38%, var(--md-chrome-deep) 58%, var(--md-chrome) 86%); }
+.micdrop-title-sub { display: flex; align-items: center; justify-content: center; gap: .6em; margin-top: .5em; font-family: var(--md-cond); font-style: normal; font-weight: 700; font-size: clamp(13px, 2.6vw, 30px); letter-spacing: .62em; padding-left: .62em; color: var(--md-gold); }
+.micdrop-title-sub::before, .micdrop-title-sub::after { content: ""; flex: 0 1 64px; height: 2px; background: linear-gradient(90deg, transparent, var(--md-gold)); }
+.micdrop-title-sub::after { transform: scaleX(-1); margin-left: -.62em; }
+.micdrop-tagline { margin: clamp(8px, 1.4vw, 16px) 0 0; font-family: var(--md-cond); font-weight: 600; font-size: clamp(10px, 1.5vw, 15px); letter-spacing: .2em; text-transform: uppercase; color: var(--md-text); }
+.micdrop-hero-mic { position: relative; width: clamp(54px, 13vw, 170px); height: auto; aspect-ratio: 1; stroke-width: 1.1; color: var(--md-chrome); transform: rotate(14deg); filter: drop-shadow(0 0 18px color-mix(in oklab, var(--md-blue) 80%, transparent)) drop-shadow(0 0 3px var(--md-gold)); }
+.micdrop-sparks { position: absolute; inset: 0; pointer-events: none; opacity: .75; background-image:
+    radial-gradient(1.5px 1.5px at 12% 28%, var(--md-gold-hi), transparent 60%), radial-gradient(1px 1px at 24% 70%, var(--md-gold), transparent 60%),
+    radial-gradient(2px 2px at 38% 16%, var(--md-gold), transparent 60%), radial-gradient(1px 1px at 52% 84%, var(--md-gold-hi), transparent 60%),
+    radial-gradient(1.5px 1.5px at 66% 22%, var(--md-gold), transparent 60%), radial-gradient(1px 1px at 78% 62%, var(--md-gold-hi), transparent 60%),
+    radial-gradient(2px 2px at 90% 34%, var(--md-gold), transparent 60%), radial-gradient(1px 1px at 96% 82%, var(--md-gold), transparent 60%);
+  animation: micdrop-twinkle 5s ease-in-out infinite alternate; }
+@keyframes micdrop-twinkle { from { opacity: .3; transform: translateY(3px); } to { opacity: .9; transform: translateY(-3px); } }
+
+.micdrop-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 16px 0; }
+.micdrop-tabs { display: flex; gap: 8px; }
+.micdrop-tab { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid oklch(1 0 0 / .1); background: oklch(1 0 0 / .04); color: var(--md-text); font-family: var(--md-cond); font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; transition: background-color .2s, border-color .2s, color .2s; }
+.micdrop-tab svg { width: 15px; height: 15px; }
+.micdrop-tab:hover { border-color: var(--md-line); }
+.micdrop-tab[aria-selected="true"] { border-color: var(--md-gold); color: oklch(0.14 0.02 80); background: linear-gradient(180deg, var(--md-gold-hi), var(--md-gold) 55%, var(--md-gold-deep)); box-shadow: 0 0 18px -6px var(--md-gold); }
+.micdrop-search { position: relative; display: flex; align-items: center; flex: 1 1 200px; min-width: 0; max-width: 340px; margin-left: auto; }
+.micdrop-search input { width: 100%; min-height: 40px; padding: 0 40px 0 16px; border-radius: 999px; border: 1px solid oklch(1 0 0 / .18); background: oklch(0 0 0 / .5); color: var(--md-text); font-size: 16px; outline: none; }
+.micdrop-search input::placeholder { color: var(--md-muted); }
+.micdrop-search input::-webkit-search-cancel-button { display: none; }
+.micdrop-search input:focus-visible { border-color: var(--md-gold); box-shadow: 0 0 0 3px color-mix(in oklab, var(--md-gold) 25%, transparent); }
+.micdrop-search > svg, .micdrop-search > button { position: absolute; right: 6px; display: grid; place-items: center; width: 30px; height: 30px; color: var(--md-muted); }
+.micdrop-search > svg { padding: 7px; pointer-events: none; }
+.micdrop-search > button svg { width: 16px; height: 16px; }
+.micdrop-sort { display: inline-flex; align-items: center; gap: 8px; font-family: var(--md-cond); font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--md-muted); }
+.micdrop-sort select { min-height: 40px; padding: 0 30px 0 12px; border-radius: 8px; border: 1px solid oklch(1 0 0 / .18); background-color: oklch(0 0 0 / .5); color: var(--md-text); font-size: 16px; font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
+.micdrop-page :is(a, button, select):focus-visible { outline: 2px solid var(--md-gold); outline-offset: 2px; }
+
+.micdrop-main { min-height: 320px; }
+.micdrop-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(10px, 1.6vw, 18px); }
+@media (min-width: 380px) { .micdrop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .micdrop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.micdrop-frame { position: relative; aspect-ratio: 6 / 5; padding: 3px; border-radius: 14px; background: linear-gradient(135deg, var(--md-gold-hi), var(--md-gold-deep) 20%, var(--md-chrome) 46%, var(--md-gold-deep) 72%, var(--md-gold-hi)); box-shadow: 0 0 0 1px oklch(0 0 0), 0 0 26px -8px var(--md-blue), 0 10px 24px -14px oklch(0 0 0); transition: transform .25s ease, box-shadow .25s ease; }
+.micdrop-frame::before, .micdrop-frame::after { content: ""; position: absolute; width: 26%; height: 26%; pointer-events: none; z-index: 4; border: 2px solid var(--md-gold-hi); filter: drop-shadow(0 0 5px var(--md-gold)); }
+.micdrop-frame::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; border-top-left-radius: 15px; }
+.micdrop-frame::after { right: -2px; bottom: -2px; border-left: 0; border-top: 0; border-bottom-right-radius: 15px; }
+.micdrop-frame-inner { position: relative; height: 100%; overflow: hidden; border-radius: 11px; background: var(--md-ink); box-shadow: inset 0 0 0 1px oklch(0 0 0); }
+.micdrop-frame-inner::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--md-gold) 45%, transparent), inset 0 0 26px color-mix(in oklab, var(--md-blue) 45%, transparent); }
+.micdrop-frame-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; transition: transform .45s ease; }
+.micdrop-frame-empty { display: grid; place-items: center; color: var(--md-muted); background: radial-gradient(circle at 50% 35%, color-mix(in oklab, var(--md-blue) 40%, black), var(--md-ink)); }
+.micdrop-frame-empty svg { width: 36px; height: 36px; }
+.micdrop-frame-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, oklch(0 0 0 / .96) 0%, oklch(0 0 0 / .8) 24%, transparent 58%), linear-gradient(135deg, oklch(0 0 0 / .6), transparent 36%); }
+.micdrop-frame-logo { position: absolute; z-index: 2; top: 2.5%; left: 2.5%; width: clamp(46px, 27%, 104px); height: auto; aspect-ratio: 1; mix-blend-mode: screen; pointer-events: none; }
+.micdrop-frame-link { position: absolute; inset: 0; z-index: 2; }
+.micdrop-play { position: absolute; left: 5%; bottom: clamp(74px, 34%, 104px); display: grid; place-items: center; width: clamp(30px, 11%, 40px); aspect-ratio: 1; border-radius: 999px; border: 2px solid var(--md-gold); background: oklch(0 0 0 / .55); color: var(--md-gold); box-shadow: 0 0 14px -2px var(--md-gold); transition: background-color .2s, color .2s, transform .2s; }
+.micdrop-play svg { width: 46%; height: 46%; fill: currentColor; margin-left: 8%; }
+.micdrop-frame-info { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; padding: 0 5% 4.5%; pointer-events: none; }
+.micdrop-frame-info a { pointer-events: auto; }
+.micdrop-frame-mic { display: grid; place-items: center; width: 30px; height: 30px; margin-top: 2px; border-radius: 999px; border: 1px solid var(--md-line); background: oklch(0 0 0 / .6); color: var(--md-gold); }
+.micdrop-frame-mic svg { width: 15px; height: 15px; }
+.micdrop-frame-artist { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--md-cond); font-weight: 700; font-size: clamp(14px, 1.5vw, 19px); line-height: 1.2; letter-spacing: .02em; text-transform: uppercase; color: var(--md-text); }
+a.micdrop-frame-artist:hover { color: var(--md-gold); }
+.micdrop-frame-title { margin: 1px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--md-cond); font-size: clamp(11px, 1vw, 12.5px); letter-spacing: .06em; text-transform: uppercase; color: var(--md-muted); }
+.micdrop-frame-stats { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 5px 0 0; font-family: var(--md-cond); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--md-muted); font-variant-numeric: tabular-nums; }
+.micdrop-frame-stats > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.micdrop-frame-stats svg { width: 12px; height: 12px; }
+@media (hover: hover) {
+  .micdrop-frame:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px oklch(0 0 0), 0 0 36px -4px var(--md-blue), 0 0 18px -6px var(--md-gold), 0 16px 30px -16px oklch(0 0 0); }
+  .micdrop-frame:hover .micdrop-frame-media { transform: scale(1.04); }
+  .micdrop-frame:hover .micdrop-play { background: var(--md-gold); color: oklch(0.12 0.02 80); transform: scale(1.08); }
+}
+@media (max-width: 520px) {
+  .micdrop-frame { aspect-ratio: 4 / 5; border-radius: 12px; }
+  .micdrop-frame-mic { display: none; }
+  .micdrop-frame-info { grid-template-columns: minmax(0, 1fr); }
+  .micdrop-play { bottom: 31%; }
+}
+.micdrop-frame-loading { background: oklch(1 0 0 / .08); box-shadow: none; }
+.micdrop-frame-loading::before, .micdrop-frame-loading::after { display: none; }
+.micdrop-frame-loading .micdrop-frame-inner { animation: micdrop-pulse 1.4s ease-in-out infinite; }
+@keyframes micdrop-pulse { 50% { opacity: .55; } }
+
+.micdrop-empty { display: grid; justify-items: center; gap: 14px; padding: clamp(40px, 9vw, 96px) 16px; text-align: center; border: 1px solid var(--md-line); border-radius: 16px; background: oklch(0 0 0 / .45); }
+.micdrop-empty > svg { width: 44px; height: 44px; color: var(--md-gold); }
+.micdrop-empty p { margin: 0; font-family: var(--md-cond); font-weight: 600; font-size: 18px; letter-spacing: .04em; }
+.micdrop-empty-note { font-size: 14px; color: var(--md-muted); }
+.micdrop-more { display: grid; place-items: center; padding-top: 22px; }
+.micdrop-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 8px; border: 1px solid var(--md-gold-hi); background: linear-gradient(180deg, var(--md-gold-hi), var(--md-gold) 50%, var(--md-gold-deep)); color: oklch(0.13 0.02 80); font-family: var(--md-cond); font-weight: 700; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; box-shadow: 0 0 22px -6px var(--md-gold); transition: transform .2s, box-shadow .2s; }
+.micdrop-cta:hover { transform: translateY(-1px); box-shadow: 0 0 28px -4px var(--md-gold); }
+
+.micdrop-submit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: center; margin-top: clamp(24px, 4vw, 40px); padding: clamp(18px, 3vw, 28px); border-radius: 16px; border: 1px solid var(--md-line); text-align: center; background: radial-gradient(60% 140% at 50% 50%, color-mix(in oklab, var(--md-blue) 30%, transparent), transparent 70%), oklch(0 0 0 / .6); box-shadow: inset 0 0 30px color-mix(in oklab, var(--md-blue) 18%, transparent); }
+.micdrop-submit-main { display: grid; justify-items: center; gap: 12px; }
+.micdrop-submit h2 { margin: 0; font-family: var(--md-display); font-style: italic; font-weight: 400; text-transform: uppercase; line-height: 1; font-size: clamp(30px, 5.4vw, 46px); background-image: linear-gradient(175deg, var(--md-gold-hi), var(--md-gold) 50%, var(--md-gold-deep)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-inline: .08em; }
+.micdrop-submit h2 span { display: block; margin-bottom: 4px; font-family: var(--md-cond); font-style: normal; font-weight: 700; font-size: clamp(14px, 2vw, 18px); letter-spacing: .14em; color: var(--md-gold); -webkit-text-fill-color: var(--md-gold); }
+.micdrop-submit-note { margin: 0; font-size: 13px; color: var(--md-muted); }
+.micdrop-submit-side { display: flex; align-items: center; justify-content: center; gap: 14px; font-family: var(--md-cond); text-transform: uppercase; }
+.micdrop-submit-side > svg { flex: none; width: clamp(40px, 6vw, 62px); height: auto; aspect-ratio: 1; stroke-width: 1.3; color: var(--md-gold); filter: drop-shadow(0 0 10px color-mix(in oklab, var(--md-gold) 60%, transparent)); }
+.micdrop-submit-side p { margin: 0; display: grid; text-align: left; line-height: 1.15; }
+.micdrop-submit-side p span { font-weight: 600; font-size: 14px; letter-spacing: .1em; }
+.micdrop-submit-side p strong { font-weight: 700; font-size: 22px; letter-spacing: .06em; color: var(--md-gold); }
+.micdrop-submit-side p small { margin-top: 3px; font-size: 11px; letter-spacing: .1em; color: var(--md-muted); }
+.micdrop-submit-side ul { margin: 0; padding: 0; list-style: none; text-align: left; font-weight: 600; font-size: 15px; letter-spacing: .1em; line-height: 1.35; }
+.micdrop-submit-side li::before { content: "\2022"; margin-right: 8px; color: var(--md-gold); }
+@media (min-width: 900px) { .micdrop-submit { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); text-align: left; } .micdrop-submit-side { justify-content: flex-start; } .micdrop-submit-right { justify-content: flex-end; } }
+@media (max-width: 899px) { .micdrop-submit-right > svg { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .micdrop-sparks, .micdrop-frame-loading .micdrop-frame-inner { animation: none; }
+  .micdrop-frame, .micdrop-frame-media, .micdrop-play, .micdrop-cta { transition: none; }
+  .micdrop-frame:hover, .micdrop-frame:hover .micdrop-frame-media, .micdrop-cta:hover { transform: none; }
+}
+@media (max-width: 640px) { .micdrop-search { flex-basis: 100%; max-width: none; margin-left: 0; } .micdrop-sort { margin-left: auto; } .micdrop-toolbar { padding-bottom: 12px; } }
+@media (max-width: 640px) { .micdrop-search { order: 3; } .micdrop-sort > span { display: none; } }

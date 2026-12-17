@@ -16,7 +16,7 @@ import { onlyPublicVideos } from "@/lib/video-visibility";
 import { VIDEO_TYPES, PROHIBITED_CONTENT, RIGHTS_STATEMENT, MIN_PROJECT_NOTES, REVIEW_STATUS_LABELS, submissionProblem, type ReviewStatus } from "@/lib/video-moderation";
 
 export const Route = createFileRoute("/videos/")({
-  validateSearch: (s: Record<string, unknown>): { upload?: boolean } => (s.upload ? { upload: true } : {}),
+  validateSearch: (s: Record<string, unknown>): { upload?: boolean; type?: "mic_drop" } => (s.upload ? { upload: true, ...(s.type === "mic_drop" ? { type: "mic_drop" as const } : {}) } : {}),
   component: VideosPage,
   head: () => ({ meta: [
     { title: "Music Videos — Watch & Discover | TUNEVIO" },
@@ -108,7 +108,8 @@ function VideosPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true), [error, setError] = useState("");
   const [showUpload, setShowUpload] = useState(false), [canUpload, setCanUpload] = useState(false);
-  const wantsUpload = Route.useSearch().upload === true;
+  const routeSearch = Route.useSearch();
+  const wantsUpload = routeSearch.upload === true;
   const [search, setSearch] = useState(""), [genre, setGenre] = useState("All genres"), [tab, setTab] = useState("Discover");
   const [savedIds, setSavedIds] = useState<string[]>([]), [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -230,7 +231,7 @@ function VideosPage() {
         </section>}
       </div>
     </main>
-    {showUpload && userId && <UploadModal userId={userId} onClose={() => setShowUpload(false)} onUploaded={() => { setShowUpload(false); setNotice("Your video was submitted for review. It goes live once the Tunevio team approves it."); if (tab === "My Videos") void load(); else setTab("My Videos"); }} />}
+    {showUpload && userId && <UploadModal userId={userId} initialType={routeSearch.type ?? ""} onClose={() => setShowUpload(false)} onUploaded={() => { setShowUpload(false); setNotice("Your video was submitted for review. It goes live once the Tunevio team approves it."); if (tab === "My Videos") void load(); else setTab("My Videos"); }} />}
     {interview && <div role="dialog" aria-modal="true" aria-label={`Watching ${interview.title}`} className="fixed inset-0 z-50 overflow-y-auto bg-background/95 p-3 backdrop-blur-md sm:p-8" onKeyDown={e => { if (e.key === "Escape") setInterviewId(null); }}>
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 flex items-center justify-between gap-3"><h2 className="min-w-0 break-words text-lg font-semibold">{interview.title}</h2><Button autoFocus variant="secondary" size="icon" aria-label="Close interview" onClick={() => setInterviewId(null)}><X /></Button></div>
@@ -256,7 +257,7 @@ function Shelf({ title, videos, onPlay, savedIds, onSave, saving, onResubmit }: 
   </section>;
 }
 /* ---------- Upload Modal ---------- */
-function UploadModal({ userId, onClose, onUploaded }: { userId: string; onClose: () => void; onUploaded: () => void }) {
+function UploadModal({ userId, initialType = "", onClose, onUploaded }: { userId: string; initialType?: string; onClose: () => void; onUploaded: () => void }) {
   const [title, setTitle] = useState("");
   const [artist, setArtist] = useState("");
   const [description, setDescription] = useState("");
@@ -264,7 +265,7 @@ function UploadModal({ userId, onClose, onUploaded }: { userId: string; onClose:
   const [category, setCategory] = useState<"music" | "sponsored">("music");
   const [genre, setGenre] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [videoType, setVideoType] = useState("");
+  const [videoType, setVideoType] = useState(initialType);
   const [tracks, setTracks] = useState<{ id: string; title: string }[]>([]);
   const [trackId, setTrackId] = useState("");
   const [projectNotes, setProjectNotes] = useState("");

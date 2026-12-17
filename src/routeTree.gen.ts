@@ -45,6 +45,7 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as MicDropRouteImport } from './routes/mic-drop'
 import { Route as MicDropBookingRouteImport } from './routes/mic-drop-booking'
+import { Route as MicDropsRouteImport } from './routes/mic-drops'
 import { Route as MusicSalesRouteImport } from './routes/music-sales'
 import { Route as MusicStoreRouteImport } from './routes/music-store'
 import { Route as NetworkRouteImport } from './routes/network'
@@ -368,6 +369,11 @@ const MicDropRoute = MicDropRouteImport.update({
 const MicDropBookingRoute = MicDropBookingRouteImport.update({
   id: '/mic-drop-booking',
   path: '/mic-drop-booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MicDropsRoute = MicDropsRouteImport.update({
+  id: '/mic-drops',
+  path: '/mic-drops',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MusicSalesRoute = MusicSalesRouteImport.update({
@@ -1145,6 +1151,7 @@ export interface FileRoutesByFullPath {
   '/messages': typeof MessagesRoute
   '/mic-drop': typeof MicDropRoute
   '/mic-drop-booking': typeof MicDropBookingRoute
+  '/mic-drops': typeof MicDropsRoute
   '/music-sales': typeof MusicSalesRoute
   '/music-store': typeof MusicStoreRoute
   '/network': typeof NetworkRoute
@@ -1325,6 +1332,7 @@ export interface FileRoutesByTo {
   '/messages': typeof MessagesRoute
   '/mic-drop': typeof MicDropRoute
   '/mic-drop-booking': typeof MicDropBookingRoute
+  '/mic-drops': typeof MicDropsRoute
   '/music-sales': typeof MusicSalesRoute
   '/music-store': typeof MusicStoreRoute
   '/network': typeof NetworkRoute
@@ -1507,6 +1515,7 @@ export interface FileRoutesById {
   '/messages': typeof MessagesRoute
   '/mic-drop': typeof MicDropRoute
   '/mic-drop-booking': typeof MicDropBookingRoute
+  '/mic-drops': typeof MicDropsRoute
   '/music-sales': typeof MusicSalesRoute
   '/music-store': typeof MusicStoreRoute
   '/network': typeof NetworkRoute
@@ -1691,6 +1700,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/mic-drop'
     | '/mic-drop-booking'
+    | '/mic-drops'
     | '/music-sales'
     | '/music-store'
     | '/network'
@@ -1871,6 +1881,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/mic-drop'
     | '/mic-drop-booking'
+    | '/mic-drops'
     | '/music-sales'
     | '/music-store'
     | '/network'
@@ -2052,6 +2063,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/mic-drop'
     | '/mic-drop-booking'
+    | '/mic-drops'
     | '/music-sales'
     | '/music-store'
     | '/network'
@@ -2235,6 +2247,7 @@ export interface RootRouteChildren {
   MessagesRoute: typeof MessagesRoute
   MicDropRoute: typeof MicDropRoute
   MicDropBookingRoute: typeof MicDropBookingRoute
+  MicDropsRoute: typeof MicDropsRoute
   MusicSalesRoute: typeof MusicSalesRoute
   MusicStoreRoute: typeof MusicStoreRoute
   NetworkRoute: typeof NetworkRoute
@@ -2572,6 +2585,13 @@ declare module '@tanstack/react-router' {
       path: '/mic-drop-booking'
       fullPath: '/mic-drop-booking'
       preLoaderRoute: typeof MicDropBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mic-drops': {
+      id: '/mic-drops'
+      path: '/mic-drops'
+      fullPath: '/mic-drops'
+      preLoaderRoute: typeof MicDropsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/music-sales': {
@@ -3791,6 +3811,7 @@ const rootRouteChildren: RootRouteChildren = {
   MessagesRoute: MessagesRoute,
   MicDropRoute: MicDropRoute,
   MicDropBookingRoute: MicDropBookingRoute,
+  MicDropsRoute: MicDropsRoute,
   MusicSalesRoute: MusicSalesRoute,
   MusicStoreRoute: MusicStoreRoute,
   NetworkRoute: NetworkRoute,

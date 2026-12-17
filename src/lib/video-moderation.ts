@@ -8,6 +8,7 @@ export const VIDEO_TYPES = [
   { key: "promo_teaser", label: "Music promo or teaser" },
   { key: "studio_session", label: "Studio recording session" },
   { key: "behind_the_scenes", label: "Behind-the-scenes music content" },
+  { key: "mic_drop", label: "Mic Drop freestyle" },
 ] as const;
 export type VideoTypeKey = (typeof VIDEO_TYPES)[number]["key"];
 

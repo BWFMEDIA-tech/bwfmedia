@@ -66,6 +66,7 @@ const MENU_GROUPS: { key: string; label: string; items: NavItem[] }[] = [
     { to: "/artists", label: "Artists", icon: Music },
     { to: "/library", label: "Music Library", icon: Disc3 },
     { to: "/videos", label: "Videos", icon: Mic },
+    { to: "/mic-drops", label: "Mic Drop Gallery", icon: Mic },
     { to: "/charts", label: "Charts", icon: BarChart3 },
     { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
     { to: "/play", label: "Battle Arena", icon: Radio },

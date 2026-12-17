@@ -3,10 +3,11 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, X, Film, PencilLine, EyeOff, Music2, ShieldAlert, ShieldCheck, Volume2 } from "lucide-react";
+import { Check, X, Film, PencilLine, EyeOff, Mic, Music2, ShieldAlert, ShieldCheck, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePlayer } from "@/lib/player-context";
-import { listVideoModerationQueue, reviewVideo } from "@/lib/video-moderation.functions";
+import { listVideoModerationQueue, reviewVideo, setMicDropVideo } from "@/lib/video-moderation.functions";
+import { isMicDropVideo } from "@/lib/mic-drops";
 import { REVIEW_STATUS_LABELS, videoTypeLabel, type ReviewAction, type ReviewStatus } from "@/lib/video-moderation";
 import { useSignedVideoUrl } from "@/lib/video-urls";
 import { EmptyState } from "./AdminShell";
@@ -63,6 +64,8 @@ export function VideoModerationQueue() {
 
 function VideoCard({ video, onChanged }: { video: any; onChanged: () => void }) {
   const review = useServerFn(reviewVideo);
+  const markMicDrop = useServerFn(setMicDropVideo);
+  const micDrop = isMicDropVideo(video);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<Exclude<ReviewAction, "approve"> | null>(null);
   const [reason, setReason] = useState("");
@@ -78,6 +81,18 @@ function VideoCard({ video, onChanged }: { video: any; onChanged: () => void }) 
       await review({ data: action === "approve" ? { id: video.id, action } : { id: video.id, action, reason: reason.trim() } });
       toast.success(action === "approve" ? "Video approved and published" : "Decision saved and artist notified");
       setPending(null); setReason(""); onChanged();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "That did not work. Please try again.");
+    } finally { setBusy(false); }
+  }
+
+  async function toggleMicDrop() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await markMicDrop({ data: { id: video.id, micDrop: !micDrop } });
+      toast.success(micDrop ? "Removed from the Mic Drop Gallery" : status === "approved" ? "Added to the Mic Drop Gallery" : "Marked as a Mic Drop. It appears in the gallery once approved.");
+      onChanged();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "That did not work. Please try again.");
     } finally { setBusy(false); }
@@ -122,6 +137,7 @@ function VideoCard({ video, onChanged }: { video: any; onChanged: () => void }) 
             {status !== "approved" && <button disabled={busy} onClick={() => run("approve")} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"><Check className="h-3.5 w-3.5" />Approve</button>}
             {status !== "rejected" && status !== "approved" && <button disabled={busy} onClick={() => setPending("reject")} className="inline-flex items-center gap-1.5 rounded-full border border-red-500/40 px-3 py-1.5 text-xs font-bold text-red-300 disabled:opacity-50"><X className="h-3.5 w-3.5" />Reject</button>}
             {status === "pending_review" && <button disabled={busy} onClick={() => setPending("request_changes")} className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/40 px-3 py-1.5 text-xs font-bold text-cyan-300 disabled:opacity-50"><PencilLine className="h-3.5 w-3.5" />Request changes</button>}
+            <button disabled={busy} onClick={toggleMicDrop} className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/40 px-3 py-1.5 text-xs font-bold text-blue-200 disabled:opacity-50"><Mic className="h-3.5 w-3.5" />{micDrop ? "Remove from Mic Drop Gallery" : "Add to Mic Drop Gallery"}</button>
             {status === "approved" && <button disabled={busy} onClick={() => setPending("remove")} className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-xs font-bold text-white/70 disabled:opacity-50"><EyeOff className="h-3.5 w-3.5" />Unpublish</button>}
           </div>
           {pending && (

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-guard";
 import { reviewOutcome, screenVideo, type ReviewStatus } from "@/lib/video-moderation";
+import { MIC_DROP_VIDEO_TYPE } from "@/lib/mic-drops";
 
 const STATUSES = ["pending_review", "approved", "rejected", "needs_revision", "removed"] as const;
 
@@ -74,4 +75,24 @@ export const reviewVideo = createServerFn({ method: "POST" })
       link: data.action === "approve" ? `/videos/${video.id}` : "/videos",
     });
     return { ok: true, review_status: outcome.review_status };
+  });
+
+/** Admin: add an existing video to the Mic Drop Gallery, or take it out. Review status is untouched. */
+export const setMicDropVideo = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
+  .inputValidator((d: { id: string; micDrop: boolean }) => z.object({ id: z.string().uuid(), micDrop: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const ctx = context as any;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const sb = supabaseAdmin as any;
+    let query = sb.from("videos").update({ video_type: data.micDrop ? MIC_DROP_VIDEO_TYPE : null }).eq("id", data.id);
+    // Removing only clears the Mic Drop mark, never another category.
+    if (!data.micDrop) query = query.eq("video_type", MIC_DROP_VIDEO_TYPE);
+    const { data: video, error } = await query.select("id, title, video_type").maybeSingle();
+    if (error || !video) throw new Error("This video could not be updated.");
+    await sb.from("admin_audit_log").insert({
+      actor_id: ctx.userId, actor_email: ctx.claims?.email ?? null, action: data.micDrop ? "video_mic_drop_add" : "video_mic_drop_remove", category: "content",
+      target_type: "video", target_id: video.id, summary: `${data.micDrop ? "Added to" : "Removed from"} Mic Drop Gallery: ${video.title}`, metadata: { video_type: video.video_type },
+    });
+    return { ok: true, micDrop: video.video_type === MIC_DROP_VIDEO_TYPE };
   });
