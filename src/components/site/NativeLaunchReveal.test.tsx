@@ -23,8 +23,8 @@ afterEach(async () => {
 async function open() { await act(async () => { renderer = create(createElement(NativeLaunchReveal)); }); }
 
 describe("native launch reveal", () => {
-  it("shows the shared intro on all web entry", () => {
-    expect(shouldShowLaunchReveal(false)).toBe(true);
+  it("never covers the website with the intro", () => {
+    expect(shouldShowLaunchReveal(false)).toBe(false);
   });
   it("keeps native launch available across navigation", () => {
     expect(shouldShowLaunchReveal(true)).toBe(true);

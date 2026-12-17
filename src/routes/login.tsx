@@ -11,7 +11,6 @@ import { finishAccountOAuth } from "@/lib/account-social";
 import { signInAccountSocial } from "@/lib/account-native-social";
 
 export const Route = createFileRoute("/login")({
-  ssr: false,
   head: () => ({ meta: [
     { title: "Sign in — Tunevio" },
     { name: "description", content: "Sign in to your Tunevio account to discover music and connect with artists." },

@@ -371,7 +371,6 @@ export function LandingPage() {
                 src={welcomePoster.url}
                 alt="Tunevio — Real Music. Real People. Real Opportunity. Artists, listeners and hosts together."
                 className="welcome-poster-img block h-auto w-full"
-                fetchPriority="high"
               />
               <span className="welcome-shine" aria-hidden="true" />
             </div>

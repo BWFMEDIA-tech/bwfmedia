@@ -1,4 +1,5 @@
 - Scope the restored cinematic artist header to artist-profile-page and artist-cinematic selectors, because normal profile styling must not change live stages or shared music playback.
 - The native opening route resolves the saved-session read through readSignedInWithin beneath the root shell's visible launch logo (failure or timeout counts as signed out), because launch must never stall; destination pages keep their own authorization.
 - Share the opening session timeout with the native reveal dismissal timer, because independent timers can keep the app covered after entry has finished.
-- The root shell owns one static official logo on native and web entry for the reveal timer, including reduced motion and fast navigation; retain it across route changes so the intro neither duplicates nor replays during navigation.
+- The root shell owns one static official logo for the reveal timer in the installed app only, including reduced motion and fast navigation; retain it across route changes so the intro neither duplicates nor replays, and never mount it on the website because it delays the first visible content.
+- Keep fonts bundled through @fontsource imports and keep /login server-rendered, because remote font stylesheets and client-only account screens delay first paint.

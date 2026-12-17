@@ -5,6 +5,7 @@ import { LandingPage } from "@/components/tunevio/LandingPage";
 import { isNativeApp } from "@/lib/native-app";
 import { appEntryDestination, readSignedInWithin } from "@/lib/app-entry";
 import { isAppHost } from "@/lib/app-host";
+import heroRapperPoster from "@/assets/hero-rapper-poster.jpg.asset.json";
 
 const subscribeNative = () => () => {};
 const serverNativeSnapshot = () => false;
@@ -28,7 +29,11 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "https://tunevio.com/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://tunevio.com/" }],
+    links: [
+      { rel: "canonical", href: "https://tunevio.com/" },
+      // The hero poster is the largest thing on the welcome page, so fetch it first.
+      { rel: "preload", as: "image", href: heroRapperPoster.url, fetchPriority: "high" },
+    ],
   }),
   component: Index,
 });
