@@ -2481,19 +2481,19 @@ html.light .notif-center {
 @media (min-width: 380px) { .micdrop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .micdrop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-.micdrop-frame { position: relative; aspect-ratio: 6 / 5; padding: 3px; border-radius: 14px; background: linear-gradient(135deg, var(--md-gold-hi), var(--md-gold-deep) 20%, var(--md-chrome) 46%, var(--md-gold-deep) 72%, var(--md-gold-hi)); box-shadow: 0 0 0 1px oklch(0 0 0), 0 0 26px -8px var(--md-blue), 0 10px 24px -14px oklch(0 0 0); transition: transform .25s ease, box-shadow .25s ease; }
+.micdrop-frame { position: relative; aspect-ratio: 9 / 16; padding: 3px; border-radius: 14px; background: linear-gradient(135deg, var(--md-gold-hi), var(--md-gold-deep) 20%, var(--md-chrome) 46%, var(--md-gold-deep) 72%, var(--md-gold-hi)); box-shadow: 0 0 0 1px oklch(0 0 0), 0 0 26px -8px var(--md-blue), 0 10px 24px -14px oklch(0 0 0); transition: transform .25s ease, box-shadow .25s ease; }
 .micdrop-frame::before, .micdrop-frame::after { content: ""; position: absolute; width: 26%; height: 26%; pointer-events: none; z-index: 4; border: 2px solid var(--md-gold-hi); filter: drop-shadow(0 0 5px var(--md-gold)); }
 .micdrop-frame::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; border-top-left-radius: 15px; }
 .micdrop-frame::after { right: -2px; bottom: -2px; border-left: 0; border-top: 0; border-bottom-right-radius: 15px; }
 .micdrop-frame-inner { position: relative; height: 100%; overflow: hidden; border-radius: 11px; background: var(--md-ink); box-shadow: inset 0 0 0 1px oklch(0 0 0); }
 .micdrop-frame-inner::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--md-gold) 45%, transparent), inset 0 0 26px color-mix(in oklab, var(--md-blue) 45%, transparent); }
-.micdrop-frame-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; transition: transform .45s ease; }
+.micdrop-frame-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .micdrop-frame-empty { display: grid; place-items: center; color: var(--md-muted); background: radial-gradient(circle at 50% 35%, color-mix(in oklab, var(--md-blue) 40%, black), var(--md-ink)); }
 .micdrop-frame-empty svg { width: 36px; height: 36px; }
 .micdrop-frame-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, oklch(0 0 0 / .96) 0%, oklch(0 0 0 / .8) 24%, transparent 58%), linear-gradient(135deg, oklch(0 0 0 / .6), transparent 36%); }
 .micdrop-frame-logo { position: absolute; z-index: 2; top: 2.5%; left: 2.5%; width: clamp(46px, 27%, 104px); height: auto; aspect-ratio: 1; mix-blend-mode: screen; pointer-events: none; }
 .micdrop-frame-link { position: absolute; inset: 0; z-index: 2; }
-.micdrop-play { position: absolute; left: 5%; bottom: clamp(74px, 34%, 104px); display: grid; place-items: center; width: clamp(30px, 11%, 40px); aspect-ratio: 1; border-radius: 999px; border: 2px solid var(--md-gold); background: oklch(0 0 0 / .55); color: var(--md-gold); box-shadow: 0 0 14px -2px var(--md-gold); transition: background-color .2s, color .2s, transform .2s; }
+.micdrop-play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: clamp(36px, 14%, 52px); aspect-ratio: 1; border-radius: 999px; border: 2px solid var(--md-gold); background: oklch(0 0 0 / .55); color: var(--md-gold); box-shadow: 0 0 14px -2px var(--md-gold); transition: background-color .2s, color .2s, transform .2s; }
 .micdrop-play svg { width: 46%; height: 46%; fill: currentColor; margin-left: 8%; }
 .micdrop-frame-info { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; padding: 0 5% 4.5%; pointer-events: none; }
 .micdrop-frame-info a { pointer-events: auto; }
@@ -2507,14 +2507,12 @@ a.micdrop-frame-artist:hover { color: var(--md-gold); }
 .micdrop-frame-stats svg { width: 12px; height: 12px; }
 @media (hover: hover) {
   .micdrop-frame:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px oklch(0 0 0), 0 0 36px -4px var(--md-blue), 0 0 18px -6px var(--md-gold), 0 16px 30px -16px oklch(0 0 0); }
-  .micdrop-frame:hover .micdrop-frame-media { transform: scale(1.04); }
   .micdrop-frame:hover .micdrop-play { background: var(--md-gold); color: oklch(0.12 0.02 80); transform: scale(1.08); }
 }
 @media (max-width: 520px) {
-  .micdrop-frame { aspect-ratio: 4 / 5; border-radius: 12px; }
+  .micdrop-frame { border-radius: 12px; }
   .micdrop-frame-mic { display: none; }
   .micdrop-frame-info { grid-template-columns: minmax(0, 1fr); }
-  .micdrop-play { bottom: 31%; }
 }
 .micdrop-frame-loading { background: oklch(1 0 0 / .08); box-shadow: none; }
 .micdrop-frame-loading::before, .micdrop-frame-loading::after { display: none; }
