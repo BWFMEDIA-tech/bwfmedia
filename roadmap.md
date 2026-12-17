@@ -318,3 +318,10 @@
 - [x] Covers and profile photos never show the previous view's picture
 - [ ] Owner: publish, then confirm a real Studio or Block payment shows as confirmed (not testable here)
 - [ ] Owner decision: built-in payments need the current self-managed Stripe disconnected first
+
+## Appearance & Playback upgrade (Dec 16)
+- [x] Dark, Light and System themes apply across the app at once and are saved; live rooms, Arena, videos, admin, sign-in and the full-screen player stay dark
+- [x] Accent colors (five presets plus custom) drive buttons, switches, progress bars and player controls
+- [x] Autoplay, Gapless, Crossfade, Remember position, Background playback, Data Saver, Sleep timer and Visualizer act on the shared player
+- [ ] Owner decision: equalizer and volume normalization (computer and Android only, not iPhone); lyrics, explicit flags and extra quality tiers need new song data
+- [ ] Owner: check Light theme on a real iPhone and report any page that looks off

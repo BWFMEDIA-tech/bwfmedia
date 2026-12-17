@@ -1,6 +1,7 @@
 import { Heart, ListMusic, Mic2, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePlayer } from "@/lib/player-context";
+import { usePreferences } from "@/lib/app-preferences";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
 import { getMyTrackLikes, toggleTrackLike } from "@/lib/track-likes.functions";
@@ -12,6 +13,7 @@ import { useVideoSession } from "@/lib/video-session";
 
 export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
   const p = usePlayer();
+  const showBars = usePreferences().visualizer;
   const auth = useAuth();
   const [expanded, setExpanded] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -57,7 +59,7 @@ export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
         <div className="flex min-w-0 items-center gap-2">
           <Button variant="ghost" aria-label={`Open Now Playing: ${track.title}`} onClick={() => { p.closeDetails(); setExpanded(true); }} className="h-auto min-w-0 flex-1 justify-start gap-3 px-0 text-left hover:bg-transparent">
             <span className="h-12 w-12 shrink-0 overflow-hidden rounded bg-secondary">{track.coverUrl ? <SignedImg displayWidth={64} loading="eager" src={track.coverUrl} alt="" data-crop="cover" className="tv-square-artwork h-full w-full object-cover object-center" /> : <span className="grid h-full place-items-center"><Mic2 className="text-muted-foreground" /></span>}</span>
-            <span className="min-w-0"><span className="block truncate text-sm font-semibold">{track.title}</span><span className="mt-1 block truncate text-xs font-normal text-muted-foreground">{track.artist}</span></span>
+            <span className="min-w-0"><span className="flex min-w-0 items-center gap-2 text-sm font-semibold">{showBars && <span className="tunevio-visualizer shrink-0" data-playing={p.isPlaying} aria-hidden><span /><span /><span /><span /></span>}<span className="truncate">{track.title}</span></span><span className="mt-1 block truncate text-xs font-normal text-muted-foreground">{track.artist}</span></span>
           </Button>
           {track.mediaType !== "video" && <Button variant="ghost" size="icon" aria-label={liked ? "Unsave track" : "Save track"} aria-pressed={liked} disabled={saving} onClick={() => void toggleLike()} className={`shrink-0 ${liked ? "text-primary" : "text-muted-foreground"}`}><Heart fill={liked ? "currentColor" : "none"} /></Button>}
         </div>

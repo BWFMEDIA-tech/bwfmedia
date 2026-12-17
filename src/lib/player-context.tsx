@@ -5,6 +5,7 @@ import { preloadSignedImage } from "@/lib/useSignedAvatar";
 import { supabase } from "@/integrations/supabase/client";
 import { incrementTrackPlayCount, updatePlaybackProgress } from "@/lib/play-counts.functions";
 
+import { clearLastPosition, getPreferences, isDataSaverActive, readLastPosition, saveLastPosition } from "@/lib/app-preferences";
 import { PlaybackProgress } from "@/lib/playback-progress";
 import { signVideoPath } from "@/lib/video-urls";
 import { claimMedia, playbackFailureMessage, SILENT_AUDIO } from "@/lib/player-media";
@@ -28,6 +29,10 @@ export interface PlayerTrack {
 }
 
 export const PREVIEW_LIMIT_SEC = 30;
+
+/** Stops the music after a set time, or when the current song finishes. */
+export interface SleepTimer { endsAt: number | null; endOfTrack: boolean }
+const SLEEP_OFF: SleepTimer = { endsAt: null, endOfTrack: false };
 
 interface PlayerState {
   transitionDirection: -1 | 1;
@@ -61,6 +66,9 @@ interface PlayerApi extends PlayerState {
   toggleShuffle: () => void;
   cycleRepeat: () => void;
   setPreviewLimitHandler: (fn: (() => void) | null) => void;
+  sleepTimer: SleepTimer;
+  /** Minutes from now, "track" for the end of the current song, or null to turn it off. */
+  setSleepTimer: (value: number | "track" | null) => void;
 }
 
 const Ctx = createContext<PlayerApi | null>(null);
@@ -102,6 +110,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       attach();
     };
   }, []);
+  const [sleepTimer, setSleepTimerState] = useState<SleepTimer>(SLEEP_OFF);
+  const sleepTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sleepAtTrackEndRef = useRef(false);
+  // The next song fades in only when the player moved on by itself.
+  const fadeInNextRef = useRef(false);
+  const fadeInActiveRef = useRef(false);
+  const canFadeRef = useRef(false);
+  const positionSavedAtRef = useRef(0);
   const stateRef = useRef<PlayerState | null>(null);
   const playTokenRef = useRef(0);
   // One pending count per playback start; cleared once the audio really plays.
@@ -154,7 +170,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (track.mediaType === "video") { pendingCountRef.current = null; progressSessionRef.current = null; }
     claimMedia(a, audioRef.current);
     audioRef.current = a;
-    a.volume = stateRef.current?.volume ?? 0.8;
+    const prefs = getPreferences();
+    const fadeIn = fadeInNextRef.current && canFadeRef.current && prefs.crossfadeSeconds > 0 && track.mediaType !== "video";
+    fadeInNextRef.current = false;
+    fadeInActiveRef.current = fadeIn;
+    a.volume = (stateRef.current?.volume ?? 0.8) * (fadeIn ? 0.05 : 1);
+    if (a === musicRef.current) a.preload = isDataSaverActive(prefs) ? "metadata" : "auto";
     setPlaybackError("");
     const token = ++playTokenRef.current;
     const trace = new PlaybackTrace(track.id, track.mediaType === "video" ? "video" : "audio");
@@ -192,7 +213,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       reportPlaybackFailure("no-link", trace, a);
       setPlaybackError("This media is unavailable. Please try again."); setState(p => ({ ...p, isPlaying: false })); return;
     }
-    if (a.src !== src) a.src = src;
+    const fresh = a.src !== src;
+    if (fresh) a.src = src;
+    if (fresh && track.mediaType !== "video" && !track.preview && prefs.rememberPosition) {
+      // Pick up the last song where it stopped; the start is still one play.
+      const at = readLastPosition(track.id);
+      if (at > 10) a.addEventListener("loadedmetadata", () => {
+        if (token === playTokenRef.current && Number.isFinite(a.duration) && at < a.duration - 10) a.currentTime = at;
+      }, { once: true });
+    }
     try {
       trace.mark("play-called");
       await a.play();
@@ -222,6 +251,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     a.preload = "auto";
     a.volume = stateRef.current?.volume ?? 0.8;
     audioRef.current = a;
+    // iPhone and iPad ignore volume changes, so fades are only used where they work.
+    a.volume = 0.5; canFadeRef.current = a.volume === 0.5; a.volume = stateRef.current?.volume ?? 0.8;
     const connect = (a: HTMLMediaElement) => {
     const onTime = () => {
       if (primingRef.current === a || audioRef.current !== a) return;
@@ -245,6 +276,28 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         previewLimitHandlerRef.current?.();
         return;
       }
+      if (a === musicRef.current && s?.track && !s.track.preview) {
+        const prefs = getPreferences();
+        if (prefs.rememberPosition && performance.now() - positionSavedAtRef.current > 5000) {
+          positionSavedAtRef.current = performance.now();
+          saveLastPosition(s.track.id, a.currentTime);
+        }
+        // Fade the ending song out and a song the player moved to by itself in.
+        const fade = canFadeRef.current ? prefs.crossfadeSeconds : 0;
+        let level = 1;
+        if (fade > 0) {
+          const left = a.duration - a.currentTime;
+          const at = s.queue.findIndex((t) => t.id === s.track?.id);
+          const continues = prefs.autoplay && s.repeat !== "one" && Boolean(s.queue[at + 1] ?? (s.repeat === "all" ? s.queue[0] : null));
+          if (continues && Number.isFinite(left) && a.duration > fade * 3) level = Math.min(level, Math.max(0, left / fade));
+          if (fadeInActiveRef.current) {
+            if (a.currentTime >= fade) fadeInActiveRef.current = false;
+            else level = Math.min(level, Math.max(0.05, a.currentTime / fade));
+          }
+        }
+        const target = s.volume * level;
+        if (Math.abs(a.volume - target) > 0.01) a.volume = target;
+      }
       setState((s2) => ({ ...s2, progress: a.currentTime }));
     };
     const onMeta = () => { if (primingRef.current !== a && audioRef.current === a) setState((s) => ({ ...s, duration: Number.isFinite(a.duration) ? a.duration : 0 })); };
@@ -256,7 +309,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         console.info("[player] playing", traceRef.current?.trackId, traceRef.current?.steps);
         // Once this song is audible, get the next one ready so the change is immediate.
         const now = stateRef.current;
-        if (now?.track && !now.shuffle && now.repeat !== "one") {
+        const prefs = getPreferences();
+        if (prefs.gapless && !isDataSaverActive(prefs) && now?.track && !now.shuffle && now.repeat !== "one") {
           const at = now.queue.findIndex((t) => t.id === now.track?.id);
           const upcoming = now.queue[at + 1] ?? (now.repeat === "all" ? now.queue[0] : null);
           if (upcoming && upcoming.id !== now.track.id && upcoming.mediaType !== "video") {
@@ -299,10 +353,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const onEnd = () => {
       if (primingRef.current === a || audioRef.current !== a) return;
       const s = stateRef.current; if (!s) return;
+      if (a === musicRef.current) clearLastPosition();
+      if (sleepAtTrackEndRef.current) {
+        sleepAtTrackEndRef.current = false;
+        setSleepTimerState(SLEEP_OFF);
+        setState((p) => ({ ...p, isPlaying: false }));
+        return;
+      }
       if (s.repeat === "one") { a.currentTime = 0; a.play().catch(() => {}); return; }
       const idx = s.queue.findIndex((t) => t.id === s.track?.id);
-      const nxt = s.queue[idx + 1] ?? (s.repeat === "all" ? s.queue[0] : null);
+      // With Autoplay off the queue waits for the listener.
+      const nxt = getPreferences().autoplay ? s.queue[idx + 1] ?? (s.repeat === "all" ? s.queue[0] : null) : null;
       if (nxt) {
+        fadeInNextRef.current = true;
         setVideoMode(nxt.mediaType === "video");
         void playAudio(nxt);
         setDetailTrack((detail) => detail ? nxt : null);
@@ -367,6 +430,30 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audioRef.current?.pause(); setState(s => ({ ...s, isPlaying: false }));
   }, []);
 
+  const setSleepTimer = useCallback((value: number | "track" | null) => {
+    if (sleepTimeoutRef.current) { clearTimeout(sleepTimeoutRef.current); sleepTimeoutRef.current = null; }
+    sleepAtTrackEndRef.current = value === "track";
+    if (typeof value !== "number" || !(value > 0)) { setSleepTimerState({ endsAt: null, endOfTrack: value === "track" }); return; }
+    sleepTimeoutRef.current = setTimeout(() => {
+      sleepTimeoutRef.current = null;
+      setSleepTimerState(SLEEP_OFF);
+      pause();
+    }, value * 60_000);
+    setSleepTimerState({ endsAt: Date.now() + value * 60_000, endOfTrack: false });
+  }, [pause]);
+  useEffect(() => () => { if (sleepTimeoutRef.current) clearTimeout(sleepTimeoutRef.current); }, []);
+
+  // With Background Playback off, music stops when the app is no longer on screen.
+  useEffect(() => {
+    if (typeof document === "undefined" || typeof document.addEventListener !== "function") return;
+    const onVisibility = () => {
+      const music = musicRef.current;
+      if (document.visibilityState === "hidden" && !getPreferences().backgroundPlayback && music && audioRef.current === music && !music.paused) pause();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [pause]);
+
   const toggle = useCallback(() => {
     const a = audioRef.current; const s = stateRef.current;
     if (!a || !s?.track) return;
@@ -413,7 +500,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const toggleShuffle = useCallback(() => setState((s) => ({ ...s, shuffle: !s.shuffle })), []);
   const cycleRepeat = useCallback(() => setState((s) => ({ ...s, repeat: s.repeat === "off" ? "all" : s.repeat === "all" ? "one" : "off" })), []);
 
-  const value = useMemo<PlayerApi>(() => ({ ...state, videoMode, setVideoMode, mountVideo, getVideoElement, playbackError, detailTrack, detailQueue, openDetails, closeDetails, play, pause, toggle, next, prev, seek, setVolume, toggleShuffle, cycleRepeat, setPreviewLimitHandler }), [state, videoMode, mountVideo, getVideoElement, playbackError, detailTrack, detailQueue, openDetails, closeDetails, play, pause, toggle, next, prev, seek, setVolume, toggleShuffle, cycleRepeat, setPreviewLimitHandler]);
+  const value = useMemo<PlayerApi>(() => ({ ...state, videoMode, setVideoMode, mountVideo, getVideoElement, playbackError, detailTrack, detailQueue, openDetails, closeDetails, play, pause, toggle, next, prev, seek, setVolume, toggleShuffle, cycleRepeat, setPreviewLimitHandler, sleepTimer, setSleepTimer }), [state, videoMode, mountVideo, getVideoElement, playbackError, detailTrack, detailQueue, openDetails, closeDetails, play, pause, toggle, next, prev, seek, setVolume, toggleShuffle, cycleRepeat, setPreviewLimitHandler, sleepTimer, setSleepTimer]);
   return <Ctx.Provider value={value}>{children}<div ref={parkingRef} hidden aria-hidden="true" /></Ctx.Provider>;
 }
 

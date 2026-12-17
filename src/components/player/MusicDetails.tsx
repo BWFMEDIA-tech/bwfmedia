@@ -5,6 +5,7 @@ import { CheckCircle2, ChevronDown, Heart, Info, ListMusic, Mic2, MoreHorizontal
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { usePlayer, type PlayerTrack } from "@/lib/player-context";
+import { usePreferences } from "@/lib/app-preferences";
 import { useAuth } from "@/lib/auth-context";
 import { getMyTrackLikes, toggleTrackLike } from "@/lib/track-likes.functions";
 import { SignedImg } from "@/components/ui/signed-img";
@@ -34,6 +35,7 @@ export async function shareMusic(track: PlayerTrack) {
 /** The single full-screen player used by songs, albums, playlists and every catalog entry point. */
 export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying: boolean; onClose: () => void; inlineTrack?: PlayerTrack }) {
   const p = usePlayer();
+  const showBars = usePreferences().visualizer;
   const auth = useAuth();
   const qc = useQueryClient();
   const track = inlineTrack ? (p.track?.id === inlineTrack.id ? p.track : inlineTrack) : nowPlaying ? p.track : p.track && p.detailQueue.some(item => item.id === p.track?.id) ? p.track : p.detailTrack;
@@ -185,7 +187,7 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
           <div className="music-detail-title-row mt-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               {inlineTrack ? <h1 className="break-words text-xl font-bold leading-tight sm:text-2xl">{track.title}</h1> : <DialogTitle className="break-words text-xl font-bold leading-tight sm:text-2xl">{track.title}</DialogTitle>}
-              <p className="mt-1 truncate text-base font-semibold text-brand-silver">
+              <p className="mt-1 flex min-w-0 items-center gap-2 truncate text-base font-semibold text-brand-silver">{showBars && current && <span className="tunevio-visualizer shrink-0" data-playing={Boolean(playing)} aria-hidden><span /><span /><span /><span /></span>}
                 {track.artistId ? <Link to="/artist/$id" params={{ id: track.artistId }} onClick={onClose}>{track.artist}</Link> : track.artist}
               </p>
               {track.preview && <p className="mt-1 text-xs text-muted-foreground">30-second preview</p>}

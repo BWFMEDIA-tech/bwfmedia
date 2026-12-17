@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlayerProvider, usePlayer, type PlayerTrack } from "./player-context";
+import { DEFAULT_PREFERENCES, setPreferences } from "./app-preferences";
 
 const signing = vi.hoisted(() => ({ ready: new Set<string>(), prewarmed: [] as string[] }));
 vi.mock("@/lib/useSignedAudio", () => ({
@@ -244,3 +245,47 @@ describe("starting songs without a wait", () => {
   });
 });
 
+
+describe("playback settings", () => {
+  afterEach(() => { setPreferences(DEFAULT_PREFERENCES); signing.prewarmed.length = 0; });
+
+  it("stops at the end of a song when Autoplay is off", async () => {
+    setPreferences({ autoplay: false });
+    await start();
+    await act(async () => audio().listeners.get("ended")?.());
+    expect(player().track?.id).toBe("first");
+    expect(player().isPlaying).toBe(false);
+  });
+
+  it("does not load the next song early when Gapless is off or Data Saver is on", async () => {
+    setPreferences({ gapless: false });
+    await start();
+    await act(async () => audio().listeners.get("playing")?.());
+    setPreferences({ gapless: true, audioQuality: "data_saver" });
+    await act(async () => audio().listeners.get("playing")?.());
+    expect(signing.prewarmed).toEqual([]);
+  });
+
+  it("sleep timer set to the end of the song stops there and turns itself off", async () => {
+    await start();
+    await act(async () => player().setSleepTimer("track"));
+    expect(player().sleepTimer.endOfTrack).toBe(true);
+    await act(async () => audio().listeners.get("ended")?.());
+    expect(player().track?.id).toBe("first");
+    expect(player().isPlaying).toBe(false);
+    expect(player().sleepTimer).toEqual({ endsAt: null, endOfTrack: false });
+  });
+
+  it("sleep timer pauses the music after the chosen minutes", async () => {
+    vi.useFakeTimers();
+    try {
+      await start();
+      await act(async () => audio().listeners.get("playing")?.());
+      await act(async () => player().setSleepTimer(15));
+      await act(async () => { vi.advanceTimersByTime(15 * 60_000 - 1000); });
+      expect(audio().paused).toBe(false);
+      await act(async () => { vi.advanceTimersByTime(1000); });
+      expect(audio().paused).toBe(true);
+    } finally { vi.useRealTimers(); }
+  });
+});

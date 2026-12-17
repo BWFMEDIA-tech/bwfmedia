@@ -24,6 +24,8 @@ import { FreestyleChallengePopup } from "@/components/play/FreestyleChallengePop
 import { BattleChallengePopup } from "@/components/play/BattleChallengePopup";
 import { RealtimeHealthBanner } from "@/components/RealtimeHealthBanner";
 import { PlayerProvider } from "@/lib/player-context";
+import { APPEARANCE_BOOT_SCRIPT } from "@/lib/app-preferences";
+import { PreferencesSync } from "@/components/site/PreferencesSync";
 import { GlobalPlayer } from "@/components/player/GlobalPlayer";
 import { VideoSessionProvider } from "@/lib/video-session";
 import { VideoMiniPlayer } from "@/components/player/VideoMiniPlayer";
@@ -77,6 +79,7 @@ export const Route = createRootRoute({
       { name: "twitter:description", content: "Discover independent music on Tunevio. Stream songs, watch music videos, connect with emerging artists, join live music events, and compete in exclusive artist battles." },
     ],
     scripts: [
+      { children: APPEARANCE_BOOT_SCRIPT },
       {
         // Marks the app shell before first paint so the welcome page never flashes inside it.
         children: `try{var w=window;if((w.webkit&&w.webkit.messageHandlers&&w.webkit.messageHandlers.bridge)||w.androidBridge||/TunevioApp/i.test(navigator.userAgent))document.documentElement.classList.add('native-app');if(/^app\./i.test(location.hostname)&&location.pathname==='/'){document.documentElement.classList.add('native-app');location.replace('/home'+location.search)}}catch(e){}`,
@@ -183,6 +186,7 @@ function RootComponent() {
         <PlayerProvider>
           <VideoSessionProvider>
           <MediaSessionSync />
+          <PreferencesSync />
         <ArtistStatusProvider>
         <RealtimeHealthBanner />
         {isChrome && <SiteHeader />}
