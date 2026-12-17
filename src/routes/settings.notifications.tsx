@@ -12,6 +12,7 @@ import { getPushPublicKey, sendPushTest } from "@/lib/push-settings.functions";
 import { subscribePush, unsubscribePush } from "@/lib/notifications.functions";
 import { sendAnnouncement } from "@/lib/announcements.functions";
 import type { Database } from "@/integrations/supabase/types";
+import { nativeBadgePermission, requestNativeBadgePermission } from "@/lib/app-badge";
 
 export const Route = createFileRoute("/settings/notifications")({
   head: () => ({ meta: [
@@ -38,6 +39,17 @@ function NotificationsPage() {
   const testFn = useServerFn(sendPushTest);
   const announceFn = useServerFn(sendAnnouncement);
   const [eventTitle, setEventTitle] = useState("");
+  const [iconBadge, setIconBadge] = useState("unsupported");
+
+  useEffect(() => { void nativeBadgePermission().then(setIconBadge); }, []);
+
+  async function toggleIconBadge(value: boolean) {
+    if (!value || iconBadge === "denied") { toast.info("Open your phone's Settings, then Tunevio, then Notifications to change the app icon number."); return; }
+    const result = await requestNativeBadgePermission();
+    setIconBadge(result);
+    if (result === "granted") { toast.success("Unread count will show on the Tunevio icon"); window.dispatchEvent(new Event("tunevio:app-badge")); }
+    else toast.error("The app icon number wasn't allowed. You can change this in your phone's Settings.");
+  }
 
   useEffect(() => {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) { setDeviceHint("Push notifications aren't supported in this browser."); return; }
@@ -130,6 +142,7 @@ function NotificationsPage() {
         <Row label="In-app notifications"><Switch aria-label="In-app notifications" checked={p.in_app} onCheckedChange={(v) => update("in_app", v)} /></Row>
         <Row label="Email"><Switch aria-label="Email notifications" checked={p.email} onCheckedChange={(v) => update("email", v)} /></Row>
         <Row label="Notifications on this device" hint={deviceHint || (deviceEnabled ? "Connected" : "Not enabled")}><Switch aria-label="Enable notifications on this device" disabled={busy || !user} checked={deviceEnabled} onCheckedChange={toggleDevice} /></Row>
+        {iconBadge !== "unsupported" && <Row label="Unread count on the app icon" hint={iconBadge === "granted" ? "On" : iconBadge === "denied" ? "Turned off in your phone's Settings" : "Not enabled"}><Switch aria-label="Unread count on the app icon" checked={iconBadge === "granted"} onCheckedChange={toggleIconBadge} /></Row>}
         <Row label="Push notifications on all devices"><Switch aria-label="Push notifications" disabled={busy || !user} checked={p.push} onCheckedChange={(v) => v && !deviceEnabled ? toggleDevice(true) : update("push", v)} /></Row>
         <Row label="Live show alerts"><Switch aria-label="Live show alerts" checked={p.live_alerts} onCheckedChange={(v) => update("live_alerts", v)} /></Row>
         <Row label="Battle challenges and updates"><Switch aria-label="Battle alerts" checked={p.battle_alerts} onCheckedChange={(v) => update("battle_alerts", v)} /></Row>

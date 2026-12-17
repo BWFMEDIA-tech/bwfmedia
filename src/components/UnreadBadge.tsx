@@ -24,12 +24,15 @@ export function useUnreadCount(source: Source) {
       if (!cancelled) setCount(c ?? 0);
     };
     refresh();
+    // Realtime can miss changes while the app is in the background.
+    const onVisible = () => { if (document.visibilityState === "visible") refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
     // Unique topic per mount: desktop and mobile headers coexist.
     const ch = supabase
       .channel(`unread-${source}-${uid}-${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "*", schema: "public", table, filter: `${col}=eq.${uid}` }, refresh)
       .subscribe();
-    return () => { cancelled = true; supabase.removeChannel(ch); };
+    return () => { cancelled = true; document.removeEventListener("visibilitychange", onVisible); supabase.removeChannel(ch); };
   }, [auth.user?.id, source]);
   return count;
 }

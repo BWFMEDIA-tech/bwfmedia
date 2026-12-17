@@ -26,6 +26,7 @@ import { RealtimeHealthBanner } from "@/components/RealtimeHealthBanner";
 import { PlayerProvider } from "@/lib/player-context";
 import { APPEARANCE_BOOT_SCRIPT } from "@/lib/app-preferences";
 import { PreferencesSync } from "@/components/site/PreferencesSync";
+import { AppBadgeSync } from "@/components/site/AppBadgeSync";
 import { GlobalPlayer } from "@/components/player/GlobalPlayer";
 import { VideoSessionProvider } from "@/lib/video-session";
 import { VideoMiniPlayer } from "@/components/player/VideoMiniPlayer";
@@ -187,6 +188,7 @@ function RootComponent() {
           <VideoSessionProvider>
           <MediaSessionSync />
           <PreferencesSync />
+          <AppBadgeSync />
         <ArtistStatusProvider>
         <RealtimeHealthBanner />
         {isChrome && <SiteHeader />}

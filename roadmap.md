@@ -329,3 +329,9 @@
 ## 1v1 Freestyle reference style (Dec 17)
 - [x] Pill tabs with icons, glowing blue and red artist cards with round photos, joined vote and count boxes, compact queue bar with View Queue
 - [ ] Owner: publish, then run one real battle to confirm live cameras and voting in the new look
+
+## App icon unread number (Dec 17)
+- [x] The Tunevio icon shows the same unread total as the bell and clears at zero; switch in Settings > Notifications asks the phone for permission
+- [x] Home Screen (web) installs: each push carries the unread total so the icon updates while Tunevio is closed
+- [ ] Owner: new TestFlight build needed for the App Store app to show the number; test 1, 10, mark all read, reopen on a real iPhone
+- [ ] Owner decision: closed-app updates in the App Store app need Apple push set up (Push capability on com.tunevio.app plus an Apple push key); today that app has no closed-app push at all

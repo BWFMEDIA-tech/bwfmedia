@@ -2,6 +2,7 @@ import { createServerOnlyFn } from "@tanstack/react-start";
 import { p256 } from "@noble/curves/p256";
 import { buildPushPayload } from "@block65/webcrypto-web-push";
 import { pushAllowed, pushLink, validPushEndpoint } from "./web-push";
+import { appBadgeCount } from "./app-badge";
 
 // A stable app-generated seed is kept in encrypted secrets. Never log/export private material.
 export const vapidFromSeed = createServerOnlyFn(async (seed: string) => {
@@ -23,6 +24,9 @@ export const deliverInboxPush = createServerOnlyFn(async (notificationId: string
   if (onlyEndpoint) deviceQuery = deviceQuery.eq("endpoint", onlyEndpoint);
   const { data: devices, error: deviceError } = await deviceQuery;
   if (deviceError) throw new Error("Devices unavailable");
+  // Same unread rule as the bell, so the app icon never disagrees with it.
+  const { count: unread } = await db.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", n.user_id).is("read_at", null);
+  const badge = unread == null ? undefined : appBadgeCount(unread);
   const vapid = await vapidFromSeed(seed);
   let accepted = 0, failed = 0;
   await Promise.all((devices ?? []).map(async device => {
@@ -33,7 +37,7 @@ export const deliverInboxPush = createServerOnlyFn(async (notificationId: string
     let code: number | null = null;
     let status: "sent" | "failed" | "expired" = "failed";
     try {
-      const payload = await buildPushPayload({ data: { id: n.id, title: n.title.slice(0, 120), body: n.body?.slice(0, 250) ?? "", link: pushLink(n.link) }, options: { ttl: 3600, urgency: "normal", topic: n.id.replace(/-/g, "") } }, { endpoint: device.endpoint, expirationTime: null, keys: { p256dh: device.p256dh, auth: device.auth } }, vapid);
+      const payload = await buildPushPayload({ data: { id: n.id, title: n.title.slice(0, 120), body: n.body?.slice(0, 250) ?? "", link: pushLink(n.link), ...(badge === undefined ? {} : { badge: appBadgeCount(badge) }) }, options: { ttl: 3600, urgency: "normal", topic: n.id.replace(/-/g, "") } }, { endpoint: device.endpoint, expirationTime: null, keys: { p256dh: device.p256dh, auth: device.auth } }, vapid);
       const response = await fetch(device.endpoint, { ...payload, redirect: "error", signal: AbortSignal.timeout(10000) });
       code = response.status;
       if (response.ok) { status = "sent"; accepted++; }

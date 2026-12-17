@@ -67,6 +67,13 @@ describe('Tunevio native release configuration', () => {
     expect(swiftPackage).toContain('.package(name: "TunevioNativeAuth", path: "../../../node_modules/@tunevio/native-auth")');
     expect(swiftPackage).toContain('.product(name: "TunevioNativeAuth", package: "TunevioNativeAuth")');
   });
+  it('links the app icon badge plugin into the iPhone app', () => {
+    const discovered = JSON.parse(readFileSync('ios/App/App/capacitor.config.json', 'utf8')) as { packageClassList: string[] };
+    expect(discovered.packageClassList).toContain('BadgePlugin');
+    const swiftPackage = readFileSync('ios/App/CapApp-SPM/Package.swift', 'utf8');
+    expect(swiftPackage).toContain('.package(name: "CapawesomeCapacitorBadge", path: "../../../node_modules/@capawesome/capacitor-badge")');
+    expect(swiftPackage).toContain('.product(name: "CapawesomeCapacitorBadge", package: "CapawesomeCapacitorBadge")');
+  });
   it('uses the supplied Apple Team ID unless GitHub overrides it', () => {
     const workflow = readFileSync('.github/workflows/ios-testflight.yml', 'utf8');
     expect(workflow).toContain("APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || '6V4844R2VV' }}");

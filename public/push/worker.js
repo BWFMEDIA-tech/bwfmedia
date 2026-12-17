@@ -2,6 +2,11 @@
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { /* Always show a visible notification. */ }
+  const badge = Number(data.badge);
+  if (Number.isFinite(badge) && self.navigator) {
+    const setBadge = badge > 0 ? self.navigator.setAppBadge?.(Math.min(Math.floor(badge), 9999)) : self.navigator.clearAppBadge?.();
+    if (setBadge) event.waitUntil(setBadge.catch(() => {}));
+  }
   event.waitUntil(self.registration.showNotification(String(data.title || 'TUNEVIO').slice(0, 120), {
     body: String(data.body || '').slice(0, 250), icon: '/icon-192.png', badge: '/icon-192.png',
     tag: String(data.id || 'tunevio-notification'),
