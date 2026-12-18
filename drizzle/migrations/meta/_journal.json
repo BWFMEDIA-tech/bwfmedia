@@ -526,6 +526,13 @@
       "when": 1797429037090,
       "tag": "0074_videos_one_public_rule",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1797556817721,
+      "tag": "0075_founding_100_artists",
+      "breakpoints": true
     }
   ]
 }

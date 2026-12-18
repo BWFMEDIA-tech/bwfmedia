@@ -2718,6 +2718,112 @@ export type Database = {
           },
         ]
       }
+      founding_artist_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          artist_name: string | null
+          created_at: string
+          founding_id: string
+          id: string
+          membership_number: number | null
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          artist_name?: string | null
+          created_at?: string
+          founding_id: string
+          id?: string
+          membership_number?: number | null
+          note?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          artist_name?: string | null
+          created_at?: string
+          founding_id?: string
+          id?: string
+          membership_number?: number | null
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "founding_artist_events_founding_id_fkey"
+            columns: ["founding_id"]
+            isOneToOne: false
+            referencedRelation: "founding_artists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      founding_artists: {
+        Row: {
+          applied_at: string
+          artist_id: string | null
+          artist_name: string
+          bio: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          genre: string | null
+          id: string
+          link: string | null
+          membership_number: number | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied_at?: string
+          artist_id?: string | null
+          artist_name: string
+          bio?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          genre?: string | null
+          id?: string
+          link?: string | null
+          membership_number?: number | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          applied_at?: string
+          artist_id?: string | null
+          artist_name?: string
+          bio?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          genre?: string | null
+          id?: string
+          link?: string | null
+          membership_number?: number | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "founding_artists_artist_id_fkey"
+            columns: ["artist_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "founding_artists_artist_id_fkey"
+            columns: ["artist_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       freestyle_battles: {
         Row: {
           artist_a_id: string
@@ -8078,6 +8184,10 @@ export type Database = {
           new_balance: number
         }[]
       }
+      admin_add_founding_artist: {
+        Args: { _artist_id: string; _note?: string; _number?: number }
+        Returns: number
+      }
       admin_get_legal_document: { Args: { _slug: string }; Returns: Json }
       admin_list_legal_documents: {
         Args: Record<PropertyKey, never>
@@ -8107,6 +8217,15 @@ export type Database = {
         Returns: undefined
       }
       agree_battle_genre: { Args: { _match_id: string }; Returns: boolean }
+      apply_founding_artist: {
+        Args: {
+          _artist_name: string
+          _bio: string
+          _genre: string
+          _link: string
+        }
+        Returns: string
+      }
       approve_release_takedown: { Args: { _release_id: string }; Returns: Json }
       assign_host_tier: {
         Args: {
@@ -8247,6 +8366,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      decide_founding_artist: {
+        Args: { _action: string; _id: string; _note?: string; _number?: number }
+        Returns: number
+      }
       deliver_release: { Args: { _release_id: string }; Returns: Json }
       dequeue_matchmaking: {
         Args: Record<PropertyKey, never>
@@ -8273,6 +8396,17 @@ export type Database = {
       }
       finalize_freestyle_battle: { Args: { _id: string }; Returns: undefined }
       finalize_room_earnings: { Args: { _stream_id: string }; Returns: Json }
+      founding_log: {
+        Args: {
+          _action: string
+          _founding_id: string
+          _name: string
+          _note: string
+          _number: number
+        }
+        Returns: undefined
+      }
+      founding_pick_number: { Args: { _number: number }; Returns: number }
       freestyle_deadline_tick: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -8326,6 +8460,19 @@ export type Database = {
           paid_out_cents: number
           pending_cents: number
           tips_cents: number
+        }[]
+      }
+      get_founding_100: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          approved_at: string
+          artist_id: string
+          avatar_url: string
+          genre: string
+          membership_number: number
+          name: string
+          public_id: string
+          state: string
         }[]
       }
       get_freestyle_display: {

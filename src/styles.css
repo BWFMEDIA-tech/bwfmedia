@@ -2603,3 +2603,23 @@ body:has(.micdrop-reel) [data-radix-popper-content-wrapper] { z-index: 110 !impo
 }
 @media (max-width: 640px) { .micdrop-search { flex-basis: 100%; max-width: none; margin-left: 0; } .micdrop-sort { margin-left: auto; } .micdrop-toolbar { padding-bottom: 12px; } }
 @media (max-width: 640px) { .micdrop-search { order: 3; } .micdrop-sort > span { display: none; } }
+
+/* Founding 100 Artist program */
+.founding-crest { position: relative; display: block; aspect-ratio: 1; container-type: inline-size; }
+.founding-crest img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--brand-blue) 45%, transparent)); }
+.founding-crest-number {
+  position: absolute; left: 50%; top: 74.8%; translate: -50% -50%;
+  font-family: "Barlow", system-ui, sans-serif; font-weight: 700; font-size: 5.6cqw; letter-spacing: 0.06em; line-height: 1; white-space: nowrap;
+  color: color-mix(in srgb, var(--brand-blue) 62%, var(--brand-cyan));
+  text-shadow: 0 0 1.2cqw color-mix(in srgb, var(--brand-blue) 70%, transparent);
+}
+.founding-badge img { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--brand-blue) 55%, transparent)); }
+.founding-hero {
+  background:
+    radial-gradient(80% 360px at 50% 0%, color-mix(in srgb, var(--brand-blue) 26%, transparent), transparent 72%),
+    radial-gradient(60% 260px at 85% 10%, color-mix(in srgb, var(--brand-cyan) 12%, transparent), transparent 70%);
+}
+.founding-title { font-family: "Barlow", system-ui, sans-serif; font-weight: 800; letter-spacing: 0.04em; line-height: 0.95; text-transform: uppercase; }
+.founding-slot { display: grid; place-items: center; aspect-ratio: 1; border-radius: 0.5rem; border: 1px solid var(--border); font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.founding-slot[data-state="member"] { border-color: color-mix(in srgb, var(--brand-cyan) 70%, transparent); color: var(--brand-cyan); background: color-mix(in srgb, var(--brand-blue) 16%, transparent); box-shadow: 0 0 10px -3px var(--brand-cyan); }
+.founding-slot[data-state="retired"] { opacity: 0.45; text-decoration: line-through; }
