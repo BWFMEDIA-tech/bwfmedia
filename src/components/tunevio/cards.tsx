@@ -1,3 +1,4 @@
+import { FoundingBadge } from "@/components/founding/FoundingBadge";
 import { StreamThumbnailImage } from "@/components/stream/StreamThumbnailImage";
 import { Link } from "@tanstack/react-router";
 import { Heart, MoreHorizontal, Music2, Pause, Play, Radio, Users } from "lucide-react";
@@ -374,7 +375,7 @@ export function ArtistCard({
     <CardShell className="p-3 text-center">
       <Link to="/artist/$id" params={{ id: artist.id }} className="block">
         <div className="relative"><Artwork src={artist.avatarUrl} alt={artist.name} rounded="rounded-full" className="aspect-square w-full" /><ArtistStatusBeacon userId={artist.id} className="bottom-2 right-2" /></div>
-        <p className="mt-3 truncate text-sm font-bold text-white">{artist.name}</p>
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-sm font-bold text-white"><span className="truncate">{artist.name}</span><FoundingBadge userId={artist.id} size="xs" /></p>
         <p className="mt-0.5 truncate text-xs text-white/50">
           {formatCount(artist.monthlyListeners)} plays
         </p>

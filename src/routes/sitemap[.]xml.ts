@@ -23,6 +23,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/off-the-block", changefreq: "weekly", priority: "0.8" },
           { path: "/videos", changefreq: "weekly", priority: "0.8" },
           { path: "/mic-drops", changefreq: "daily", priority: "0.8" },
+          { path: "/founding-100", changefreq: "daily", priority: "0.7" },
           { path: "/artists", changefreq: "weekly", priority: "0.8" },
           { path: "/events", changefreq: "weekly", priority: "0.7" },
           { path: "/pricing", changefreq: "monthly", priority: "0.7" },

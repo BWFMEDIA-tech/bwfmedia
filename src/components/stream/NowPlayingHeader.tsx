@@ -4,6 +4,7 @@ import { Music, Play, Pause, Radio, Disc3, Swords, Volume2, Mic, Clock, Trophy, 
 import { usePlayQueue } from "@/lib/usePlayQueue";
 import { supabase } from "@/integrations/supabase/client";
 import { RankBadge } from "@/components/rank/RankBadge";
+import { FoundingBadge } from "@/components/founding/FoundingBadge";
 import { SignedImg } from "@/components/ui/signed-img";
 import { useServerFn } from "@tanstack/react-start";
 import { advancePlayQueue } from "@/lib/play.functions";
@@ -259,7 +260,7 @@ export function NowPlayingHeader({
           <div className="truncate text-sm font-bold text-white sm:text-base">{title}</div>
           <div className="flex items-center gap-1.5 text-xs text-white/60 sm:text-sm">
             <span className="truncate">{artistName}</span>
-            <RankBadge userId={playing?.artist_user_id ?? livePerformer?.user_id ?? null} size="sm" />
+            <RankBadge userId={playing?.artist_user_id ?? livePerformer?.user_id ?? null} size="sm" /><FoundingBadge userId={playing?.artist_user_id ?? livePerformer?.user_id ?? null} size="sm" />
           </div>
 
           {/* Progress */}

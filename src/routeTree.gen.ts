@@ -31,6 +31,7 @@ import { Route as DmcaRouteImport } from './routes/dmca'
 import { Route as EarningsRouteImport } from './routes/earnings'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as Founding100RouteImport } from './routes/founding-100'
 import { Route as GoLiveRouteImport } from './routes/go-live'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HomeRouteImport } from './routes/home'
@@ -90,6 +91,7 @@ import { Route as AdminCertificationsRouteImport } from './routes/admin.certific
 import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
+import { Route as AdminFounding100RouteImport } from './routes/admin.founding-100'
 import { Route as AdminHostTiersRouteImport } from './routes/admin.host-tiers'
 import { Route as AdminLegalRouteImport } from './routes/admin.legal'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
@@ -299,6 +301,11 @@ const EventsRoute = EventsRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Founding100Route = Founding100RouteImport.update({
+  id: '/founding-100',
+  path: '/founding-100',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GoLiveRoute = GoLiveRouteImport.update({
@@ -597,6 +604,11 @@ const AdminDashboardRoute = AdminDashboardRouteImport.update({
 const AdminEventsRoute = AdminEventsRouteImport.update({
   id: '/events',
   path: '/events',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFounding100Route = AdminFounding100RouteImport.update({
+  id: '/founding-100',
+  path: '/founding-100',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminHostTiersRoute = AdminHostTiersRouteImport.update({
@@ -1137,6 +1149,7 @@ export interface FileRoutesByFullPath {
   '/earnings': typeof EarningsRoute
   '/events': typeof EventsRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/founding-100': typeof Founding100Route
   '/go-live': typeof GoLiveRoute
   '/help': typeof HelpRoute
   '/home': typeof HomeRoute
@@ -1195,6 +1208,7 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AdminContentRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/events': typeof AdminEventsRoute
+  '/admin/founding-100': typeof AdminFounding100Route
   '/admin/host-tiers': typeof AdminHostTiersRoute
   '/admin/legal': typeof AdminLegalRoute
   '/admin/login': typeof AdminLoginRoute
@@ -1318,6 +1332,7 @@ export interface FileRoutesByTo {
   '/earnings': typeof EarningsRoute
   '/events': typeof EventsRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/founding-100': typeof Founding100Route
   '/go-live': typeof GoLiveRoute
   '/help': typeof HelpRoute
   '/home': typeof HomeRoute
@@ -1375,6 +1390,7 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AdminContentRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/events': typeof AdminEventsRoute
+  '/admin/founding-100': typeof AdminFounding100Route
   '/admin/host-tiers': typeof AdminHostTiersRoute
   '/admin/legal': typeof AdminLegalRoute
   '/admin/login': typeof AdminLoginRoute
@@ -1501,6 +1517,7 @@ export interface FileRoutesById {
   '/earnings': typeof EarningsRoute
   '/events': typeof EventsRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/founding-100': typeof Founding100Route
   '/go-live': typeof GoLiveRoute
   '/help': typeof HelpRoute
   '/home': typeof HomeRoute
@@ -1559,6 +1576,7 @@ export interface FileRoutesById {
   '/admin/content': typeof AdminContentRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/events': typeof AdminEventsRoute
+  '/admin/founding-100': typeof AdminFounding100Route
   '/admin/host-tiers': typeof AdminHostTiersRoute
   '/admin/legal': typeof AdminLegalRoute
   '/admin/login': typeof AdminLoginRoute
@@ -1686,6 +1704,7 @@ export interface FileRouteTypes {
     | '/earnings'
     | '/events'
     | '/forgot-password'
+    | '/founding-100'
     | '/go-live'
     | '/help'
     | '/home'
@@ -1744,6 +1763,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/dashboard'
     | '/admin/events'
+    | '/admin/founding-100'
     | '/admin/host-tiers'
     | '/admin/legal'
     | '/admin/login'
@@ -1867,6 +1887,7 @@ export interface FileRouteTypes {
     | '/earnings'
     | '/events'
     | '/forgot-password'
+    | '/founding-100'
     | '/go-live'
     | '/help'
     | '/home'
@@ -1924,6 +1945,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/dashboard'
     | '/admin/events'
+    | '/admin/founding-100'
     | '/admin/host-tiers'
     | '/admin/legal'
     | '/admin/login'
@@ -2049,6 +2071,7 @@ export interface FileRouteTypes {
     | '/earnings'
     | '/events'
     | '/forgot-password'
+    | '/founding-100'
     | '/go-live'
     | '/help'
     | '/home'
@@ -2107,6 +2130,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/dashboard'
     | '/admin/events'
+    | '/admin/founding-100'
     | '/admin/host-tiers'
     | '/admin/legal'
     | '/admin/login'
@@ -2233,6 +2257,7 @@ export interface RootRouteChildren {
   EarningsRoute: typeof EarningsRoute
   EventsRoute: typeof EventsRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  Founding100Route: typeof Founding100Route
   GoLiveRoute: typeof GoLiveRoute
   HelpRoute: typeof HelpRoute
   HomeRoute: typeof HomeRoute
@@ -2487,6 +2512,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/founding-100': {
+      id: '/founding-100'
+      path: '/founding-100'
+      fullPath: '/founding-100'
+      preLoaderRoute: typeof Founding100RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/go-live': {
@@ -2900,6 +2932,13 @@ declare module '@tanstack/react-router' {
       path: '/events'
       fullPath: '/admin/events'
       preLoaderRoute: typeof AdminEventsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/founding-100': {
+      id: '/admin/founding-100'
+      path: '/founding-100'
+      fullPath: '/admin/founding-100'
+      preLoaderRoute: typeof AdminFounding100RouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/host-tiers': {
@@ -3620,6 +3659,7 @@ interface AdminRouteChildren {
   AdminContentRoute: typeof AdminContentRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
   AdminEventsRoute: typeof AdminEventsRoute
+  AdminFounding100Route: typeof AdminFounding100Route
   AdminHostTiersRoute: typeof AdminHostTiersRoute
   AdminLegalRoute: typeof AdminLegalRoute
   AdminLoginRoute: typeof AdminLoginRoute
@@ -3660,6 +3700,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminContentRoute: AdminContentRoute,
   AdminDashboardRoute: AdminDashboardRoute,
   AdminEventsRoute: AdminEventsRoute,
+  AdminFounding100Route: AdminFounding100Route,
   AdminHostTiersRoute: AdminHostTiersRoute,
   AdminLegalRoute: AdminLegalRoute,
   AdminLoginRoute: AdminLoginRoute,
@@ -3797,6 +3838,7 @@ const rootRouteChildren: RootRouteChildren = {
   EarningsRoute: EarningsRoute,
   EventsRoute: EventsRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  Founding100Route: Founding100Route,
   GoLiveRoute: GoLiveRoute,
   HelpRoute: HelpRoute,
   HomeRoute: HomeRoute,

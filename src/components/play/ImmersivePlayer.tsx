@@ -13,6 +13,7 @@ import { useMyVote, type PlayTrack } from "@/lib/usePlayQueue";
 import { votePlayTrack, advancePlayQueue, playTrackNow, reorderPlayQueue, deletePlayTrack } from "@/lib/play.functions";
 import { castBattleVote } from "@/lib/battles.functions";
 import { RankBadge } from "@/components/rank/RankBadge";
+import { FoundingBadge } from "@/components/founding/FoundingBadge";
 import {
   DndContext, closestCenter, PointerSensor, KeyboardSensor,
   useSensor, useSensors, type DragEndEvent,
@@ -898,7 +899,7 @@ export function ImmersivePlayer({
               <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/70">
                 <span className="truncate">{track.artist_name}</span>
                 <BadgeCheck className="h-4 w-4 text-[#00E6FF]" />
-                <RankBadge userId={track.artist_user_id} size="md" />
+                <RankBadge userId={track.artist_user_id} size="md" /><FoundingBadge userId={track.artist_user_id} size="md" />
               </p>
 
               <div className="mt-2 flex items-center gap-1.5">
@@ -1247,7 +1248,7 @@ export function ImmersivePlayer({
                     <div className="truncate font-semibold">{t.title}</div>
                     <div className="flex items-center gap-1 text-[10px] text-white/50">
                       <span className="truncate">{t.artist_name}</span>
-                      <RankBadge userId={t.artist_user_id} size="xs" />
+                      <RankBadge userId={t.artist_user_id} size="xs" /><FoundingBadge userId={t.artist_user_id} size="xs" />
                     </div>
                   </div>
                   <span className="font-black text-[#0000FF]">{t.score}</span>
@@ -1295,7 +1296,7 @@ function UpNextPreview({ next, secondsUntil }: { next: PlayTrack; secondsUntil: 
         </div>
         <div className="flex items-center gap-1 text-[11px] text-white/60">
           <span className="truncate">{next.artist_name}</span>
-          <RankBadge userId={next.artist_user_id} size="xs" />
+          <RankBadge userId={next.artist_user_id} size="xs" /><FoundingBadge userId={next.artist_user_id} size="xs" />
         </div>
       </div>
     </div>
@@ -1349,7 +1350,7 @@ function QueueItem({
         </div>
         <div className="flex items-center gap-1 text-[10px] text-white/50">
           <span className="truncate">{track.artist_name}</span>
-          <RankBadge userId={track.artist_user_id} size="xs" />
+          <RankBadge userId={track.artist_user_id} size="xs" /><FoundingBadge userId={track.artist_user_id} size="xs" />
         </div>
       </div>
       {isHost && (

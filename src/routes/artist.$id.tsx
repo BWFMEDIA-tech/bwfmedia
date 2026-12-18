@@ -25,6 +25,7 @@ import { hasArtistTools } from "@/lib/artist-navigation";
 import { usePlayer } from "@/lib/player-context";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { RankBadge, RankBadgeCollection } from "@/components/rank/RankBadge";
+import { FoundingBadge } from "@/components/founding/FoundingBadge";
 import { getMyTrackLikes, toggleTrackLike } from "@/lib/track-likes.functions";
 import { PLAY_COUNT_EVENT } from "@/lib/player-context";
 import {
@@ -309,6 +310,7 @@ function HeroBanner({
           <div className="flex items-center gap-3">
             <h1 className="artist-header-name">{artist.name}</h1>
             <RankBadge userId={artist.id} size="xl" />
+            <FoundingBadge userId={artist.id} size="xl" />
           </div>
           <FollowCounts artistId={artist.id} />
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">

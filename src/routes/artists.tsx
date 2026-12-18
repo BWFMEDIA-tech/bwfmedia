@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ArtistStatusBeacon } from "@/components/artist/ArtistStatusBeacon";
+import { FoundingBadge } from "@/components/founding/FoundingBadge";
 import { useAuth } from "@/lib/auth-context";
 import { toggleArtistFollow, listFollowedArtistIds } from "@/lib/artist-follows.functions";
 import { getArtistsDirectory, type ArtistDirectoryItem } from "@/lib/artists-directory.functions";
@@ -217,7 +218,7 @@ function ArtistDirectoryCard({
         )}
       </Link>
       <Link to="/artist/$id" params={{ id: a.publicId }} className="mt-4 block w-full">
-        <h2 className="truncate text-base font-semibold group-hover:text-primary">{a.name}</h2>
+        <h2 className="flex items-center justify-center gap-1.5 text-base font-semibold group-hover:text-primary"><span className="truncate">{a.name}</span><FoundingBadge userId={a.id} size="sm" /></h2>
         {a.username && <p className="truncate text-xs text-muted-foreground">@{a.username}</p>}
         {a.genres.length > 0 && (
           <p className="mt-1 truncate text-xs text-muted-foreground">{a.genres.slice(0, 3).join(" / ")}</p>

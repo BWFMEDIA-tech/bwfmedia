@@ -27,6 +27,7 @@ import { PlayerProvider } from "@/lib/player-context";
 import { APPEARANCE_BOOT_SCRIPT } from "@/lib/app-preferences";
 import { PreferencesSync } from "@/components/site/PreferencesSync";
 import { AppBadgeSync } from "@/components/site/AppBadgeSync";
+import { FoundingInvite } from "@/components/founding/FoundingInvite";
 import { GlobalPlayer } from "@/components/player/GlobalPlayer";
 import { VideoSessionProvider } from "@/lib/video-session";
 import { VideoMiniPlayer } from "@/components/player/VideoMiniPlayer";
@@ -179,6 +180,7 @@ function RootComponent() {
           <MediaSessionSync />
           <PreferencesSync />
           <AppBadgeSync />
+          <FoundingInvite />
         <ArtistStatusProvider>
         <RealtimeHealthBanner />
         {isChrome && <SiteHeader />}

@@ -5,6 +5,7 @@ import { Search as SearchIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getArtistsDirectory } from "@/lib/artists-directory.functions";
+import { FoundingBadge } from "@/components/founding/FoundingBadge";
 
 const artistsQuery = queryOptions({
   queryKey: ["artists-directory"],
@@ -77,7 +78,7 @@ function SearchPage() {
               <AvatarFallback>{a.name.slice(0, 2).toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 w-full">
-              <div className="truncate text-sm font-medium text-foreground">{a.name}</div>
+              <div className="flex items-center justify-center gap-1 text-sm font-medium text-foreground"><span className="truncate">{a.name}</span><FoundingBadge userId={a.id} size="xs" /></div>
               <div className="truncate text-xs text-muted-foreground">
                 {a.location || (a.genres?.[0] ?? "Artist")}
               </div>

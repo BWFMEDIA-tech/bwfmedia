@@ -5,6 +5,7 @@ import { Crown, Trophy, Medal, Search, Flame, Swords, ThumbsUp, Disc3, Sparkles,
 import { Input } from "@/components/ui/input";
 import { SignedImg } from "@/components/ui/signed-img";
 import { getArtistLeaderboard, type LeaderboardEntry } from "@/lib/leaderboard.functions";
+import { FoundingBadge } from "@/components/founding/FoundingBadge";
 import { getStreakMilestone } from "@/lib/artist-titles";
 
 const leaderboardQuery = queryOptions({
@@ -288,8 +289,9 @@ function PodiumCard({ entry }: { entry: LeaderboardEntry }) {
             </div>
           </div>
           <div className="min-w-0 flex-1">
-            <div className={`truncate font-black ${isFirst ? "text-2xl" : "text-xl"}`}>
-              {entry.name}
+            <div className={`flex items-center gap-2 font-black ${isFirst ? "text-2xl" : "text-xl"}`}>
+              <span className="truncate">{entry.name}</span>
+              <FoundingBadge userId={entry.userId} size="sm" />
             </div>
             {entry.username && (
               <div className="truncate text-xs text-white/40">@{entry.username}</div>
@@ -399,7 +401,7 @@ function LeaderRow({ entry }: { entry: LeaderboardEntry }) {
             )}
           </div>
           <div className="min-w-0">
-            <div className="truncate font-bold">{entry.name}</div>
+            <div className="flex items-center gap-1.5 font-bold"><span className="truncate">{entry.name}</span><FoundingBadge userId={entry.userId} size="xs" /></div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-white/40">
               {entry.username && <span className="truncate">@{entry.username}</span>}
               <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-semibold text-white/70">

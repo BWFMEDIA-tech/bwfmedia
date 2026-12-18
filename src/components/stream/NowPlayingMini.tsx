@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Music, Play, Pause, Volume2 } from "lucide-react";
 import { usePlayQueue } from "@/lib/usePlayQueue";
 import { RankBadge } from "@/components/rank/RankBadge";
+import { FoundingBadge } from "@/components/founding/FoundingBadge";
 import { SignedImg } from "@/components/ui/signed-img";
 
 /**
@@ -56,7 +57,7 @@ export function NowPlayingMini({ streamId }: { streamId: string | null }) {
           <div className="truncate text-sm font-bold text-white">{playing.title}</div>
           <div className="flex items-center gap-1.5 text-xs text-white/60">
             <span className="truncate">{playing.artist_name}</span>
-            <RankBadge userId={playing.artist_user_id} size="xs" />
+            <RankBadge userId={playing.artist_user_id} size="xs" /><FoundingBadge userId={playing.artist_user_id} size="xs" />
           </div>
         </div>
         {playing.audio_url && (

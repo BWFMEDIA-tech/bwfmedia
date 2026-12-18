@@ -15,6 +15,7 @@ export const ASSISTANT_ROUTES: Record<string, string> = {
   "/upload": "Upload",
   "/videos": "Music videos",
   "/mic-drops": "Mic Drop Gallery",
+  "/founding-100": "Founding 100 Artists",
   "/go-live": "Go Live",
   "/broadcast": "Broadcast",
   "/stream-studio": "Stream Studio",

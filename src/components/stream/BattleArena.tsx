@@ -14,6 +14,7 @@ import { getBattleRoomState, getMyBattleRoomState } from "@/lib/battle-engine.fu
 import { validateVoteTotals } from "@/lib/vote-math";
 import { BattleHostControls } from "./BattleHostControls";
 import { RankBadge } from "@/components/rank/RankBadge";
+import { FoundingBadge } from "@/components/founding/FoundingBadge";
 import { AddProfileTrackDialog } from "@/components/settings/AddProfileTrackDialog";
 import { useSignedAudioUrl } from "@/lib/useSignedAudio";
 import { Volume2 } from "lucide-react";
@@ -917,7 +918,7 @@ function ArtistSide({
         ) : (
           <span className="inline-flex items-center gap-1.5">
             {name}
-            <RankBadge userId={artistId ?? null} size="sm" />
+            <RankBadge userId={artistId ?? null} size="sm" /><FoundingBadge userId={artistId ?? null} size="sm" />
           </span>
         )}
       </div>
