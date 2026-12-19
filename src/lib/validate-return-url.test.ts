@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { validateReturnUrl } from "./validate-return-url";
 
 describe("validateReturnUrl", () => {
+  it("accepts the app portal (app.tunevio.com)", () => {
+    expect(validateReturnUrl("https://app.tunevio.com/checkout/return?session_id=cs_x")).toBe(
+      "https://app.tunevio.com/checkout/return?session_id=cs_x",
+    );
+  });
   it("accepts the production domain (tunevio.com) — Stripe return URLs", () => {
     expect(validateReturnUrl("https://tunevio.com/checkout/return?session_id=cs_x")).toBe(
       "https://tunevio.com/checkout/return?session_id=cs_x",

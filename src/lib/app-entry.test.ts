@@ -3,19 +3,16 @@ import { APP_ENTRY_SESSION_TIMEOUT_MS, appEntryDestination, readSignedInWithin }
 
 describe("app opening destination", () => {
   it("opens Sign In for first-time signed-out native users", () => {
-    expect(appEntryDestination(true, false, false)).toBe("/login");
+    expect(appEntryDestination(true, false)).toBe("/login");
   });
   it("preserves Home for signed-in native users", () => {
-    expect(appEntryDestination(true, true, false)).toBe("/home");
+    expect(appEntryDestination(true, true)).toBe("/home");
   });
-  it("keeps the public landing page for first-time website visitors", () => {
-    expect(appEntryDestination(false, false, false)).toBeNull();
-  });
-  it("preserves website sign-in for returning signed-out account holders", () => {
-    expect(appEntryDestination(false, false, true)).toBe("/login");
+  it("never sends signed-out website visitors to Sign In automatically", () => {
+    expect(appEntryDestination(false, false)).toBeNull();
   });
   it("preserves Home for signed-in website visitors", () => {
-    expect(appEntryDestination(false, true, true)).toBe("/home");
+    expect(appEntryDestination(false, true)).toBe("/home");
   });
 });
 describe("app opening never stalls on the session read", () => {

@@ -343,3 +343,10 @@
 - [x] Membership records with permanent numbers 001-100, admin-only approval, revoked numbers retired forever (owner's choice)
 - [x] Founding 100 page with counter, members, all 100 numbers and application; admin section; badge beside artist names; one-time invitation for artists
 - [ ] Owner: publish, then approve a first artist from Admin > Founding 100 and check the badge on their profile; the invitation pop-up and a real application were not tested with an artist account
+
+## Website and app addresses (Dec 19)
+- [x] tunevio.com and www stay the public website with no automatic Sign In; Sign In and Join there open app.tunevio.com
+- [x] app.tunevio.com opens Sign In when signed out and the member's dashboard when signed in
+- [ ] Owner: in Project Settings > Domains, unset tunevio.com as primary, otherwise app.tunevio.com keeps forwarding to tunevio.com
+- [ ] Owner: publish, then check both addresses in a private Safari tab and try Apple sign-in on app.tunevio.com
+

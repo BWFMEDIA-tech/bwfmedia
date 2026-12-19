@@ -13,6 +13,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { accountEntryHref } from "@/lib/app-host";
+import { isNativeApp } from "@/lib/native-app";
 import { ArtistMarquee } from "@/components/tunevio/ArtistMarquee";
 import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
 import heroRapperPoster from "@/assets/hero-rapper-poster.jpg.asset.json";
@@ -149,6 +151,13 @@ function useRevealOnScroll(rootMargin = "-80px") {
   return { ref, shown };
 }
 
+/** Sign In and Join open on the app portal when the page is viewed on the public website. */
+function useAccountHref() {
+  const [host, setHost] = useState<{ hostname: string; native: boolean } | null>(null);
+  useEffect(() => setHost({ hostname: window.location.hostname, native: isNativeApp() }), []);
+  return (path: string) => (host ? accountEntryHref(path, host.hostname, host.native) : path);
+}
+
 function trackCta(label: string) {
   try {
     (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq?.(
@@ -251,6 +260,7 @@ const steps = [
 ];
 
 export function LandingPage() {
+  const account = useAccountHref();
   const { ref: posterRef, shown: posterShown } = useRevealOnScroll();
   const { ref: battleRef, shown: battleShown } = useRevealOnScroll();
   const { ref: showcaseRef, shown: showcaseShown } = useRevealOnScroll();
@@ -277,13 +287,13 @@ export function LandingPage() {
         </a>
         <nav className="flex items-center gap-2 sm:gap-3" aria-label="Account">
           <Button asChild variant="outline" className="welcome-action"><a
-            href="/login"
+            href={account("/login")}
             className="rounded-full border border-foreground/15 px-4 py-2 text-xs sm:text-sm font-semibold text-foreground/80 hover:text-foreground hover:border-foreground/40 transition-colors"
           >
             Sign In
           </a></Button>
           <Button asChild variant="outline" className="welcome-action"><a
-            href="/signup"
+            href={account("/signup")}
             onClick={() => trackCta("header-signup")}
             className="rounded-full bg-foreground px-4 py-2 text-xs sm:text-sm font-semibold text-background hover:bg-foreground/85 transition-colors"
           >
@@ -344,7 +354,7 @@ export function LandingPage() {
             className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3"
           >
             <Button asChild variant="outline" className="welcome-action"><a
-              href="/signup"
+              href={account("/signup")}
               onClick={() => trackCta("hero-join")}
               className="welcome-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 font-semibold text-foreground hover:bg-primary/85 transition-colors"
             >
@@ -413,7 +423,7 @@ export function LandingPage() {
                   ))}
                 </ul>
                 <Button asChild className="welcome-action welcome-primary mt-6 h-auto"><a
-                  href={role.href}
+                  href={account(role.href)}
                   onClick={() => trackCta(`role-${role.title.toLowerCase()}`)}
                   className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background hover:bg-foreground/85 transition-colors"
                 >
@@ -651,7 +661,7 @@ export function LandingPage() {
           </div>
           <div className="mt-12 text-center">
             <Button asChild variant="outline" className="welcome-action"><a
-              href="/signup"
+              href={account("/signup")}
               onClick={() => trackCta("footer-join")}
               className="welcome-primary inline-flex items-center justify-center gap-2 rounded-full bg-primary px-10 py-4 font-semibold text-foreground hover:bg-primary/85 transition-colors"
             >

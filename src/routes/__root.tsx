@@ -84,7 +84,7 @@ export const Route = createRootRoute({
       { children: APPEARANCE_BOOT_SCRIPT },
       {
         // Marks the app shell before first paint so the welcome page never flashes inside it.
-        children: `try{var w=window;if((w.webkit&&w.webkit.messageHandlers&&w.webkit.messageHandlers.bridge)||w.androidBridge||/TunevioApp/i.test(navigator.userAgent))document.documentElement.classList.add('native-app');if(/^app\./i.test(location.hostname)&&location.pathname==='/'){document.documentElement.classList.add('native-app');location.replace('/home'+location.search)}}catch(e){}`,
+        children: `try{var w=window;if((w.webkit&&w.webkit.messageHandlers&&w.webkit.messageHandlers.bridge)||w.androidBridge||/TunevioApp/i.test(navigator.userAgent))document.documentElement.classList.add('native-app');if(/^app\./i.test(location.hostname)&&location.pathname==='/'){document.documentElement.classList.add('native-app');var m=false;try{for(var i=0;i<localStorage.length;i++){if(/^sb-.+-auth-token/.test(localStorage.key(i)||'')){m=true;break}}}catch(e){}if(!m)location.replace('/login'+location.search)}}catch(e){}`,
       },
       {
         children: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1448122316522268');fbq('track','PageView');`,

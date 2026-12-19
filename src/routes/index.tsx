@@ -5,10 +5,12 @@ import { LandingPage } from "@/components/tunevio/LandingPage";
 import { isNativeApp } from "@/lib/native-app";
 import { appEntryDestination, readSignedInWithin } from "@/lib/app-entry";
 import { isAppHost } from "@/lib/app-host";
+import { accountLoginDestination } from "@/lib/account-access";
 import heroRapperPoster from "@/assets/hero-rapper-poster.jpg.asset.json";
 
 const subscribeNative = () => () => {};
 const serverNativeSnapshot = () => false;
+const onAppPortal = () => isAppHost(window.location.hostname);
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,27 +44,35 @@ function Index() {
   const nav = useNavigate();
   const native = useSyncExternalStore(subscribeNative, isNativeApp, serverNativeSnapshot);
 
-  // Native visitors skip the welcome page. Website account routing stays intact.
+  const portal = useSyncExternalStore(subscribeNative, onAppPortal, serverNativeSnapshot);
+
+  // Native visitors skip the welcome page. The public website never forces Sign In.
   useEffect(() => {
     let cancelled = false;
-    if (isAppHost(window.location.hostname)) {
-      nav({ to: "/home", replace: true });
-      return;
+    const readSignedIn = () => readSignedInWithin(async () => !!(await supabase.auth.getSession()).data.session);
+    if (onAppPortal()) {
+      // App portal: members go to their dashboard, everyone else to Sign In.
+      // Full page loads so the opening-screen marker never carries into the app.
+      void readSignedIn().then(async (signedIn) => {
+        if (cancelled) return;
+        if (!signedIn) return window.location.replace("/login" + window.location.search);
+        let roles: string[] = [];
+        try {
+          const { data: auth } = await supabase.auth.getSession();
+          const userId = auth.session?.user.id;
+          if (userId) {
+            const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+            roles = (data ?? []).map((r) => r.role);
+          }
+        } catch { /* Role lookup is navigation only; Home is the safe default. */ }
+        if (!cancelled) window.location.replace(accountLoginDestination(roles));
+      });
+      return () => { cancelled = true; };
     }
     // A slow or failed session read counts as signed out so launch never stalls.
-    void readSignedInWithin(async () => !!(await supabase.auth.getSession()).data.session).then((signedIn) => {
+    void readSignedIn().then((signedIn) => {
       if (cancelled) return;
-      if (signedIn) {
-        nav({ to: "/home", replace: true });
-        return;
-      }
-      let hasAccount = false;
-      try {
-        hasAccount = window.localStorage.getItem("tunevio:has-account") === "1";
-      } catch {
-        hasAccount = false;
-      }
-      const destination = appEntryDestination(isNativeApp(), false, hasAccount);
+      const destination = appEntryDestination(isNativeApp(), signedIn);
       if (destination) nav({ to: destination, replace: true });
     });
     return () => {
@@ -70,7 +80,7 @@ function Index() {
     };
   }, [nav]);
 
-  return native ? <NativeOpening /> : <LandingPage />;
+  return native || portal ? <NativeOpening /> : <LandingPage />;
 }
 
 /** The shell owns the single visible logo while this route resolves the session. */

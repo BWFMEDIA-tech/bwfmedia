@@ -1,7 +1,8 @@
 /** Opening destination only; this does not grant access or change authentication. */
-export function appEntryDestination(native: boolean, signedIn: boolean, hasAccount: boolean): "/home" | "/login" | null {
+export function appEntryDestination(native: boolean, signedIn: boolean): "/home" | "/login" | null {
   if (signedIn) return "/home";
-  return native || hasAccount ? "/login" : null;
+  // The public website never sends a signed-out visitor to Sign In on its own.
+  return native ? "/login" : null;
 }
 /** Longest the opening screen waits for the saved session before moving on. */
 export const APP_ENTRY_SESSION_TIMEOUT_MS = 1500;

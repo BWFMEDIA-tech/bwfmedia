@@ -3,6 +3,8 @@ const ALLOWED_HOSTS = [
   // window.location.origin, which is https://tunevio.com in production).
   'tunevio.com',
   'www.tunevio.com',
+  // App portal: members check out from here too.
+  'app.tunevio.com',
   // Legacy / alternate branding domains still pointed at this app.
   'bwfmedia.company',
   'www.bwfmedia.company',
