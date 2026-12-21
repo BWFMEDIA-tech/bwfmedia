@@ -2772,6 +2772,7 @@ export type Database = {
           genre: string | null
           id: string
           link: string | null
+          member_type: string
           membership_number: number | null
           status: string
           updated_at: string
@@ -2788,6 +2789,7 @@ export type Database = {
           genre?: string | null
           id?: string
           link?: string | null
+          member_type?: string
           membership_number?: number | null
           status?: string
           updated_at?: string
@@ -2803,6 +2805,7 @@ export type Database = {
           genre?: string | null
           id?: string
           link?: string | null
+          member_type?: string
           membership_number?: number | null
           status?: string
           updated_at?: string
@@ -8184,10 +8187,20 @@ export type Database = {
           new_balance: number
         }[]
       }
-      admin_add_founding_artist: {
-        Args: { _artist_id: string; _note?: string; _number?: number }
-        Returns: number
-      }
+      admin_add_founding_artist:
+        | {
+            Args: { _artist_id: string; _note?: string; _number?: number }
+            Returns: number
+          }
+        | {
+            Args: {
+              _artist_id: string
+              _member_type: string
+              _note: string
+              _number: number
+            }
+            Returns: number
+          }
       admin_get_legal_document: { Args: { _slug: string }; Returns: Json }
       admin_list_legal_documents: {
         Args: Record<PropertyKey, never>
@@ -8217,15 +8230,26 @@ export type Database = {
         Returns: undefined
       }
       agree_battle_genre: { Args: { _match_id: string }; Returns: boolean }
-      apply_founding_artist: {
-        Args: {
-          _artist_name: string
-          _bio: string
-          _genre: string
-          _link: string
-        }
-        Returns: string
-      }
+      apply_founding_artist:
+        | {
+            Args: {
+              _artist_name: string
+              _bio: string
+              _genre: string
+              _link: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _artist_name: string
+              _bio: string
+              _genre: string
+              _link: string
+              _member_type: string
+            }
+            Returns: string
+          }
       approve_release_takedown: { Args: { _release_id: string }; Returns: Json }
       assign_host_tier: {
         Args: {
@@ -8407,6 +8431,10 @@ export type Database = {
         Returns: undefined
       }
       founding_pick_number: { Args: { _number: number }; Returns: number }
+      founding_type_allowed: {
+        Args: { _type: string; _uid: string }
+        Returns: boolean
+      }
       freestyle_deadline_tick: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -8469,6 +8497,19 @@ export type Database = {
           artist_id: string
           avatar_url: string
           genre: string
+          membership_number: number
+          name: string
+          public_id: string
+          state: string
+        }[]
+      }
+      get_founding_members: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          artist_id: string
+          avatar_url: string
+          genre: string
+          member_type: string
           membership_number: number
           name: string
           public_id: string

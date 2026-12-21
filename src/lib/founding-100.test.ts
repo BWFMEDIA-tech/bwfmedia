@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildFoundingSlots, formatFoundingNumber, foundingRemaining, shouldInviteToFounding, FOUNDING_TOTAL, type FoundingMember } from "./founding-100";
+import { buildFoundingSlots, formatFoundingNumber, foundingRemaining, shouldInviteToFounding, defaultFoundingType, foundingTooltip, foundingTypeAllowed, FOUNDING_MEMBER_TYPES, FOUNDING_TOTAL, type FoundingMember } from "./founding-100";
 
-const member = (number: number): FoundingMember => ({ number, artistId: `a${number}`, publicId: `p${number}`, name: `Artist ${number}`, avatarUrl: null, genre: null });
+const member = (number: number): FoundingMember => ({ number, artistId: `a${number}`, publicId: `p${number}`, name: `Artist ${number}`, avatarUrl: null, genre: null, memberType: "artist" });
 
 describe("Founding 100", () => {
   it("formats numbers as 001/100 through 100/100", () => {
@@ -24,10 +24,27 @@ describe("Founding 100", () => {
     expect(slots[0]?.state).toBe("member");
   });
 
-  it("invites only artists without an application while numbers remain", () => {
-    const base = { isArtist: true, hasApplication: false, remaining: 5, dismissed: false };
+  it("is open to artists, listeners, DJs, hosts and labels", () => {
+    expect([...FOUNDING_MEMBER_TYPES].sort()).toEqual(["artist", "dj", "host", "label", "listener"]);
+    expect(foundingTooltip("dj")).toBe("Official Tunevio Founding 100 DJ – One of the first 100 members to join the Tunevio movement.");
+  });
+
+  it("lets a listener apply without an artist profile but not claim to be an artist or host", () => {
+    const listener = ["member", "listener"];
+    expect(defaultFoundingType(listener)).toBe("listener");
+    expect(foundingTypeAllowed("listener", listener)).toBe(true);
+    expect(foundingTypeAllowed("dj", listener)).toBe(true);
+    expect(foundingTypeAllowed("label", listener)).toBe(true);
+    expect(foundingTypeAllowed("artist", listener)).toBe(false);
+    expect(foundingTypeAllowed("host", listener)).toBe(false);
+    expect(foundingTypeAllowed("host", ["host"])).toBe(true);
+    expect(defaultFoundingType(["artist", "host"])).toBe("artist");
+  });
+
+  it("invites any signed-in member without an application while numbers remain", () => {
+    const base = { signedIn: true, hasApplication: false, remaining: 5, dismissed: false };
     expect(shouldInviteToFounding(base)).toBe(true);
-    expect(shouldInviteToFounding({ ...base, isArtist: false })).toBe(false);
+    expect(shouldInviteToFounding({ ...base, signedIn: false })).toBe(false);
     expect(shouldInviteToFounding({ ...base, hasApplication: true })).toBe(false);
     expect(shouldInviteToFounding({ ...base, remaining: 0 })).toBe(false);
     expect(shouldInviteToFounding({ ...base, dismissed: true })).toBe(false);

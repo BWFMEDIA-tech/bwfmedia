@@ -533,6 +533,13 @@
       "when": 1797556817721,
       "tag": "0075_founding_100_artists",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1797886413775,
+      "tag": "0076_founding_100_all_member_types",
+      "breakpoints": true
     }
   ]
 }

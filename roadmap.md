@@ -350,3 +350,11 @@
 - [ ] Owner: in Project Settings > Domains, unset tunevio.com as primary, otherwise app.tunevio.com keeps forwarding to tunevio.com
 - [ ] Owner: publish, then check both addresses in a private Safari tab and try Apple sign-in on app.tunevio.com
 
+## Founding 100 for every member type (Dec 21)
+- [x] Listeners, DJs, hosts and labels can apply and be approved alongside artists; badge, page, invitation and admin section show each member's type
+- [ ] Owner decision: one shared set of 100 numbers (built) or 100 per group
+- [ ] Owner decision: the badge artwork itself still reads "FOUNDING 100 ARTIST"; supply or approve a "MEMBER" version for non-artists
+
+## Google Play listing (Dec 20)
+- [ ] Google Play app icon (512x512), feature graphic (1024x500) and phone screenshots saved to Files
+- [ ] Owner: an Android app does not exist yet (only iPhone is built); Play subscriptions need that app plus a Google Play developer account

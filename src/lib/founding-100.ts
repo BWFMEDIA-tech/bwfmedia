@@ -1,7 +1,29 @@
-/** Founding 100 Artist program: shared rules and wording. Numbers come only from the database. */
+/** Founding 100 program: shared rules and wording. Numbers come only from the database. */
 export const FOUNDING_TOTAL = 100;
-export const FOUNDING_TOOLTIP =
-  "Official Tunevio Founding 100 Artist – One of the first 100 artists to join the Tunevio movement.";
+/** Everyone who can hold a Founding 100 number. Mirrors the member_type check in the database. */
+export const FOUNDING_MEMBER_TYPES = ["artist", "listener", "dj", "host", "label"] as const;
+export type FoundingMemberType = (typeof FOUNDING_MEMBER_TYPES)[number];
+export const FOUNDING_TYPE_LABEL: Record<FoundingMemberType, string> = {
+  artist: "Artist", listener: "Listener", dj: "DJ", host: "Host", label: "Label",
+};
+export function isFoundingMemberType(value: unknown): value is FoundingMemberType {
+  return typeof value === "string" && (FOUNDING_MEMBER_TYPES as readonly string[]).includes(value);
+}
+export function foundingTooltip(type: FoundingMemberType): string {
+  return `Official Tunevio Founding 100 ${FOUNDING_TYPE_LABEL[type]} – One of the first 100 members to join the Tunevio movement.`;
+}
+/** The type offered first on the application, from the roles the account already has. */
+export function defaultFoundingType(roles: readonly string[]): FoundingMemberType {
+  if (roles.includes("artist")) return "artist";
+  if (roles.includes("host")) return "host";
+  return "listener";
+}
+/** Artist and host applications need that role on the account; the database enforces the same rule. */
+export function foundingTypeAllowed(type: FoundingMemberType, roles: readonly string[]): boolean {
+  if (type === "artist") return roles.includes("artist");
+  if (type === "host") return roles.includes("host");
+  return true;
+}
 export const FOUNDING_STATUSES = ["pending", "approved", "rejected", "revoked"] as const;
 export type FoundingStatus = (typeof FOUNDING_STATUSES)[number];
 
@@ -12,6 +34,7 @@ export type FoundingMember = {
   name: string;
   avatarUrl: string | null;
   genre: string | null;
+  memberType: FoundingMemberType;
 };
 /** A number that was issued and is no longer held; it is never given out again. */
 export type FoundingList = { members: FoundingMember[]; retired: number[] };
@@ -46,9 +69,9 @@ export function foundingInviteKey(userId: string): string {
   return `tunevio:founding-100-invite:${userId}`;
 }
 
-/** Only artists with no application see the invitation, and only while numbers remain. */
+/** Any signed-in member with no application sees the invitation, and only while numbers remain. */
 export function shouldInviteToFounding(input: {
-  isArtist: boolean; hasApplication: boolean; remaining: number; dismissed: boolean;
+  signedIn: boolean; hasApplication: boolean; remaining: number; dismissed: boolean;
 }): boolean {
-  return input.isArtist && !input.hasApplication && input.remaining > 0 && !input.dismissed;
+  return input.signedIn && !input.hasApplication && input.remaining > 0 && !input.dismissed;
 }

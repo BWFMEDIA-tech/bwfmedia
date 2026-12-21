@@ -8,9 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth-context";
-import { getArtistsDirectory } from "@/lib/artists-directory.functions";
-import { adminAddFoundingArtist, adminDecideFounding, adminListFounding } from "@/lib/founding-100.functions";
-import { formatFoundingNumber, FOUNDING_TOTAL } from "@/lib/founding-100";
+import { adminAddFoundingArtist, adminDecideFounding, adminListFounding, adminSearchFoundingCandidates } from "@/lib/founding-100.functions";
+import { formatFoundingNumber, foundingTypeAllowed, isFoundingMemberType, FOUNDING_MEMBER_TYPES, FOUNDING_TOTAL, FOUNDING_TYPE_LABEL, type FoundingMemberType } from "@/lib/founding-100";
 
 export const Route = createFileRoute("/admin/founding-100")({
   head: () => ({ meta: [{ title: "Founding 100 — Admin" }, { name: "robots", content: "noindex" },
@@ -33,6 +32,8 @@ const TABS = [
 type Tab = (typeof TABS)[number]["key"];
 const ACTION_LABEL: Record<string, string> = { applied: "Applied", approve: "Approved", reject: "Rejected", revoke: "Revoked", restore: "Restored", added: "Added by admin" };
 
+const typeLabel = (value: unknown) => FOUNDING_TYPE_LABEL[isFoundingMemberType(value) ? value : "artist"];
+
 function parseNumber(value: string): number | null | "invalid" {
   const t = value.trim();
   if (!t) return null;
@@ -54,9 +55,12 @@ function AdminFounding() {
   const [busy, setBusy] = useState<string | null>(null);
   const [addQ, setAddQ] = useState("");
   const [addNumber, setAddNumber] = useState("");
+  const [addType, setAddType] = useState<FoundingMemberType>("artist");
+  const searchFn = useServerFn(adminSearchFoundingCandidates);
 
   const data = useQuery({ queryKey: ["admin-founding-100"], queryFn: () => listFn(), enabled: isAdmin });
-  const directory = useQuery({ queryKey: ["artists-directory"], queryFn: () => getArtistsDirectory(), enabled: isAdmin && addQ.trim().length >= 2, staleTime: 60_000 });
+  const addTerm = addQ.trim();
+  const directory = useQuery({ queryKey: ["admin-founding-search", addTerm], queryFn: () => searchFn({ data: { q: addTerm } }), enabled: isAdmin && addTerm.length >= 2, staleTime: 30_000 });
   const rows: any[] = data.data?.rows ?? [];
   const events: any[] = data.data?.events ?? [];
 
@@ -68,14 +72,14 @@ function AdminFounding() {
 
   const needle = q.trim().toLowerCase();
   const visible = rows.filter((r) => r.status === tab).filter((r) => !needle
-    || [r.artist_name, r.profileName, r.genre, r.membership_number ? formatFoundingNumber(r.membership_number) : ""].some((v) => String(v ?? "").toLowerCase().includes(needle)))
+    || [r.artist_name, r.profileName, r.genre, typeLabel(r.member_type), r.membership_number ? formatFoundingNumber(r.membership_number) : ""].some((v) => String(v ?? "").toLowerCase().includes(needle)))
     .sort((a, b) => (a.membership_number ?? 999) - (b.membership_number ?? 999) || a.applied_at.localeCompare(b.applied_at));
 
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["admin-founding-100"] }), qc.invalidateQueries({ queryKey: ["founding-100"] })]);
   const decide = async (row: any, action: "approve" | "reject" | "revoke" | "restore") => {
     const number = action === "approve" ? parseNumber(numbers[row.id] ?? "") : null;
     if (number === "invalid") { toast.error("Enter a number from 1 to 100, or leave it blank."); return; }
-    if (action === "revoke" && !window.confirm(`Revoke ${row.artist_name}'s membership? Number ${formatFoundingNumber(row.membership_number)} stays retired and is never given to another artist.`)) return;
+    if (action === "revoke" && !window.confirm(`Revoke ${row.artist_name}'s membership? Number ${formatFoundingNumber(row.membership_number)} stays retired and is never given to anyone else.`)) return;
     setBusy(row.id);
     try {
       const res = await decideFn({ data: { id: row.id, action, number, note: note || undefined } });
@@ -90,31 +94,31 @@ function AdminFounding() {
     if (number === "invalid") { toast.error("Enter a number from 1 to 100, or leave it blank."); return; }
     setBusy(artistId);
     try {
-      const res = await addFn({ data: { artistId, number, note: note || undefined } });
+      const res = await addFn({ data: { artistId, number, memberType: addType, note: note || undefined } });
       toast.success(`${name} is now ${formatFoundingNumber(res.number)}`);
       setAddQ(""); setAddNumber(""); setNote("");
       await refresh();
-    } catch (e: any) { toast.error(e?.message ?? "That artist could not be added."); }
+    } catch (e: any) { toast.error(e?.message ?? "That member could not be added."); }
     finally { setBusy(null); }
   };
 
   const addNeedle = addQ.trim().toLowerCase();
   const existing = new Set(rows.map((r) => r.artist_id));
   const candidates = addNeedle.length >= 2
-    ? (directory.data ?? []).filter((a) => !existing.has(a.id) && (a.name.toLowerCase().includes(addNeedle) || (a.username ?? "").toLowerCase().includes(addNeedle))).slice(0, 8)
+    ? (directory.data ?? []).filter((a) => !existing.has(a.id)).slice(0, 8)
     : [];
 
   return (
     <SectionPage title="Founding 100" subtitle="Review applications, assign permanent numbers and manage memberships. Every change is logged."
       stats={[
-        { label: "Founding artists", value: `${members}/${FOUNDING_TOTAL}` },
+        { label: "Founding members", value: `${members}/${FOUNDING_TOTAL}` },
         { label: "Numbers available", value: available },
         { label: "Pending review", value: count("pending") },
         { label: "Retired numbers", value: count("revoked") },
       ]}>
       {data.isError && <p role="alert" className="mb-4 text-sm text-destructive">Founding 100 records could not be loaded.</p>}
       <p className="mb-5 rounded-xl border border-border px-4 py-3 text-center text-lg font-black tracking-widest">
-        FOUNDING ARTISTS: <span className="text-brand-cyan">{data.isPending ? "…" : `${members}/${FOUNDING_TOTAL}`}</span>
+        FOUNDING MEMBERS: <span className="text-brand-cyan">{data.isPending ? "…" : `${members}/${FOUNDING_TOTAL}`}</span>
       </p>
 
       <div className="mb-4 flex flex-wrap gap-2" role="tablist">
@@ -128,7 +132,7 @@ function AdminFounding() {
 
       {tab !== "slots" && tab !== "history" && (
         <div className="mb-4 grid gap-2 sm:grid-cols-2">
-          <Input placeholder="Search by name, genre or number" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input placeholder="Search by name, type, genre or number" value={q} onChange={(e) => setQ(e.target.value)} />
           <Input placeholder="Note for the history (optional)" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
       )}
@@ -148,7 +152,7 @@ function AdminFounding() {
             {events.map((e) => (
               <li key={e.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
                 <span className="font-semibold">{ACTION_LABEL[e.action] ?? e.action}</span>
-                <span>{e.artist_name ?? "Artist"}</span>
+                <span>{e.artist_name ?? "Member"}</span>
                 {e.membership_number && <span className="font-bold text-brand-cyan">{formatFoundingNumber(e.membership_number)}</span>}
                 <span className="text-xs text-muted-foreground">{new Date(e.created_at).toLocaleString()}{e.action !== "applied" && e.actorName ? ` · by ${e.actorName}` : ""}</span>
                 {e.note && <span className="w-full text-xs text-muted-foreground">Note: {e.note}</span>}
@@ -172,10 +176,10 @@ function AdminFounding() {
                     {r.artist_name}
                     {r.profileName && r.profileName !== r.artist_name && <span className="ml-2 text-xs font-normal text-muted-foreground">Profile: {r.profileName}</span>}
                   </p>
-                  <p className="text-xs text-muted-foreground">{r.genre ?? "No genre given"} · Applied {new Date(r.applied_at).toLocaleDateString()}{r.decided_at ? ` · Decided ${new Date(r.decided_at).toLocaleDateString()}` : ""}</p>
+                  <p className="text-xs text-muted-foreground"><span className="font-semibold text-foreground">{typeLabel(r.member_type)}</span> · {r.genre ?? "No genre given"} · Applied {new Date(r.applied_at).toLocaleDateString()}{r.decided_at ? ` · Decided ${new Date(r.decided_at).toLocaleDateString()}` : ""}</p>
                   {r.bio && <p className="mt-2 whitespace-pre-wrap break-words text-sm">{r.bio}</p>}
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                    {r.artist_id ? <Link to="/artist/$id" params={{ id: r.publicId }} className="font-semibold text-brand-cyan hover:underline">View artist profile</Link> : <span className="text-muted-foreground">Account deleted</span>}
+                    {r.artist_id ? <Link to="/artist/$id" params={{ id: r.publicId }} className="font-semibold text-brand-cyan hover:underline">View profile</Link> : <span className="text-muted-foreground">Account deleted</span>}
                     {r.link && /^https?:\/\//i.test(r.link) && <a href={r.link} target="_blank" rel="noopener noreferrer nofollow" className="break-all font-semibold text-brand-cyan hover:underline">{r.link}</a>}
                   </div>
                 </div>
@@ -198,20 +202,28 @@ function AdminFounding() {
       )}
 
       <section className="mt-8 rounded-xl border border-border p-4">
-        <h2 className="font-semibold">Add an artist directly</h2>
-        <p className="mb-3 text-sm text-muted-foreground">Give a membership to an artist who has not applied. Leave the number blank to use the next open one.</p>
+        <h2 className="font-semibold">Add a member directly</h2>
+        <p className="mb-3 text-sm text-muted-foreground">Give a membership to any artist, listener, DJ, host or label who has not applied. Leave the number blank to use the next open one.</p>
+        <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Member type">
+          {FOUNDING_MEMBER_TYPES.map((t) => (
+            <button key={t} type="button" aria-pressed={addType === t} onClick={() => setAddType(t)}
+              className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${addType === t ? "border-brand-cyan bg-primary/15 text-brand-cyan" : "border-border text-muted-foreground hover:text-foreground"}`}>
+              {FOUNDING_TYPE_LABEL[t]}
+            </button>
+          ))}
+        </div>
         <div className="grid gap-2 sm:grid-cols-[1fr_8rem]">
-          <Input placeholder="Search artists by name" value={addQ} onChange={(e) => setAddQ(e.target.value)} />
+          <Input placeholder="Search members by name" value={addQ} onChange={(e) => setAddQ(e.target.value)} />
           <Input aria-label="Membership number" inputMode="numeric" placeholder={nextNumber ? `Next: ${nextNumber}` : "Full"} value={addNumber} onChange={(e) => setAddNumber(e.target.value)} />
         </div>
         {addNeedle.length >= 2 && (
           <ul className="mt-3 space-y-1">
             {directory.isPending && <li className="text-sm text-muted-foreground">Searching…</li>}
-            {!directory.isPending && candidates.length === 0 && <li className="text-sm text-muted-foreground">No matching artists without a Founding 100 record.</li>}
+            {!directory.isPending && candidates.length === 0 && <li className="text-sm text-muted-foreground">No matching members without a Founding 100 record.</li>}
             {candidates.map((a) => (
               <li key={a.id} className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 hover:bg-muted">
                 <span className="min-w-0 truncate text-sm">{a.name}{a.username ? <span className="text-muted-foreground"> @{a.username}</span> : null}</span>
-                <Button size="sm" disabled={busy === a.id || !nextNumber} onClick={() => add(a.id, a.name)}>Add</Button>
+                <Button size="sm" disabled={busy === a.id || !nextNumber || !foundingTypeAllowed(addType, a.roles)} title={foundingTypeAllowed(addType, a.roles) ? undefined : `This account is not set up as ${addType === "artist" ? "an artist" : "a host"}`} onClick={() => add(a.id, a.name)}>Add as {FOUNDING_TYPE_LABEL[addType]}</Button>
               </li>
             ))}
           </ul>

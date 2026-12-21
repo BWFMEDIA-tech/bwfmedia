@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { getFounding100 } from "@/lib/founding-100.functions";
-import { FOUNDING_TOOLTIP, formatFoundingNumber, type FoundingList } from "@/lib/founding-100";
+import { FOUNDING_TYPE_LABEL, foundingTooltip, formatFoundingNumber, type FoundingList } from "@/lib/founding-100";
 import crest from "@/assets/founding-100-badge.webp.asset.json";
 import crestSmall from "@/assets/founding-100-badge-small.webp.asset.json";
 
@@ -17,7 +17,7 @@ export function useFounding100() {
 
 const SIZES = { xs: 16, sm: 20, md: 26, lg: 34, xl: 52 } as const;
 
-/** Small badge beside an artist's name. Renders nothing unless that artist is an approved member. */
+/** Small badge beside a member's name. Renders nothing unless that account is an approved member. */
 export function FoundingBadge({ userId, size = "sm", className }: { userId: string | null | undefined; size?: keyof typeof SIZES; className?: string }) {
   const { list } = useFounding100();
   const [open, setOpen] = useState(false);
@@ -30,7 +30,7 @@ export function FoundingBadge({ userId, size = "sm", className }: { userId: stri
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`Founding 100 Artist ${formatFoundingNumber(member.number)}`}
+          aria-label={`Founding 100 ${FOUNDING_TYPE_LABEL[member.memberType]} ${formatFoundingNumber(member.number)}`}
           className={cn("founding-badge inline-flex shrink-0 rounded-full align-middle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
           style={{ width: px, height: px }}
           onClick={(e) => { stop(e); setOpen((v) => !v); }}
@@ -42,16 +42,16 @@ export function FoundingBadge({ userId, size = "sm", className }: { userId: stri
       </PopoverTrigger>
       <PopoverContent side="top" className="w-64 p-3 text-center text-xs leading-relaxed" onClick={stop} onOpenAutoFocus={(e) => e.preventDefault()}>
         <p className="mb-1 font-bold tracking-widest text-brand-cyan">FOUNDING MEMBER {formatFoundingNumber(member.number)}</p>
-        <p className="text-muted-foreground">{FOUNDING_TOOLTIP}</p>
+        <p className="text-muted-foreground">{foundingTooltip(member.memberType)}</p>
       </PopoverContent>
     </Popover>
   );
 }
 
-/** The full crest. With a number it shows that artist's own membership number on the artwork. */
+/** The full crest. With a number it shows that member's own membership number on the artwork. */
 export function FoundingCrest({ number, className }: { number?: number | null; className?: string }) {
   return (
-    <span className={cn("founding-crest", className)} role="img" aria-label={number ? `Founding 100 Artist badge ${formatFoundingNumber(number)}` : "Founding 100 Artist badge"}>
+    <span className={cn("founding-crest", className)} role="img" aria-label={number ? `Founding 100 badge ${formatFoundingNumber(number)}` : "Founding 100 badge"}>
       <img src={crest.url} alt="" width={640} height={640} draggable={false} />
       <span className="founding-crest-number" aria-hidden>{number ? formatFoundingNumber(number) : "•••/100"}</span>
     </span>
