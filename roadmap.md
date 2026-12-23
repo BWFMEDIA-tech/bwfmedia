@@ -352,7 +352,7 @@
 
 ## Founding 100 for every member type (Dec 21)
 - [x] Listeners, DJs, hosts and labels can apply and be approved alongside artists; badge, page, invitation and admin section show each member's type
-- [ ] Owner decision: one shared set of 100 numbers (built) or 100 per group
+- [x] Owner confirmed one shared set of 100 numbers across artists, listeners, DJs, hosts and labels
 - [ ] Owner decision: the badge artwork itself still reads "FOUNDING 100 ARTIST"; supply or approve a "MEMBER" version for non-artists
 
 ## Google Play listing (Dec 20)
