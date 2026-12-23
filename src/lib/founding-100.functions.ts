@@ -163,7 +163,7 @@ const searchSchema = z.object({ q: z.string().trim().min(2).max(60) });
 export const adminSearchFoundingCandidates = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
   .inputValidator((d: z.input<typeof searchSchema>) => searchSchema.parse(d))
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data, context }): Promise<{ id: string; name: string; username: string | null; roles: string[] }[]> => {
     const { supabase } = context as any;
     // Keep only characters that are safe inside a filter expression.
     const term = data.q.replace(/[^\p{L}\p{N} _.\-]/gu, "").trim();
@@ -174,12 +174,16 @@ export const adminSearchFoundingCandidates = createServerFn({ method: "POST" })
       .or(`stage_name.ilike.${like},display_name.ilike.${like},username.ilike.${like}`)
       .limit(12);
     if (error) throw new Error("Members could not be searched.");
-    const ids = (ps ?? []).map((p: any) => p.id);
     const roles = new Map<string, string[]>();
-    if (ids.length) {
-      const { data: rs } = await supabase.from("user_roles").select("user_id, role").in("user_id", ids);
-      for (const r of rs ?? []) roles.set(r.user_id, [...(roles.get(r.user_id) ?? []), r.role]);
-    }
+    // Other accounts' role rows are private; use the existing role-check RPC.
+    await Promise.all((ps ?? []).map(async (p: { id: string }) => {
+      const held = await Promise.all(["artist", "host"].map(async (role) => {
+        const { data: allowed, error } = await supabase.rpc("has_role", { _user_id: p.id, _role: role });
+        if (error) throw new Error("Member types could not be checked.");
+        return allowed ? role : null;
+      }));
+      roles.set(p.id, held.filter((r): r is string => r !== null));
+    }));
     return (ps ?? []).map((p: any) => ({
       id: p.id as string,
       name: (p.stage_name || p.display_name || p.username || "Member") as string,
