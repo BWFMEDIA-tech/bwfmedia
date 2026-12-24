@@ -2606,7 +2606,14 @@ body:has(.micdrop-reel) [data-radix-popper-content-wrapper] { z-index: 110 !impo
 
 /* Founding 100 Artist program */
 .founding-crest { position: relative; display: block; aspect-ratio: 1; container-type: inline-size; }
-.founding-crest img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--brand-blue) 45%, transparent)); }
+.founding-crest img {
+  display: block; width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--brand-cyan) 75%, transparent)) drop-shadow(0 0 16px color-mix(in srgb, var(--brand-blue) 65%, transparent));
+  transition: filter 250ms ease;
+}
+.founding-crest:hover img {
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--brand-cyan) 90%, transparent)) drop-shadow(0 0 22px color-mix(in srgb, var(--brand-blue) 80%, transparent));
+}
 .founding-crest-number {
   position: absolute; left: 50%; top: 74.8%; translate: -50% -50%;
   font-family: "Barlow", system-ui, sans-serif; font-weight: 700; font-size: 5.6cqw; letter-spacing: 0.06em; line-height: 1; white-space: nowrap;
@@ -2615,7 +2622,19 @@ body:has(.micdrop-reel) [data-radix-popper-content-wrapper] { z-index: 110 !impo
 }
 /* The listener, DJ, host and label shields carry their number lower than the artist shield. */
 .founding-crest:not([data-type="artist"]) .founding-crest-number { top: 80.7%; }
-.founding-badge img { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--brand-blue) 55%, transparent)); }
+.founding-badge img {
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--brand-cyan) 80%, transparent)) drop-shadow(0 0 5px color-mix(in srgb, var(--brand-blue) 75%, transparent));
+  transition: filter 250ms ease;
+}
+.artist-profile-page .founding-badge img {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--brand-cyan) 90%, transparent)) drop-shadow(0 0 9px color-mix(in srgb, var(--brand-blue) 80%, transparent));
+}
+.founding-badge:hover img, .founding-badge:focus-visible img, .founding-badge[data-state="open"] img {
+  filter: drop-shadow(0 0 4px var(--brand-cyan)) drop-shadow(0 0 12px color-mix(in srgb, var(--brand-blue) 90%, transparent));
+}
+@media (prefers-reduced-motion: reduce) {
+  .founding-crest img, .founding-badge img { transition: none; }
+}
 .founding-hero {
   background:
     radial-gradient(80% 360px at 50% 0%, color-mix(in srgb, var(--brand-blue) 26%, transparent), transparent 72%),
