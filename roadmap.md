@@ -353,7 +353,7 @@
 ## Founding 100 for every member type (Dec 21)
 - [x] Listeners, DJs, hosts and labels can apply and be approved alongside artists; badge, page, invitation and admin section show each member's type
 - [x] Owner confirmed one shared set of 100 numbers across artists, listeners, DJs, hosts and labels
-- [ ] Owner decision: the badge artwork itself still reads "FOUNDING 100 ARTIST"; supply or approve a "MEMBER" version for non-artists
+- [x] Each member type shows its own supplied Founding 100 shield (listener, DJ, host, label; artist unchanged)
 
 ## Google Play listing (Dec 20)
 - [ ] Google Play app icon (512x512), feature graphic (1024x500) and phone screenshots saved to Files
