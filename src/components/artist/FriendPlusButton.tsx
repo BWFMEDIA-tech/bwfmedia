@@ -43,7 +43,8 @@ export function FriendPlusButton({
     },
     onSuccess: (res) => {
       qc.setQueryData(["artist-following", userId], { following: res.following });
-      qc.setQueryData(["artist-follow-stats", userId], { count: res.count });
+      if (res.count != null) qc.setQueryData(["artist-follow-stats", userId], (old: any) => ({ ...(old ?? {}), count: res.count }));
+      else void qc.invalidateQueries({ queryKey: ["artist-follow-stats", userId] });
       toast.success(res.following ? `${name} added as a friend` : `${name} removed from your friends`);
     },
     onError: (e: any, _vars, ctx) => {

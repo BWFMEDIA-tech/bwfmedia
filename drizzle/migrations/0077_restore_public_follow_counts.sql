@@ -1,0 +1,2 @@
+GRANT EXECUTE ON FUNCTION public.get_artist_follower_count(uuid) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.get_artist_following_count(uuid) TO anon, authenticated, service_role;

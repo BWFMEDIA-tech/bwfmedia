@@ -540,6 +540,13 @@
       "when": 1797886413775,
       "tag": "0076_founding_100_all_member_types",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1798085320543,
+      "tag": "0077_restore_public_follow_counts",
+      "breakpoints": true
     }
   ]
 }

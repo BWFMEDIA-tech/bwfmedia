@@ -377,7 +377,7 @@ function FollowButton({ artistId }: { artistId: string }) {
       return { previous, following };
     },
     onSuccess: (res) => {
-      qc.setQueryData(["artist-follow-stats", artistId], (old: any) => ({ ...(old ?? {}), count: res.count }));
+      qc.setQueryData(["artist-follow-stats", artistId], (old: any) => ({ ...(old ?? {}), count: res.count ?? old?.count ?? 0 }));
       qc.setQueryData(["artist-following", artistId], { following: res.following });
       void qc.invalidateQueries({ queryKey: ["artist-follow-stats", artistId] });
     },

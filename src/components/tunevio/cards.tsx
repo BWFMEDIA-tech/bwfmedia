@@ -356,7 +356,8 @@ export function ArtistCard({
     },
     onSuccess: (res) => {
       qc.setQueryData(["artist-following", artist.id], { following: res.following });
-      qc.setQueryData(["artist-follow-stats", artist.id], { count: res.count });
+      if (res.count != null) qc.setQueryData(["artist-follow-stats", artist.id], (old: any) => ({ ...(old ?? {}), count: res.count }));
+      else void qc.invalidateQueries({ queryKey: ["artist-follow-stats", artist.id] });
       toast.success(res.following ? `Following ${artist.name}` : `Unfollowed ${artist.name}`);
     },
     onError: (e: any, _v, ctx) => {

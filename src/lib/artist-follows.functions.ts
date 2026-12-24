@@ -132,10 +132,10 @@ export const toggleArtistFollow = createServerFn({ method: "POST" })
       following = true;
     }
 
+    // The follow is already saved: a failed total must not report the action as failed.
     const { data: count, error: countError } = await context.supabase.rpc("get_artist_follower_count", { _artist_id: data.artistId });
-    if (countError) throw countError;
 
-    return { following, count: count ?? 0 };
+    return { following, count: countError ? null : (count ?? 0) };
   });
 
 /** Bounds the batch lookup so one page can't ask the server to scan the whole table. */

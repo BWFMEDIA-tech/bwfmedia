@@ -15,16 +15,18 @@ type BadgeNavigator = Navigator & {
   clearAppBadge?: () => Promise<void>;
 };
 
-async function nativeBadge() {
+// Returns the plugin wrapped: a Capacitor plugin returned straight from an async
+// function is probed for `.then`, which the native bridge rejects as a missing method.
+async function loadNativeBadge() {
   const { Badge } = await import("@capawesome/capacitor-badge");
-  return Badge;
+  return { badge: Badge };
 }
 
 /** "granted" | "prompt" | "denied" | "unsupported" for the installed app's icon badge. */
 export async function nativeBadgePermission(): Promise<string> {
   if (!isNativeApp()) return "unsupported";
   try {
-    const badge = await nativeBadge();
+    const { badge } = await loadNativeBadge();
     if (!(await badge.isSupported()).isSupported) return "unsupported";
     return (await badge.checkPermissions()).display;
   } catch { return "unsupported"; }
@@ -33,7 +35,8 @@ export async function nativeBadgePermission(): Promise<string> {
 /** Asks the phone for permission. Call only from the user's own opt-in in Settings. */
 export async function requestNativeBadgePermission(): Promise<string> {
   if (!isNativeApp()) return "unsupported";
-  try { return (await (await nativeBadge()).requestPermissions()).display; }
+  try { const { badge } = await loadNativeBadge();
+    return (await badge.requestPermissions()).display; }
   catch { return "unsupported"; }
 }
 
@@ -46,7 +49,7 @@ export async function setAppIconBadge(unread: number): Promise<void> {
   const count = appBadgeCount(unread);
   try {
     if (isNativeApp()) {
-      const badge = await nativeBadge();
+      const { badge } = await loadNativeBadge();
       if ((await badge.checkPermissions()).display !== "granted") return;
       if (count > 0) await badge.set({ count }); else await badge.clear();
       return;
