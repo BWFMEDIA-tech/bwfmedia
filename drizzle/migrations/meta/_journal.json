@@ -547,6 +547,20 @@
       "when": 1798085320543,
       "tag": "0077_restore_public_follow_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1798090368509,
+      "tag": "0078_native_iphone_push",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1798090495360,
+      "tag": "0079_index_native_push_delivery_devices",
+      "breakpoints": true
     }
   ]
 }

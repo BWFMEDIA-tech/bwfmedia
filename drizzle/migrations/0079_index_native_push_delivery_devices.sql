@@ -1,0 +1,1 @@
+CREATE INDEX native_push_deliveries_device_idx ON public.native_push_deliveries(device_id);

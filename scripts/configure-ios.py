@@ -20,12 +20,33 @@ print('Configured background audio and live camera/microphone permission descrip
 delegate = Path('ios/App/App/AppDelegate.swift')
 if delegate.exists():
     text = delegate.read_text()
+    if 'didRegisterForRemoteNotificationsWithDeviceToken' not in text:
+        methods = '''
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+    }
+'''
+        pos = text.rfind('}')
+        if pos < 0:
+            raise SystemExit('Cannot configure native push: AppDelegate class not found.')
+        text = text[:pos] + methods + text[pos:]
     if 'window?.backgroundColor = .black' not in text:
         signature = r'(func application\(_ application: UIApplication, didFinishLaunchingWithOptions[^\n]*\{)'
         text, changed = re.subn(signature, r'\1\n        window?.backgroundColor = .black', text, count=1)
         if changed != 1:
             raise SystemExit('Cannot configure the native launch window: launch handler not found.')
-        delegate.write_text(text)
+    delegate.write_text(text)
+entitlements = Path('ios/App/App/App.entitlements')
+if entitlements.exists():
+    with entitlements.open('rb') as file:
+        values = plistlib.load(file)
+    values['aps-environment'] = 'production'
+    with entitlements.open('wb') as file:
+        plistlib.dump(values, file, sort_keys=False)
 package = Path('ios/App/CapApp-SPM/Package.swift')
 if package.exists():
     text = package.read_text()

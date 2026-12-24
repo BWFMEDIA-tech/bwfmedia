@@ -13,6 +13,8 @@ import { subscribePush, unsubscribePush } from "@/lib/notifications.functions";
 import { sendAnnouncement } from "@/lib/announcements.functions";
 import type { Database } from "@/integrations/supabase/types";
 import { nativeBadgePermission, requestNativeBadgePermission } from "@/lib/app-badge";
+import { isNativeIphonePush, nativePushPermission, registerNativePush } from "@/lib/native-push";
+import { saveNativePushDevice, sendNativePushTest } from "@/lib/native-push.functions";
 
 export const Route = createFileRoute("/settings/notifications")({
   head: () => ({ meta: [
@@ -40,6 +42,9 @@ function NotificationsPage() {
   const announceFn = useServerFn(sendAnnouncement);
   const [eventTitle, setEventTitle] = useState("");
   const [iconBadge, setIconBadge] = useState("unsupported");
+  const [nativeToken, setNativeToken] = useState<string | null>(null);
+  const saveNativeFn = useServerFn(saveNativePushDevice);
+  const nativeTestFn = useServerFn(sendNativePushTest);
 
   useEffect(() => { void nativeBadgePermission().then(setIconBadge); }, []);
 
@@ -52,13 +57,25 @@ function NotificationsPage() {
   }
 
   useEffect(() => {
+    if (isNativeIphonePush()) {
+      if (!user) return;
+      let disposed = false;
+      void nativePushPermission().then(async permission => {
+        if (permission === "unsupported") { if (!disposed) setDeviceHint("Update Tunevio from TestFlight to enable iPhone notifications."); return; }
+        if (permission !== "granted") return;
+        const token = await registerNativePush(false);
+        const { data } = await supabase.from("native_push_devices").select("enabled").eq("user_id", user.id).eq("token", token.toLowerCase()).maybeSingle();
+        if (!disposed) { setNativeToken(token); setDeviceEnabled(Boolean(data?.enabled)); }
+      }).catch(() => { if (!disposed) setDeviceHint("Couldn't read iPhone notification status."); });
+      return () => { disposed = true; };
+    }
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) { setDeviceHint("Push notifications aren't supported in this browser."); return; }
     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
     if (ios && !window.matchMedia("(display-mode: standalone)").matches) setDeviceHint("On iPhone, add Tunevio to your Home Screen, then open it there. Requires iOS 16.4 or later.");
     navigator.serviceWorker.getRegistration("/push/").then(async registration => {
       setDeviceEnabled(Boolean(await registration?.pushManager.getSubscription()));
     }).catch(() => setDeviceHint("Couldn't read notification status."));
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -83,6 +100,25 @@ function NotificationsPage() {
 
   async function toggleDevice(value: boolean) {
     if (!user) { toast.error("Sign in to manage notifications"); return; }
+    if (isNativeIphonePush()) {
+      setBusy(true);
+      try {
+        const token = nativeToken ?? await registerNativePush(value);
+        await saveNativeFn({ data: { token, enabled: value } });
+        if (value && !await update("push", true)) {
+          await saveNativeFn({ data: { token, enabled: false } });
+          throw new Error("Couldn't save your notification choice.");
+        }
+        setNativeToken(token);
+        setDeviceEnabled(value);
+        setDeviceHint("");
+        setIconBadge(await nativeBadgePermission());
+        window.dispatchEvent(new Event("tunevio:app-badge"));
+        toast.success(value ? "iPhone notifications enabled" : "Notifications disabled on this iPhone");
+      } catch (error) { toast.error(error instanceof Error ? error.message : "Couldn't update iPhone notifications"); }
+      finally { setBusy(false); }
+      return;
+    }
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) { toast.error("This browser doesn't support push notifications"); return; }
     if (value && /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.matchMedia("(display-mode: standalone)").matches) { toast.error("Open Tunevio from your iPhone Home Screen first"); return; }
     setBusy(true);
@@ -124,6 +160,13 @@ function NotificationsPage() {
   async function testDevice() {
     setBusy(true);
     try {
+      if (isNativeIphonePush()) {
+        if (!nativeToken) throw new Error("Enable notifications on this iPhone first.");
+        const result = await nativeTestFn({ data: { token: nativeToken } });
+        if (!result.accepted) throw new Error("Apple did not accept the notification. Check Apple push configuration and try again.");
+        toast.success("Apple accepted the test. Check your iPhone notification.");
+        return;
+      }
       const registration = await navigator.serviceWorker.getRegistration("/push/");
       const subscription = await registration?.pushManager.getSubscription();
       if (!subscription) throw new Error("Enable notifications first");

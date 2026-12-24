@@ -1,5 +1,12 @@
 # Roadmap
 
+## Native iPhone push and closed-app badges (Dec 24)
+- [x] Add official iPhone registration, private device storage, APNs delivery and existing Settings opt-in
+- [x] Preserve browser push, shared inbox, badge count and independent live audio
+- [ ] Verify targeted tests, private access and preview
+- [ ] Owner: supply Apple APNs key, Key ID and Team ID securely, enable Push Notifications for com.tunevio.app and replace distribution profile
+- [ ] Owner: publish, upload a new signed TestFlight build, test delivery while closed and clearing unread badges on a physical iPhone
+
 ## TestFlight white startup flash (Dec 16)
 - [x] Set the native canvas, iOS window and local fallback to black without changing the Tunevio logo, intro timer or sign-in
 - [x] Preserve the window setting during clean native project preparation

@@ -121,6 +121,19 @@ export function useAuth(): AuthState {
     isAuthenticated: !!user,
     signOut: async () => {
       // Shared devices must stop receiving the previous account's private alerts.
+      const { isNativeIphonePush, registerNativePush, nativePushPermission } = await import("./native-push");
+      if (isNativeIphonePush()) {
+        try {
+          if (await nativePushPermission() === "granted") {
+            const token = await registerNativePush(false);
+            const { error } = await supabase.from("native_push_devices").delete().eq("token", token.toLowerCase()).eq("user_id", user?.id ?? "");
+            if (error) throw new Error("Couldn't disconnect this iPhone's notifications.");
+          }
+        } finally {
+          const { PushNotifications } = await import("@capacitor/push-notifications");
+          await PushNotifications.unregister().catch(() => {});
+        }
+      }
       try {
         if ("serviceWorker" in navigator) {
           const registration = await Promise.race([

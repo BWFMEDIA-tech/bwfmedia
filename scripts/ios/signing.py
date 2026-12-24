@@ -52,6 +52,8 @@ def validate_profile(profile, team_id, now=None):
     if team_id not in profile.get('TeamIdentifier', []):
         raise ValueError('Provisioning profile does not match the configured Apple Team ID.')
     entitlements = profile.get('Entitlements', {})
+    if entitlements.get('aps-environment') != 'production':
+        raise ValueError('Enable Push Notifications on com.tunevio.app and replace the App Store distribution profile before uploading this build.')
     prefixes = profile.get('ApplicationIdentifierPrefix', [])
     if entitlements.get('application-identifier') not in [f'{prefix}.{BUNDLE_ID}' for prefix in prefixes]:
         raise ValueError('Provisioning profile does not match the registered Tunevio bundle ID.')

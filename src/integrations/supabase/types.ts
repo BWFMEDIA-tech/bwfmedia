@@ -4082,6 +4082,74 @@ export type Database = {
         }
         Relationships: []
       }
+      native_push_deliveries: {
+        Row: {
+          created_at: string
+          device_id: string
+          finished_at: string | null
+          notification_id: string
+          response_code: number | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_id: string
+          finished_at?: string | null
+          notification_id: string
+          response_code?: number | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          finished_at?: string | null
+          notification_id?: string
+          response_code?: number | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "native_push_deliveries_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "native_push_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "native_push_deliveries_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      native_push_devices: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          token: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       nfc_pages: {
         Row: {
           code: string

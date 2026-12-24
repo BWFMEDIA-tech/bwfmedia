@@ -12,6 +12,7 @@ class SigningTests(unittest.TestCase):
             'ExpirationDate': datetime.datetime(2027, 12, 9),
             'TeamIdentifier': ['TESTTEAM'], 'ApplicationIdentifierPrefix': ['TESTTEAM'],
             'Entitlements': {'application-identifier': 'TESTTEAM.com.tunevio.app', 'get-task-allow': False,
+                             'aps-environment': 'production',
                              'com.apple.developer.associated-domains': ['*']},
             'UUID': 'test-profile',
         }
@@ -21,6 +22,12 @@ class SigningTests(unittest.TestCase):
         self.profile['Entitlements']['application-identifier'] = 'TESTTEAM.app.lovable.tunevio'
         with self.assertRaises(ValueError):
             validate_profile(self.profile, 'TESTTEAM', self.now)
+
+    def test_production_push_required(self):
+        for value in [None, 'development']:
+            self.profile['Entitlements']['aps-environment'] = value
+            with self.assertRaisesRegex(ValueError, 'Push Notifications'):
+                validate_profile(self.profile, 'TESTTEAM', self.now)
 
     def test_other_team_rejected(self):
         with self.assertRaises(ValueError):
