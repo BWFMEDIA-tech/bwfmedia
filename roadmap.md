@@ -3,8 +3,9 @@
 ## Native iPhone push and closed-app badges (Dec 24)
 - [x] Add official iPhone registration, private device storage, APNs delivery and existing Settings opt-in
 - [x] Preserve browser push, shared inbox, badge count and independent live audio
-- [ ] Verify targeted tests, private access and preview
-- [ ] Owner: supply Apple APNs key, Key ID and Team ID securely, enable Push Notifications for com.tunevio.app and replace distribution profile
+- [x] 46 notification/native regressions, 11 signing tests and 327 existing security checks passed; signed-in phone Settings saves and restores preferences, unsigned push hook returns 401, preview build OK
+- [x] Apple APNs key, Key ID and Team ID saved securely; review's service-only test rate-limit issue corrected
+- [ ] Owner: enable Push Notifications for com.tunevio.app and replace the GitHub App Store distribution profile; Apple capabilities and profile cannot be verified here
 - [ ] Owner: publish, upload a new signed TestFlight build, test delivery while closed and clearing unread badges on a physical iPhone
 
 ## TestFlight white startup flash (Dec 16)

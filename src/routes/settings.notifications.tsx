@@ -13,7 +13,7 @@ import { subscribePush, unsubscribePush } from "@/lib/notifications.functions";
 import { sendAnnouncement } from "@/lib/announcements.functions";
 import type { Database } from "@/integrations/supabase/types";
 import { nativeBadgePermission, requestNativeBadgePermission } from "@/lib/app-badge";
-import { isNativeIphonePush, nativePushPermission, registerNativePush } from "@/lib/native-push";
+import { isNativeIphonePush, nativePushPermission, registerNativePush, rememberNativeDevice } from "@/lib/native-push";
 import { saveNativePushDevice, sendNativePushTest } from "@/lib/native-push.functions";
 
 export const Route = createFileRoute("/settings/notifications")({
@@ -104,7 +104,8 @@ function NotificationsPage() {
       setBusy(true);
       try {
         const token = nativeToken ?? await registerNativePush(value);
-        await saveNativeFn({ data: { token, enabled: value } });
+        const device = await saveNativeFn({ data: { token, enabled: value } });
+        rememberNativeDevice(user.id, device.deviceId);
         if (value && !await update("push", true)) {
           await saveNativeFn({ data: { token, enabled: false } });
           throw new Error("Couldn't save your notification choice.");
@@ -163,8 +164,8 @@ function NotificationsPage() {
       if (isNativeIphonePush()) {
         if (!nativeToken) throw new Error("Enable notifications on this iPhone first.");
         const result = await nativeTestFn({ data: { token: nativeToken } });
-        if (!result.accepted) throw new Error("Apple did not accept the notification. Check Apple push configuration and try again.");
-        toast.success("Apple accepted the test. Check your iPhone notification.");
+        if (!result.accepted && !result.queued) throw new Error("Apple did not accept the notification. Check Apple push configuration and try again.");
+        toast.success(result.accepted ? "Apple accepted the test. Check your iPhone notification." : "Your test is being sent. Check your iPhone notification.");
         return;
       }
       const registration = await navigator.serviceWorker.getRegistration("/push/");

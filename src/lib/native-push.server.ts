@@ -16,24 +16,31 @@ export const apnsConfig = createServerOnlyFn(() => {
 
 export const deliverNativeInboxPush = createServerOnlyFn(async (notificationId: string) => {
   const config = apnsConfig();
-  if (!config) return { accepted: 0, failed: 0, configured: false };
+  if (!config) return { accepted: 0, failed: 0, queued: 0, configured: false };
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const { data: n, error } = await db.from("notifications").select("id,user_id,type,title,body,link").eq("id", notificationId).maybeSingle();
   if (error || !n) throw new Error("Notification unavailable");
   const { data: prefs, error: prefError } = await db.from("notification_preferences").select("push,live_alerts,battle_alerts,message_alerts,follower_alerts,music_alerts").eq("user_id", n.user_id).maybeSingle();
   if (prefError) throw new Error("Notification preferences unavailable");
-  if (!pushAllowed(n.type, prefs)) return { accepted: 0, failed: 0, configured: true };
+  if (!pushAllowed(n.type, prefs)) return { accepted: 0, failed: 0, queued: 0, configured: true };
   const { data: devices, error: devicesError } = await db.from("native_push_devices").select("id,token").eq("user_id", n.user_id).eq("enabled", true).order("created_at", { ascending: false }).limit(100);
   if (devicesError) throw new Error("Devices unavailable");
   const { count, error: countError } = await db.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", n.user_id).is("read_at", null);
   if (countError || count === null) throw new Error("Unread count unavailable");
   const key = await importPKCS8(config.key.replace(/\\n/g, "\n"), "ES256");
   const jwt = await new SignJWT({}).setProtectedHeader({ alg: "ES256", kid: config.keyId }).setIssuer(config.teamId).setIssuedAt().sign(key);
-  let accepted = 0, failed = 0;
+  let accepted = 0, failed = 0, queued = 0;
   // TestFlight and App Store always use production APNs, not the sandbox host.
   for (const device of devices ?? []) {
     const { error: claimError } = await db.from("native_push_deliveries").insert({ notification_id: n.id, device_id: device.id });
-    if (claimError) continue;
+    if (claimError) {
+      if (claimError.code !== "23505") throw new Error("Couldn't claim Apple delivery");
+      const { data: prior } = await db.from("native_push_deliveries").select("status").eq("notification_id", n.id).eq("device_id", device.id).maybeSingle();
+      if (prior?.status === "sent") accepted++;
+      else if (prior?.status === "sending") queued++;
+      else failed++;
+      continue;
+    }
     let code: number | null = null;
     let status: "sent" | "failed" | "expired" = "failed";
     try {
@@ -53,5 +60,5 @@ export const deliverNativeInboxPush = createServerOnlyFn(async (notificationId: 
     const { error: recordError } = await db.from("native_push_deliveries").update({ status, response_code: code, finished_at: new Date().toISOString() }).eq("notification_id", n.id).eq("device_id", device.id);
     if (recordError) throw new Error("Couldn't record Apple delivery status");
   }
-  return { accepted, failed, configured: true };
+  return { accepted, failed, queued, configured: true };
 });

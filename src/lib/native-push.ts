@@ -5,6 +5,17 @@ export function isNativeIphonePush() {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios";
 }
 
+// Non-secret row identity only; never persist the APNs device token here.
+export function savedNativeDeviceId(userId: string): string | null {
+  try { return localStorage.getItem(`tunevio:native-push:${userId}`); } catch { return null; }
+}
+export function rememberNativeDevice(userId: string, deviceId: string) {
+  try { localStorage.setItem(`tunevio:native-push:${userId}`, deviceId); } catch { /* Storage blocked. */ }
+}
+export function forgetNativeDevice(userId: string) {
+  try { localStorage.removeItem(`tunevio:native-push:${userId}`); } catch { /* Storage blocked. */ }
+}
+
 export async function nativePushPermission() {
   if (!isNativeIphonePush()) return "unsupported";
   try {
