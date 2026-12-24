@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { FoundingBadge, FoundingCrest, useFounding100 } from "@/components/founding/FoundingBadge";
 import { FoundingApply, useMyFoundingApplication } from "@/components/founding/FoundingApply";
-import { buildFoundingSlots, formatFoundingNumber, foundingRemaining, FOUNDING_TOTAL, FOUNDING_TYPE_LABEL } from "@/lib/founding-100";
+import { buildFoundingSlots, formatFoundingNumber, foundingRemaining, FOUNDING_TOTAL, FOUNDING_TYPE_LABEL, isFoundingMemberType } from "@/lib/founding-100";
 
 const TITLE = "Tunevio Founding 100 — The First 100 Members | TUNEVIO";
 const DESCRIPTION = "Meet the Tunevio Founding 100: the first 100 approved artists, listeners, DJs, hosts and labels, each with a permanent number. Apply while numbers remain.";
@@ -30,11 +30,13 @@ function FoundingPage() {
   const remaining = foundingRemaining(list);
   const slots = buildFoundingSlots(list);
   const myNumber = mine.data?.status === "approved" ? mine.data.membership_number : null;
+  // Members and applicants see the shield for their own type; everyone else sees the artist shield.
+  const myType = isFoundingMemberType(mine.data?.member_type) ? mine.data.member_type : "artist";
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
       <section className="founding-hero flex flex-col items-center gap-4 px-2 pb-8 pt-8 text-center sm:pt-12">
-        <FoundingCrest number={myNumber} className="w-56 max-w-[70%] sm:w-72" />
+        <FoundingCrest number={myNumber} memberType={myType} className="w-56 max-w-[70%] sm:w-72" />
         <h1 className="founding-title text-4xl sm:text-6xl">Tunevio <span className="text-brand-cyan">Founding 100</span></h1>
         <p className="max-w-xl text-sm text-muted-foreground sm:text-base">The first 100 artists, listeners, DJs, hosts and labels building the future of independent music. Every member holds a permanent number that is never issued again.</p>
         <p role="status" className="rounded-full border border-border px-5 py-2 text-sm font-bold tracking-widest">

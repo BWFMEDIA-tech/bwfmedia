@@ -3,7 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
-import { foundingInviteKey, foundingRemaining, shouldInviteToFounding, FOUNDING_TOTAL } from "@/lib/founding-100";
+import { defaultFoundingType, foundingInviteKey, foundingRemaining, shouldInviteToFounding, FOUNDING_TOTAL } from "@/lib/founding-100";
 import { FoundingCrest, useFounding100 } from "./FoundingBadge";
 import { useMyFoundingApplication } from "./FoundingApply";
 
@@ -52,7 +52,7 @@ export function FoundingInvite() {
   return (
     <Dialog open onOpenChange={(next) => { if (!next) dismiss(); }}>
       <DialogContent className="max-h-[92dvh] max-w-md overflow-y-auto text-center">
-        <FoundingCrest className="mx-auto w-44 max-w-[60%]" />
+        <FoundingCrest memberType={defaultFoundingType(auth.roles)} className="mx-auto w-44 max-w-[60%]" />
         <DialogTitle className="founding-title text-2xl sm:text-3xl">Be part of music history.</DialogTitle>
         <DialogDescription className="text-sm">Become one of the first 100 members building the future of independent music.</DialogDescription>
         <ul className="space-y-1.5 text-left text-sm">

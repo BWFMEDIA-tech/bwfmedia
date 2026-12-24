@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/lib/auth-context";
 import { applyFoundingArtist, getMyFoundingApplication } from "@/lib/founding-100.functions";
-import { defaultFoundingType, formatFoundingNumber, foundingTypeAllowed, FOUNDING_MEMBER_TYPES, FOUNDING_TYPE_LABEL, type FoundingMemberType } from "@/lib/founding-100";
+import { defaultFoundingType, formatFoundingNumber, foundingTypeAllowed, FOUNDING_MEMBER_TYPES, FOUNDING_TYPE_LABEL, isFoundingMemberType, type FoundingMemberType } from "@/lib/founding-100";
 import { FoundingCrest } from "./FoundingBadge";
 
 export function useMyFoundingApplication(enabled = true) {
@@ -58,7 +58,7 @@ export function FoundingApply({ remaining }: { remaining: number }) {
     if (app.status === "approved" && app.membership_number) {
       return (
         <div className="flex flex-col items-center gap-3 text-center">
-          <FoundingCrest number={app.membership_number} className="w-52 max-w-full" />
+          <FoundingCrest number={app.membership_number} memberType={isFoundingMemberType(app.member_type) ? app.member_type : "artist"} className="w-52 max-w-full" />
           <p className="text-sm font-bold tracking-widest text-brand-cyan">APPROVED</p>
           <p className="text-lg font-semibold">You are Founding Member {formatFoundingNumber(app.membership_number)}</p>
           <p className="text-sm text-muted-foreground">Your number is permanent and your badge now shows beside your name.</p>

@@ -2613,6 +2613,8 @@ body:has(.micdrop-reel) [data-radix-popper-content-wrapper] { z-index: 110 !impo
   color: color-mix(in srgb, var(--brand-blue) 62%, var(--brand-cyan));
   text-shadow: 0 0 1.2cqw color-mix(in srgb, var(--brand-blue) 70%, transparent);
 }
+/* The listener, DJ, host and label shields carry their number lower than the artist shield. */
+.founding-crest:not([data-type="artist"]) .founding-crest-number { top: 80.7%; }
 .founding-badge img { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--brand-blue) 55%, transparent)); }
 .founding-hero {
   background:

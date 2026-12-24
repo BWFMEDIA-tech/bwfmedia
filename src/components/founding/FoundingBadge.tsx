@@ -3,9 +3,26 @@ import { useQuery } from "@tanstack/react-query";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { getFounding100 } from "@/lib/founding-100.functions";
-import { FOUNDING_TYPE_LABEL, foundingTooltip, formatFoundingNumber, type FoundingList } from "@/lib/founding-100";
-import crest from "@/assets/founding-100-badge.webp.asset.json";
-import crestSmall from "@/assets/founding-100-badge-small.webp.asset.json";
+import { FOUNDING_TYPE_LABEL, foundingTooltip, formatFoundingNumber, type FoundingList, type FoundingMemberType } from "@/lib/founding-100";
+import artist from "@/assets/founding-100-badge.webp.asset.json";
+import artistSmall from "@/assets/founding-100-badge-small.webp.asset.json";
+import listener from "@/assets/founding-100-badge-listener.webp.asset.json";
+import listenerSmall from "@/assets/founding-100-badge-listener-small.webp.asset.json";
+import dj from "@/assets/founding-100-badge-dj.webp.asset.json";
+import djSmall from "@/assets/founding-100-badge-dj-small.webp.asset.json";
+import host from "@/assets/founding-100-badge-host.webp.asset.json";
+import hostSmall from "@/assets/founding-100-badge-host-small.webp.asset.json";
+import label from "@/assets/founding-100-badge-label.webp.asset.json";
+import labelSmall from "@/assets/founding-100-badge-label-small.webp.asset.json";
+
+/** The owner's supplied shield for each member type, with the number area left blank for the member's own number. */
+const CRESTS: Record<FoundingMemberType, { full: string; small: string }> = {
+  artist: { full: artist.url, small: artistSmall.url },
+  listener: { full: listener.url, small: listenerSmall.url },
+  dj: { full: dj.url, small: djSmall.url },
+  host: { full: host.url, small: hostSmall.url },
+  label: { full: label.url, small: labelSmall.url },
+};
 
 const EMPTY: FoundingList = { members: [], retired: [] };
 
@@ -37,7 +54,7 @@ export function FoundingBadge({ userId, size = "sm", className }: { userId: stri
           onMouseEnter={() => setOpen(true)}
           onMouseLeave={() => setOpen(false)}
         >
-          <img src={crestSmall.url} alt="" width={px} height={px} loading="lazy" draggable={false} className="h-full w-full object-contain" />
+          <img src={CRESTS[member.memberType].small} alt="" width={px} height={px} loading="lazy" draggable={false} className="h-full w-full object-contain" />
         </button>
       </PopoverTrigger>
       <PopoverContent side="top" className="w-64 p-3 text-center text-xs leading-relaxed" onClick={stop} onOpenAutoFocus={(e) => e.preventDefault()}>
@@ -48,11 +65,12 @@ export function FoundingBadge({ userId, size = "sm", className }: { userId: stri
   );
 }
 
-/** The full crest. With a number it shows that member's own membership number on the artwork. */
-export function FoundingCrest({ number, className }: { number?: number | null; className?: string }) {
+/** The full crest for a member type. With a number it shows that member's own membership number on the artwork. */
+export function FoundingCrest({ number, memberType = "artist", className }: { number?: number | null; memberType?: FoundingMemberType | null; className?: string }) {
+  const type = memberType ?? "artist";
   return (
-    <span className={cn("founding-crest", className)} role="img" aria-label={number ? `Founding 100 badge ${formatFoundingNumber(number)}` : "Founding 100 badge"}>
-      <img src={crest.url} alt="" width={640} height={640} draggable={false} />
+    <span className={cn("founding-crest", className)} data-type={type} role="img" aria-label={number ? `Founding 100 ${FOUNDING_TYPE_LABEL[type]} badge ${formatFoundingNumber(number)}` : `Founding 100 ${FOUNDING_TYPE_LABEL[type]} badge`}>
+      <img src={CRESTS[type].full} alt="" width={640} height={640} draggable={false} />
       <span className="founding-crest-number" aria-hidden>{number ? formatFoundingNumber(number) : "•••/100"}</span>
     </span>
   );
