@@ -38,7 +38,7 @@ function FoundingPage() {
         <ul aria-label="Founding 100 badges" className="grid w-full max-w-5xl grid-cols-6 gap-x-3 gap-y-4 sm:grid-cols-5 sm:gap-5">
           {FOUNDING_MEMBER_TYPES.map((type, index) => (
             <li key={type} className={`col-span-2 min-w-0 sm:col-span-1 ${index === 3 ? "col-start-2 sm:col-start-auto" : index === 4 ? "col-start-4 sm:col-start-auto" : ""}`}>
-              <FoundingCrest number={type === myType ? myNumber : null} memberType={type} className="mx-auto w-full max-w-48" />
+              <FoundingCrest expandable number={type === myType ? myNumber : null} memberType={type} className="mx-auto w-full max-w-48" />
               <p className="mt-2 text-sm font-semibold text-brand-silver">{FOUNDING_TYPE_LABEL[type]}</p>
             </li>
           ))}

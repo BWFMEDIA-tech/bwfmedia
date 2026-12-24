@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getFounding100 } from "@/lib/founding-100.functions";
 import { FOUNDING_TYPE_LABEL, foundingTooltip, formatFoundingNumber, type FoundingList, type FoundingMemberType } from "@/lib/founding-100";
@@ -43,35 +44,55 @@ export function FoundingBadge({ userId, size = "sm", className }: { userId: stri
   const px = SIZES[size];
   const stop = (e: MouseEvent) => { e.preventDefault(); e.stopPropagation(); };
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           aria-label={`Founding 100 ${FOUNDING_TYPE_LABEL[member.memberType]} ${formatFoundingNumber(member.number)}`}
-          className={cn("founding-badge inline-flex shrink-0 rounded-full align-middle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
+          title={foundingTooltip(member.memberType)}
+          className={cn("founding-badge inline-flex shrink-0 rounded-full p-0 align-middle hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
           style={{ width: px, height: px }}
-          onClick={(e) => { stop(e); setOpen((v) => !v); }}
-          onMouseEnter={() => setOpen(true)}
-          onMouseLeave={() => setOpen(false)}
+          onClick={(e) => { stop(e); setOpen(true); }}
         >
           <img src={CRESTS[member.memberType].small} alt="" width={px} height={px} loading="lazy" draggable={false} className="h-full w-full object-contain" />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent side="top" className="w-64 p-3 text-center text-xs leading-relaxed" onClick={stop} onOpenAutoFocus={(e) => e.preventDefault()}>
-        <p className="mb-1 font-bold tracking-widest text-brand-cyan">FOUNDING MEMBER {formatFoundingNumber(member.number)}</p>
-        <p className="text-muted-foreground">{foundingTooltip(member.memberType)}</p>
-      </PopoverContent>
-    </Popover>
+        </Button>
+      </DialogTrigger>
+      <FoundingBadgeView number={member.number} memberType={member.memberType} />
+    </Dialog>
+  );
+}
+
+/** Shared inspection view; the crest here stays non-interactive to avoid nested dialogs. */
+function FoundingBadgeView({ number, memberType }: { number?: number | null; memberType: FoundingMemberType }) {
+  return (
+    <DialogContent className="tunevio-always-dark w-[calc(100%-2rem)] max-w-xl max-h-[90dvh] overflow-y-auto rounded-lg border-brand-cyan/40 bg-background px-6 pb-6 pt-12 text-center motion-reduce:animate-none" onClick={(e) => e.stopPropagation()}>
+      <DialogTitle className="text-brand-cyan">Founding 100 {FOUNDING_TYPE_LABEL[memberType]}{number ? ` · ${formatFoundingNumber(number)}` : ""}</DialogTitle>
+      <FoundingCrest number={number ?? null} memberType={memberType} className="mx-auto w-full max-w-[min(28rem,55dvh)]" />
+      <DialogDescription>{foundingTooltip(memberType)}</DialogDescription>
+    </DialogContent>
   );
 }
 
 /** The full crest for a member type. With a number it shows that member's own membership number on the artwork. */
-export function FoundingCrest({ number, memberType = "artist", className }: { number?: number | null; memberType?: FoundingMemberType | null; className?: string }) {
+export function FoundingCrest({ number, memberType = "artist", className, expandable = false }: { number?: number | null; memberType?: FoundingMemberType | null; className?: string; expandable?: boolean }) {
   const type = memberType ?? "artist";
-  return (
+  const crest = (
     <span className={cn("founding-crest", className)} data-type={type} role="img" aria-label={number ? `Founding 100 ${FOUNDING_TYPE_LABEL[type]} badge ${formatFoundingNumber(number)}` : `Founding 100 ${FOUNDING_TYPE_LABEL[type]} badge`}>
       <img src={CRESTS[type].full} alt="" width={640} height={640} draggable={false} />
       <span className="founding-crest-number" aria-hidden>{number ? formatFoundingNumber(number) : "•••/100"}</span>
     </span>
+  );
+  if (!expandable) return crest;
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="ghost" className="block h-auto w-full whitespace-normal p-0 hover:bg-transparent" aria-label={`Expand Founding 100 ${FOUNDING_TYPE_LABEL[type]} badge`}>
+          {crest}
+        </Button>
+      </DialogTrigger>
+      <FoundingBadgeView number={number ?? null} memberType={type} />
+    </Dialog>
   );
 }
