@@ -1,5 +1,11 @@
 # Roadmap
 
+## Landing page introduction video (Dec 25)
+- [x] Compress the supplied full-length vertical video from 112 MB to 13.8 MB and create a lightweight cover
+- [x] Add a Meet Tunevio section below the top banner with tap-to-play, sound and native controls; keep the main image loading priority unchanged
+- [x] Phone and desktop playback advances with sound enabled; pause/resume works, cover renders, no video download occurs before tapping, no page errors; 18 entry/routing tests pass and preview build is OK
+- [ ] Owner: publish when ready; no new iOS build or Build 21 changes
+
 ## Homepage LCP (Dec 25)
 - [x] Identify the largest homepage element and measure real visitor LCP before changing presentation
 - [x] Prioritize the existing hero poster, render headline immediately and defer optional background video until after the poster paints

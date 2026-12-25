@@ -16,6 +16,9 @@ import { Button } from "@/components/ui/button";
 import { accountEntryHref } from "@/lib/app-host";
 import { isNativeApp } from "@/lib/native-app";
 import { ArtistMarquee } from "@/components/tunevio/ArtistMarquee";
+import { LandingIntro } from "@/components/tunevio/LandingIntro";
+import introVideo from "@/assets/meet-tunevio.mp4.asset.json";
+import introCover from "@/assets/meet-tunevio-cover.webp.asset.json";
 import heroRapperVideo from "@/assets/hero-rapper.mp4.asset.json";
 import heroRapperPoster from "@/assets/hero-rapper-poster.jpg.asset.json";
 import tunevioLogo from "@/assets/tunevio-icon.png.asset.json";
@@ -396,6 +399,8 @@ export function LandingPage() {
           </motion.div>
         </div>
       </section>
+
+      <LandingIntro videoUrl={introVideo.url} coverUrl={introCover.url} />
 
       <section className="welcome-poster px-5 sm:px-10 pb-16" aria-label="Tunevio artists, listeners and hosts">
         <div className="mx-auto max-w-6xl">
