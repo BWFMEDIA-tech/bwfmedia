@@ -100,9 +100,10 @@ function ProductEditor({ product, catalog, open, onClose, onSaved }: { product: 
     finally { setPending(false); }
   }
 
-  return <Dialog open={open} onOpenChange={(value) => !value && onClose()}><DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
-    <DialogHeader><DialogTitle>{product ? "Edit music product" : "Sell existing music"}</DialogTitle><DialogDescription>Group tracks you already uploaded. No duplicate audio upload is needed.</DialogDescription></DialogHeader>
-    <div className="grid gap-4 sm:grid-cols-2">
+  return <Dialog open={open} onOpenChange={(value) => !value && onClose()}><DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] min-w-0 flex-col gap-0 overflow-hidden rounded-lg p-0 sm:max-w-2xl [&>button]:right-3 [&>button]:top-3 [&>button]:z-10 [&>button]:flex [&>button]:h-11 [&>button]:w-11 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-md [&>button]:border [&>button]:bg-muted [&>button]:text-foreground [&>button]:opacity-100 [&>button>svg]:h-6 [&>button>svg]:w-6">
+    <DialogHeader className="shrink-0 border-b py-5 pl-5 pr-16 text-left"><DialogTitle className="break-words leading-snug">{product ? "Edit music product" : "Sell existing music"}</DialogTitle><DialogDescription>Group tracks you already uploaded. No duplicate audio upload is needed.</DialogDescription></DialogHeader>
+    <div className="min-h-0 min-w-0 space-y-4 overflow-y-auto overscroll-contain p-5">
+    <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 [&>div]:min-w-0">
       <div className="space-y-2 sm:col-span-2"><Label htmlFor="pwyw-title">Release title</Label><Input id="pwyw-title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} /></div>
       <div className="space-y-2"><Label htmlFor="pwyw-type">Product type</Label><select id="pwyw-type" className="flex h-10 w-full rounded-md border bg-background px-3" value={type} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => setType(event.target.value)}>{PWYW_PRODUCT_TYPES.map((value) => <option key={value} value={value}>{value === "ep" ? "EP" : value.charAt(0).toUpperCase() + value.slice(1)}</option>)}</select></div>
       <div className="space-y-2"><Label htmlFor="pwyw-status">Visibility</Label><select id="pwyw-status" className="flex h-10 w-full rounded-md border bg-background px-3" value={status} onChange={(event) => setStatus(event.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></div>
@@ -116,6 +117,7 @@ function ProductEditor({ product, catalog, open, onClose, onSaved }: { product: 
     {artworkOptions.length > 0 && <div className="space-y-2"><Label htmlFor="pwyw-artwork">Existing cover artwork</Label><select id="pwyw-artwork" className="flex h-10 w-full rounded-md border bg-background px-3" value={effectiveArtwork ?? ""} onChange={(event) => setArtwork(event.target.value)}>{artwork && !artworkOptions.includes(artwork) && <option value={artwork}>Uploaded product artwork</option>}{artworkOptions.map((url, index) => <option key={url} value={url}>Selected song artwork {index + 1}</option>)}</select></div>}
     <label className="flex items-center gap-3 text-sm"><input type="checkbox" className="h-5 w-5" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />Enable Pay What You Want for this product</label>
     <Button className="w-full" disabled={pending || !title.trim()} onClick={() => void submit()}>{pending && <Loader2 className="animate-spin" />}Save music product</Button>
+    </div>
   </DialogContent></Dialog>;
 }
 
