@@ -1,5 +1,11 @@
 # Roadmap
 
+## Homepage LCP (Dec 25)
+- [x] Identify the largest homepage element and measure real visitor LCP before changing presentation
+- [x] Prioritize the existing hero poster, render headline immediately and defer optional background video until after the poster paints
+- [x] Fresh phone/desktop checks show the poster remains LCP at 304ms/268ms even after video playback starts; reduced motion skips the video, Sign In opens the real form, 30 routing tests pass and preview build is OK
+- [ ] Publish and collect fresh visitor readings to confirm production p75; existing slow server response time remains outside this presentation-only change
+
 ## Native iPhone push and closed-app badges (Dec 24)
 - [x] Add official iPhone registration, private device storage, APNs delivery and existing Settings opt-in
 - [x] Preserve browser push, shared inbox, badge count and independent live audio

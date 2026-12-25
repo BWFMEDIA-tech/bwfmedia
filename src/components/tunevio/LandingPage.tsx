@@ -261,6 +261,21 @@ const steps = [
 
 export function LandingPage() {
   const account = useAccountHref();
+  const heroPosterRef = useRef<HTMLImageElement>(null);
+  const [posterReady, setPosterReady] = useState(false);
+  const [startHeroVideo, setStartHeroVideo] = useState(false);
+  useEffect(() => {
+    const image = heroPosterRef.current;
+    if (image?.complete && image.naturalWidth > 0) setPosterReady(true);
+  }, []);
+  useEffect(() => {
+    if (!posterReady || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+    // Let the priority poster paint before the optional 7MB video starts downloading.
+    const timer = window.setTimeout(() => setStartHeroVideo(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, [posterReady]);
   const { ref: posterRef, shown: posterShown } = useRevealOnScroll();
   const { ref: battleRef, shown: battleShown } = useRevealOnScroll();
   const { ref: showcaseRef, shown: showcaseShown } = useRevealOnScroll();
@@ -305,21 +320,32 @@ export function LandingPage() {
       {/* Hero */}
       <section className="welcome-hero relative px-5 sm:px-10 pt-8 pb-20 sm:pt-14 sm:pb-28 overflow-hidden">
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <div className="absolute inset-0 opacity-80">
+          <img
+            ref={heroPosterRef}
+            src={heroRapperPoster.url}
+            alt=""
+            fetchPriority="high"
+            loading="eager"
+            onLoad={() => setPosterReady(true)}
+            className="absolute inset-0 h-full w-full object-cover object-[center_40%]"
+          />
           <video
-            src={heroRapperVideo.url}
+            {...(startHeroVideo ? { src: heroRapperVideo.url } : {})}
             poster={heroRapperPoster.url}
             autoPlay
             muted
             loop
             playsInline
-            preload="auto"
-            className="welcome-hero-video absolute inset-0 h-full w-full object-cover"
+            preload="none"
+            className="absolute inset-0 h-full w-full object-cover object-[center_40%]"
           />
+          </div>
           <div className="welcome-hero-shade absolute inset-0" />
         </div>
         <div className="relative z-10 mx-auto max-w-4xl text-center">
           <motion.p
-            initial={{ opacity: 0, y: 10 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="welcome-eyebrow inline-flex items-center gap-2 text-xs text-muted-foreground"
@@ -328,7 +354,7 @@ export function LandingPage() {
             Tunevio
           </motion.p>
           <motion.h1
-            initial={{ opacity: 0, y: 16 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.05 }}
             className="welcome-wordmark mt-6 font-semibold"
@@ -338,7 +364,7 @@ export function LandingPage() {
           </motion.h1>
           <p className="welcome-tagline mt-6 text-2xl sm:text-3xl font-medium">Music is better when <span className="text-primary">you’re part of it.</span></p>
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.15 }}
             className="mt-5 text-sm sm:text-base leading-relaxed text-brand-silver max-w-xl mx-auto"
@@ -348,7 +374,7 @@ export function LandingPage() {
             fans together in one interactive platform.
           </motion.p>
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.25 }}
             className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3"
