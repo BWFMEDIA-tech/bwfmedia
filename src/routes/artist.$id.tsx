@@ -320,13 +320,13 @@ function HeroBanner({
           </div>
         </div>
       </div>
-      <div className="artist-header-actions flex flex-wrap items-center gap-2 sm:gap-3">
+      <div className={`artist-header-actions min-w-0 items-center gap-3 ${isOwner && canUseTools ? "grid grid-cols-[auto_2.75rem_minmax(0,1fr)] sm:flex" : "flex flex-wrap"}`}>
         {isOwner && !canUseTools ? <ActivateArtistButton>Become an artist to go live</ActivateArtistButton>
           : !isOwner ? <FollowButton artistId={artist.id} /> : null}
         <Button variant="outline" className="h-11 rounded-full border-brand-silver/40 px-3 sm:px-5" onClick={() => shareProfile(artist.name)}><Share2 className="h-4 w-4" /> Share</Button>
-        {isOwner ? <Button asChild variant="ghost" size="icon"><Link to="/settings/profile" aria-label="Edit artist profile" title="Edit artist profile"><Settings className="h-5 w-5" /></Link></Button>
+        {isOwner ? <Button asChild variant="ghost" size="icon" className="h-11 w-11 shrink-0"><Link to="/settings/profile" aria-label="Edit artist profile" title="Edit artist profile"><Settings className="h-5 w-5" /></Link></Button>
           : null}
-        {isOwner && canUseTools && <Button asChild variant="outline" className="h-11 rounded-full border-brand-silver/40 px-3 text-xs sm:px-4 sm:text-sm">
+        {isOwner && canUseTools && <Button asChild variant="outline" className="h-11 min-w-0 rounded-full border-brand-silver/40 px-2 text-xs sm:shrink-0 sm:px-4 sm:text-sm">
           <Link to="/settings/music-media"><Upload className="h-4 w-4" /> Upload Music</Link>
         </Button>}
       </div>
