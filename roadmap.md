@@ -1,5 +1,10 @@
 # Roadmap
 
+## Vertical stage promotion (Dec 26)
+- [x] Reuse connected live-room identities and existing stage photos for a vertical 9:16 host, moderator and guest promo
+- [x] Add host-facing Stage Promo preview, local download and gesture-based image sharing to profile stages and Stream Studio without new rooms or database writes
+- [ ] Verify selection rules, mobile/desktop preview and PNG export; real multi-person live room depends on connected participants
+
 ## Landing page introduction video (Dec 25)
 - [x] Compress the supplied full-length vertical video from 112 MB to 13.8 MB and create a lightweight cover
 - [x] Add a Meet Tunevio section below the top banner with tap-to-play, sound and native controls; keep the main image loading priority unchanged

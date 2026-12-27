@@ -1,4 +1,5 @@
 import { pushSpotlight } from "@/components/stream/LiveStage";
+import { StagePromoCard } from "./StagePromoCard";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
@@ -420,6 +421,7 @@ const AUDIENCE_ROLES = ["listener", "green_room"];
             </>}
           </DropdownMenuContent>
         </DropdownMenu>
+        {canManage && streamId && <StagePromoCard streamId={streamId} participants={participants} moderatorIds={modIds} primaryHostId={primaryHostId ?? null} />}
       </div>
 
       {/* Hosts row */}

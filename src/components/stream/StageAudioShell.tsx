@@ -5,6 +5,7 @@ import {
   useRemoteParticipants,
   useRoomContext,
 } from "@livekit/components-react";
+import { StagePromoPresence } from "./StagePromoPresence";
 import "@livekit/components-styles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -197,6 +198,7 @@ export function StageAudioShell({
       className="contents"
     >
       <StageConnectionProvider>
+        <StagePromoPresence streamId={streamId} />
         {isHost && <StageNavigationConnection streamId={streamId} />}
         <StagePublishingSync />
         <RoomAudioRenderer />

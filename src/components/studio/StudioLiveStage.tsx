@@ -1,4 +1,5 @@
 import { useCameraView } from "@/lib/camera/camera-view-store";
+import { StagePromoPresence } from "@/components/stream/StagePromoPresence";
 import { CAMERA_BUSY_MESSAGE, enableCameraWithFallback, isCameraBusyError } from "@/lib/camera-start";
 /** Stream Studio-owned fork of the video stage. Intentionally independent of components/stream/StudioLiveStage.tsx — Studio and profile stages must evolve separately. */
 import {
@@ -115,6 +116,7 @@ export function StudioLiveStage({ token, serverUrl, onEnd, onInvite, hostImage, 
       <AudioPlaybackUnblocker />
       {streamId && <div className="flex justify-end"><ContentSafetyMenu target={{ targetType: 'stream', targetId: streamId }} label="Live stage" /></div>}
       <StageConnectionProvider>
+        {streamId && <StagePromoPresence streamId={streamId} />}
         {profileHost ? <ProfileStage host={profileHost} streamId={streamId} showHostTools={showHostTools} publish={publish} onEnd={onEnd} onInvite={onInvite} onViewerCount={onViewerCount} audioOnly={audioOnly} /> : <StageInner onEnd={onEnd} onInvite={onInvite} hostImage={hostImage} guestImage={guestImage} onViewerCount={onViewerCount} streamId={streamId} publish={publish} showHostTools={showHostTools} />}
         <PublishSync publish={publish} camera={!audioOnly} />
         {audioOnly && <AudioOnlySync />}

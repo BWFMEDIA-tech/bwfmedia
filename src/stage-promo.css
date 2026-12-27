@@ -1,0 +1,43 @@
+.stage-promo-poster {
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--brand-ink);
+  color: var(--bone);
+  border: 1px solid var(--brand-cyan);
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+.stage-promo-poster header { padding: 5cqw 6cqw 3cqw; text-align: center; }
+.stage-promo-poster header img { display: block; width: 53cqw; height: 21cqw; object-fit: contain; margin: 0 auto 2cqw; }
+.stage-promo-live { display: inline-block; font-size: 2.8cqw; font-weight: 700; color: var(--brand-cyan); }
+.stage-promo-poster h2 { font-size: 6cqw; line-height: 1.08; font-weight: 800; margin: 3cqw 0 0; overflow-wrap: anywhere; }
+.stage-promo-people { flex: 1; min-height: 0; padding: 1cqw 6cqw; display: flex; flex-direction: column; gap: 4cqw; }
+.stage-promo-people h3 { font-size: 3cqw; text-align: center; text-transform: uppercase; color: var(--brand-cyan); margin: 0 0 3cqw; font-weight: 700; }
+.stage-promo-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.5cqw 2cqw; justify-content: center; }
+.stage-promo-person { min-width: 0; text-align: center; }
+.stage-promo-photo { width: 11cqw; height: 11cqw; margin: 0 auto; border-radius: 50%; border: 1px solid var(--brand-cyan); background: var(--tv-surface); display: grid; place-items: center; overflow: hidden; }
+.stage-promo-photo img { width: 100%; height: 100%; object-fit: cover; }
+.stage-promo-photo svg { width: 6cqw; height: 6cqw; color: var(--brand-silver); }
+.stage-promo-person p { margin: 1.2cqw 0 0; font-size: 2.4cqw; line-height: 1.2; height: 5.8cqw; overflow: hidden; overflow-wrap: anywhere; }
+.stage-promo-hosts .stage-promo-photo { width: 14cqw; height: 14cqw; border-width: 2px; }
+.stage-promo-hosts .stage-promo-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.stage-promo-hosts .stage-promo-grid:has(> :only-child) .stage-promo-photo { width: 24cqw; height: 24cqw; }
+.stage-promo-hosts .stage-promo-grid:has(> :only-child) p { font-size: 4cqw; height: 5cqw; }
+.stage-promo-moderators h3 { color: var(--brand-silver); }
+.stage-promo-poster footer { flex-shrink: 0; padding: 4cqw 5cqw; text-align: center; font-size: 3cqw; border-top: 1px solid var(--brand-blue); }
+.stage-promo-poster footer strong { display: block; color: var(--brand-cyan); margin-top: 1cqw; font-size: 3.5cqw; }
+.stage-promo-dense header { padding: 3cqw 6cqw 2cqw; }
+.stage-promo-dense header img { height: 12cqw; margin-bottom: 1cqw; }
+.stage-promo-dense h2 { font-size: 4cqw; margin-top: 2cqw; }
+.stage-promo-dense .stage-promo-people { gap: 2cqw; }
+.stage-promo-dense .stage-promo-people h3 { margin-bottom: 2cqw; }
+.stage-promo-dense .stage-promo-photo { width: 9cqw; height: 9cqw; }
+.stage-promo-dense .stage-promo-hosts .stage-promo-photo { width: 12cqw; height: 12cqw; }
+.stage-promo-dense .stage-promo-hosts .stage-promo-grid:has(> :only-child) .stage-promo-photo { width: 14cqw; height: 14cqw; }
+.stage-promo-dense .stage-promo-person p { height: 4.2cqw; font-size: 2.2cqw; }
+.stage-promo-dense .stage-promo-hosts .stage-promo-grid:has(> :only-child) p { font-size: 3cqw; }
+.stage-promo-dense footer { padding: 2cqw 5cqw; }

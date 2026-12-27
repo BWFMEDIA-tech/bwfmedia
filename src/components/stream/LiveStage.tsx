@@ -1,4 +1,5 @@
 import { useCameraView } from "@/lib/camera/camera-view-store";
+import { StagePromoPresence } from "./StagePromoPresence";
 import { CAMERA_BUSY_MESSAGE, enableCameraWithFallback, isCameraBusyError } from "@/lib/camera-start";
 import {
   LiveKitRoom,
@@ -125,6 +126,7 @@ export function LiveStage({ token, serverUrl, onEnd, onInvite, hostImage, guestI
       <AudioPlaybackUnblocker />
       {streamId && <div className="flex justify-end"><ContentSafetyMenu target={{ targetType: 'stream', targetId: streamId }} label="Live stage" /></div>}
       <StageConnectionProvider>
+        {streamId && <StagePromoPresence streamId={streamId} />}
         {profileHost ? <ProfileStage host={profileHost} streamId={streamId} showHostTools={showHostTools} publish={publish} onEnd={onEnd} onInvite={onInvite} onViewerCount={onViewerCount} audioOnly={audioOnly} /> : <StageInner onEnd={onEnd} onInvite={onInvite} hostImage={hostImage} guestImage={guestImage} onViewerCount={onViewerCount} streamId={streamId} publish={publish} showHostTools={showHostTools} raiseHandAuth={raiseHandAuth} />}
         <PublishSync publish={publish} camera={!audioOnly} />
         {audioOnly && <AudioOnlySync />}

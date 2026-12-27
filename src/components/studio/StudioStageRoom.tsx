@@ -1,4 +1,5 @@
 import { pushSpotlight } from "@/components/studio/StudioLiveStage";
+import { StagePromoCard } from "@/components/stream/StagePromoCard";
 /** Stream Studio-owned fork of the profile stage roster. Intentionally independent of components/stream/StudioStageRoom.tsx — Studio and profile stages must evolve separately. */
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -439,6 +440,7 @@ export function StudioStageRoom({
             </>}
           </DropdownMenuContent>
         </DropdownMenu>
+        {canManage && streamId && <StagePromoCard streamId={streamId} participants={participants} moderatorIds={modIds} primaryHostId={primaryHostId ?? null} />}
       </div>
 
       {/* Hosts row */}
