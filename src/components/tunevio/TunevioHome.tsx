@@ -199,7 +199,7 @@ export function TunevioHome() {
               items={(feed?.newArtists ?? []).map(a => <ArtistCard key={a.id} artist={a} />)} />
           )}
           {show("music") && (
-            <ContentRail id="new-songs" title="New Songs" eyebrow="Latest uploads" showAllTo="/discover"
+            <ContentRail id="new-songs" title="New Songs" eyebrow="Latest uploads" showAllTo="/discover" size="lg"
               items={(feed?.newSongs ?? []).map(t => <AlbumCard preferSidePanel key={t.id} track={t} queue={feed?.newSongs} />)} />
           )}
           {show("music") && (
