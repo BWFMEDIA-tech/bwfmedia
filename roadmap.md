@@ -1,4 +1,7 @@
 # Current presentation updates
+- [x] Inventory all existing navigation and music/video mini-player buttons before visual-only dock redesign
+- [x] Restyle existing dock and mini-player using black glass, silver and blue semantic tokens, preserving controls, routes, state and desktop visibility
+- [x] Verified five original navigation entries, eight music control elements and original breakpoint visibility at 320/430/1024/1440px; shuffle, repeat, play/pause and live roster work, no overflow or overlapping bars, no page errors; 33 existing regressions passed and preview build OK
 - [x] Arrange artist music videos side by side
 - [x] Hide bottom navigation on desktop while retaining phones, tablets and native apps; signed-in desktop 2398px, phone 390px and touch tablet 1366px verified with matching player spacing
 

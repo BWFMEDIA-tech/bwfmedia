@@ -1435,8 +1435,8 @@ html[data-music-player] .music-assistant-launcher { bottom: var(--tunevio-launch
 .music-expanded-progress::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; height: 14px; width: 14px; margin-top: -5px; border-radius: 50%; background: var(--foreground); }
 .music-expanded-progress::-moz-range-track { height: 4px; background: transparent; }
 .music-expanded-progress::-moz-range-thumb { height: 14px; width: 14px; border: 0; border-radius: 50%; background: var(--foreground); }
-.music-mini-player { background: var(--music-player-fill); }
-.music-mini-layout button[aria-label="Play"], .music-mini-layout button[aria-label="Pause"] { background: var(--secondary); color: var(--foreground); }
+.music-mini-player { background: var(--dock-glass); }
+.music-mini-layout button[aria-label="Play"], .music-mini-layout button[aria-label="Pause"] { background: var(--brand-blue); color: var(--dock-text); }
 .swara-profile-settings, .swara-notification-settings { font-family: var(--font-body); letter-spacing: 0; }
 .swara-profile-settings { width: 100%; max-width: 100%; }
 .swara-profile-settings :is(.swara-settings-section, aside, aside > div) { min-width: 0; max-width: 100%; }
@@ -1998,15 +1998,59 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-si
 .pb-pill:hover { color: var(--foreground); border-color: color-mix(in oklab, var(--brand-cyan) 35%, transparent); }
 .pb-pill[data-active="true"] { color: var(--foreground); border-color: var(--brand-cyan); background: color-mix(in oklab, var(--brand-cyan) 12%, transparent); box-shadow: 0 0 14px color-mix(in oklab, var(--brand-cyan) 25%, transparent); }
 
-/* Phone bottom navigation: floating glass bar */
+/* Existing dock: visual-only chrome glass, shared music/video surface. */
+:root {
+  --dock-glass: color-mix(in oklab, var(--brand-ink) 94%, transparent);
+  --dock-edge: color-mix(in oklab, var(--brand-silver) 28%, transparent);
+  --dock-text: oklch(0.97 0.002 250);
+  --dock-muted: oklch(0.75 0.008 250);
+  --dock-shadow: 0 8px 32px color-mix(in oklab, var(--brand-ink) 65%, transparent), inset 0 1px 0 color-mix(in oklab, var(--brand-silver) 16%, transparent);
+  --dock-active: color-mix(in oklab, var(--brand-blue) 16%, transparent);
+}
+.music-mini-player {
+  inset-inline: 8px;
+  border: 1px solid var(--dock-edge);
+  border-radius: 8px;
+  color: var(--dock-text);
+  box-shadow: var(--dock-shadow);
+  backdrop-filter: blur(24px) saturate(130%);
+  font-family: var(--font-body);
+}
+.music-mini-player .text-muted-foreground { color: var(--dock-muted); }
+.music-mini-player button { transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
+.music-mini-player button:hover { background-color: var(--dock-active); color: var(--dock-text); }
+.music-mini-player button[aria-pressed="true"] { color: var(--brand-cyan); }
+.music-mini-player button:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
+.music-mini-player :is(button[aria-label="Play"], button[aria-label="Pause"], button[aria-label="Play video"], button[aria-label="Pause video"]) { background: var(--brand-blue); color: var(--dock-text); box-shadow: inset 0 1px 0 var(--dock-edge); }
+.music-mini-player :is(button[aria-label="Play"], button[aria-label="Pause"], button[aria-label="Play video"], button[aria-label="Pause video"]):hover { background: var(--brand-cyan); color: var(--brand-ink); }
+.music-mini-player .music-mini-progress { height: 4px; }
+.music-mini-player .music-mini-progress::-webkit-slider-runnable-track { height: 4px; }
+.music-mini-player .music-mini-progress::-moz-range-track { height: 4px; }
+.music-mini-player .music-mini-progress::-webkit-slider-thumb { margin-top: -3px; }
+@media (max-width: 767px) {
+  .music-mini-layout { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px 12px; }
+  .music-mini-layout > div:nth-child(2) { width: 100%; flex-direction: row; gap: 8px; }
+  .music-mini-layout > div:nth-child(2) > div:first-child { flex-shrink: 0; gap: 0; }
+  .music-mini-layout > div:nth-child(2) > div:last-child { min-width: 0; flex: 1; }
+  .music-mini-layout > div:nth-child(2) button { width: 32px; height: 44px; }
+  .music-mini-layout > div:nth-child(2) :is(button[aria-label="Play"], button[aria-label="Pause"]) { width: 44px; }
+  html[data-music-player] body { padding-bottom: calc(var(--bwf-mobile-nav-h, env(safe-area-inset-bottom)) + 156px); }
+  html[data-music-player] { --tunevio-launcher-bottom: calc(var(--bwf-mobile-nav-h, env(safe-area-inset-bottom)) + 160px); }
+}
+/* Desktop visibility and bottom-edge placement stay unchanged. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  html:not(.native-app) .music-mini-player { bottom: 0; }
+  html:not(.native-app) .music-mini-player { bottom: 0; inset-inline: 0; border-radius: 0; border-inline: 0; border-bottom: 0; }
   html:not(.native-app) .tunevio-phone-navigation,
   html:not(.native-app) .tunevio-phone-navigation-spacer { display: none; }
 }
 .tunevio-phone-navigation.pb-nav { border: 0; background: transparent; backdrop-filter: none; padding-inline: .5rem; }
-.pb-nav-bar { margin: 0 auto .4rem; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--brand-cyan) 22%, transparent); background: linear-gradient(180deg, color-mix(in oklab, var(--brand-blue) 10%, transparent), color-mix(in oklab, var(--background) 88%, transparent)); backdrop-filter: blur(20px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 0 24px -8px color-mix(in oklab, var(--brand-cyan) 35%, transparent); }
-.pb-nav-item[aria-current="page"]::after { content: ""; position: absolute; bottom: 2px; left: 30%; right: 30%; height: 3px; border-radius: 9999px; background: var(--brand-cyan); box-shadow: 0 0 10px var(--brand-cyan); }
+.pb-nav-bar { margin: 0 auto .4rem; border-radius: 8px; border: 1px solid var(--dock-edge); background: var(--dock-glass); backdrop-filter: blur(24px) saturate(130%); box-shadow: var(--dock-shadow); font-family: var(--font-body); }
+.pb-nav-item { min-height: 64px; width: 100%; border-radius: 6px; color: var(--dock-muted); transition: color 180ms ease, background-color 180ms ease; }
+.pb-nav-item:hover { color: var(--dock-text); background: var(--dock-active); }
+.pb-nav-item[aria-current="page"] { color: var(--brand-cyan); background: var(--dock-active); }
+.pb-nav-item[aria-current="page"]::after { content: ""; position: absolute; bottom: 3px; left: 38%; right: 38%; height: 2px; border-radius: 9999px; background: var(--brand-blue); }
+.pb-nav-item:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .pb-nav-item, .music-mini-player button { transition: none; } }
 
 /* Inside the iPhone/Android app: no browser bounce, text selection or tap flash. */
 html.native-app,
