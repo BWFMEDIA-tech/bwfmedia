@@ -1390,6 +1390,19 @@ html[data-music-player] .music-assistant-launcher { bottom: var(--tunevio-launch
   --music-player-fill: color-mix(in oklab, var(--brand-silver) 12%, var(--background));
 }
 .swara-home { font-family: var(--font-body); letter-spacing: 0; }
+.now-playing-block { border-top: 1px solid var(--border); padding-top: 20px; }
+.home-info-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--muted-foreground) transparent; }
+@media (min-width: 1280px) {
+  body:has(.home-listening-layout) { overflow: hidden; padding-bottom: 0; }
+  .home-route-content { padding-bottom: 0; }
+  .home-listening-layout { height: calc(100dvh - var(--bwf-banner-h, 0px) - env(safe-area-inset-top) - 64px); min-height: 0; }
+  html[data-music-player] .home-listening-layout { height: calc(100dvh - var(--bwf-banner-h, 0px) - env(safe-area-inset-top) - 164px); }
+  .swara-home.home-listening-layout > .home-listening-columns { height: 100%; min-height: 0; gap: 24px; padding: 12px 24px 12px; }
+  .swara-home .home-music-feed { min-height: 0; max-width: none; overflow-y: auto; overscroll-behavior: contain; padding-right: 12px; padding-bottom: 32px; scrollbar-width: thin; scrollbar-color: var(--muted-foreground) transparent; }
+  .swara-home .home-music-feed > * { flex-shrink: 0; }
+  .swara-home aside.home-now-playing { width: 360px; min-height: 0; flex: 0 0 360px; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--card); padding: 0; }
+  .swara-home aside.home-now-playing > div:last-child { background: transparent; }
+}
 .swara-home > div { gap: 32px; }
 .swara-home main { max-width: 1500px; }
 .swara-home main > header { border: 0; background: transparent; padding: 8px 0 20px; border-radius: 0; }

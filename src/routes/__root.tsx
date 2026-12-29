@@ -189,13 +189,14 @@ function RootComponent() {
             (isAccountEntry ? "tunevio-account-entry" : isChrome
               ? "pt-[calc(var(--bwf-banner-h,0px)+env(safe-area-inset-top)+60px)] md:pt-[calc(var(--bwf-banner-h,0px)+env(safe-area-inset-top)+64px)]"
               : "pt-[env(safe-area-inset-top)]") +
-            (showBottomNav && !isAccountEntry ? " pb-[calc(env(safe-area-inset-bottom)+64px)]" : "")
+            (showBottomNav && !isAccountEntry ? " pb-[calc(env(safe-area-inset-bottom)+64px)]" : "") +
+            (pathname === "/home" ? " home-route-content" : "")
           }
         >
 
           <Outlet />
         </div>
-        {isChrome && !isNative && pathname === "/home" && <SiteFooter fullWidth />}
+        {isChrome && !isNative && pathname === "/home" && <div className="xl:hidden"><SiteFooter fullWidth /></div>}
         <CartDrawer />
          <GlobalPlayer hidden={hidePlayers} />
          <VideoMiniPlayer hidden={hidePlayers} />

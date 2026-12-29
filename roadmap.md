@@ -1,5 +1,11 @@
 # Roadmap
 
+## Home artist information panel
+- [x] Add independently scrolling desktop feed and artist information container using existing playback, public artist metadata, favorites and video pages
+- [x] Preserve top navigation and mobile playback, with a collapsible desktop panel and phone/tablet drawer
+- [x] Verified real song/artist switching, More by artist queue selection, independent scroll positions and continuing playback (5.8s to 7.9s); desktop 2398px and tablet/phone 1024px/390px drawer, loaded artwork, close/reopen, no overflow or page errors; 25 playback/navigation tests passed and preview build OK
+- [ ] Owner: publish when ready; no native files or TestFlight build changed
+
 ## Vertical stage promotion (Dec 26)
 - [x] Reuse connected live-room identities and existing stage photos for a vertical 9:16 host, moderator and guest promo
 - [x] Add host-facing Stage Promo preview, local download and gesture-based image sharing to profile stages and Stream Studio without new rooms or database writes

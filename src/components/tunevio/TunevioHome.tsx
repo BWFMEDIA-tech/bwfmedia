@@ -19,7 +19,12 @@ import {
   Users,
   Radio,
   Music2,
+  PanelRight,
+  X,
 } from "lucide-react";
+import { NowPlayingPanel } from "@/components/tunevio/NowPlayingPanel";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useLiveStageFeed } from "@/lib/use-live-stage-navigation";
 import { stageDestination } from "@/lib/live-stage-navigation";
@@ -86,6 +91,9 @@ export function TunevioHome() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [chip, setChip] = useState<HomeChip>("all");
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [panelVisible, setPanelVisible] = useState(true);
+  useEffect(() => { if (player.track) setPanelVisible(true); }, [player.track?.id]);
   const show = (cat: HomeChip) => chip === "all" || chip === cat;
 
   const feed = data;
@@ -110,9 +118,9 @@ export function TunevioHome() {
   };
 
   return (
-    <div className="swara-home min-h-screen bg-background text-foreground">
-      <div className="flex w-full gap-6 px-4 pb-40 pt-4 sm:px-6 lg:px-8">
-        <main className="min-w-0 flex-1 space-y-10">
+    <div className="swara-home home-listening-layout min-h-screen bg-background text-foreground" data-panel-visible={panelVisible}>
+      <div className="home-listening-columns flex w-full gap-6 px-4 pb-40 pt-4 sm:px-6 lg:px-8">
+        <main aria-label="Music feed" tabIndex={0} className="home-music-feed min-w-0 flex-1 space-y-10">
           {/* Dashboard bar */}
           <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-tv-line bg-tv-surface/80 p-3 backdrop-blur sm:flex sm:justify-between">
             <form
@@ -132,6 +140,7 @@ export function TunevioHome() {
               />
             </form>
             <div className="flex shrink-0 items-center gap-2">
+              <Button variant="ghost" size="icon" aria-label="Open artist information" title="Artist information" onClick={() => { if (window.matchMedia("(min-width: 1280px)").matches) setPanelVisible(true); else setInfoOpen(true); }}><PanelRight className="h-5 w-5" /></Button>
               {auth.isAuthenticated && auth.user ? (
                 <Link to="/artist/$id" params={{ id: auth.user.id }} aria-label="Your profile" className="block">
                   {auth.avatarUrl ? (
@@ -189,7 +198,7 @@ export function TunevioHome() {
           )}
           {show("music") && (
             <ContentRail id="new-songs" title="New Songs" eyebrow="Latest uploads" showAllTo="/discover"
-              items={(feed?.newSongs ?? []).map(t => <AlbumCard key={t.id} track={t} queue={feed?.newSongs} />)} />
+              items={(feed?.newSongs ?? []).map(t => <AlbumCard preferSidePanel key={t.id} track={t} queue={feed?.newSongs} />)} />
           )}
           {show("music") && (
           <ContentRail
@@ -198,7 +207,7 @@ export function TunevioHome() {
             eyebrow="Top of the platform"
             showAllTo="/charts"
             items={(feed?.charts ?? []).map((t, i) => (
-              <AlbumCard
+              <AlbumCard preferSidePanel
                 key={t.id}
                 track={t}
                 queue={feed?.charts}
@@ -278,7 +287,7 @@ export function TunevioHome() {
             showAllTo="/charts"
             size="xl"
             items={(feed?.popular ?? []).map((t, i) => (
-              <AlbumCard
+              <AlbumCard preferSidePanel
                 key={t.id}
                 track={t}
                 queue={feed?.popular}
@@ -362,7 +371,7 @@ export function TunevioHome() {
             eyebrow="Heating up"
             showAllTo="/charts"
             items={(feed?.trending ?? []).map((t) => (
-              <AlbumCard key={t.id} track={t} queue={feed?.trending} />
+              <AlbumCard preferSidePanel key={t.id} track={t} queue={feed?.trending} />
             ))}
           />
           )}
@@ -386,7 +395,7 @@ export function TunevioHome() {
             eyebrow="🆕 Fresh on Tunevio"
             showAllTo="/discover"
             items={(feed?.newReleases ?? []).map((t) => (
-              <AlbumCard key={t.id} track={t} queue={feed?.newReleases} />
+              <AlbumCard preferSidePanel key={t.id} track={t} queue={feed?.newReleases} />
             ))}
           />
           )}
@@ -433,7 +442,7 @@ export function TunevioHome() {
             eyebrow="Promoted on Tunevio"
             showAllTo="/discover"
             items={(feed?.boosted ?? []).map((t) => (
-              <AlbumCard
+              <AlbumCard preferSidePanel
                 key={t.id}
                 track={t}
                 queue={feed?.boosted}
@@ -456,8 +465,16 @@ export function TunevioHome() {
               </p>
             </div>
           ) : null}
+          <div className="hidden xl:block"><SiteFooter fullWidth /></div>
         </main>
+        {panelVisible && <aside aria-label="Now Playing information" className="home-now-playing hidden xl:flex">
+          <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3"><h2 className="text-sm font-semibold">Now Playing</h2><Button variant="ghost" size="icon" aria-label="Close artist information" title="Close artist information" onClick={() => setPanelVisible(false)} className="h-8 w-8"><X className="h-4 w-4" /></Button></div>
+          <div className="home-info-scroll" tabIndex={0} aria-label="Artist information blocks"><NowPlayingPanel /></div>
+        </aside>}
       </div>
+      <Sheet open={infoOpen} onOpenChange={setInfoOpen}><SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md [&>button]:grid [&>button]:h-11 [&>button]:w-11 [&>button]:place-items-center [&>button]:bg-card">
+        <div className="shrink-0 border-b border-border p-5 pr-16"><SheetTitle>Now Playing</SheetTitle><SheetDescription className="sr-only">Artist information and your music queue</SheetDescription></div><div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-8"><NowPlayingPanel /></div>
+      </SheetContent></Sheet>
     </div>
   );
 }
@@ -564,7 +581,7 @@ function PersonalRail({
       eyebrow={eyebrow}
       showAllTo="/discover"
       items={tracks.map((t) => (
-        <AlbumCard key={t.id} track={t} queue={tracks} />
+        <AlbumCard preferSidePanel key={t.id} track={t} queue={tracks} />
       ))}
     />
   );

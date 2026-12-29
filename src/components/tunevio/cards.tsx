@@ -244,10 +244,12 @@ export function AlbumCard({
   track,
   queue,
   badge,
+  preferSidePanel = false,
 }: {
   track: FeedTrack;
   queue?: FeedTrack[];
   badge?: ReactNode;
+  preferSidePanel?: boolean;
 }) {
   const player = usePlayer();
   const isCurrent = player.track?.id === track.id;
@@ -263,7 +265,7 @@ export function AlbumCard({
       onOpen={() => {
         // Tapping the artwork opens the song screen and starts the song in the same tap.
         const list = artistQueue.map(toPlayerTrack);
-        player.openDetails(toPlayerTrack(track), list);
+        if (!preferSidePanel || !window.matchMedia("(min-width: 1280px)").matches) player.openDetails(toPlayerTrack(track), list);
         if (!(isCurrent && player.isPlaying)) player.play(toPlayerTrack(track), list);
       }}
       onPlay={() => {
