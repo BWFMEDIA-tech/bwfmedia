@@ -139,7 +139,7 @@ function VideoDetailPage() {
   return (
     <div className="min-h-screen bg-background font-body text-foreground">
       <nav className="border-b border-border bg-background/95">
-        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:px-8">
+        <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:px-8">
           <Link to="/home" className="min-w-0">
             <img src={logo.url} alt="Tunevio" className="h-10 w-auto object-contain sm:h-11 xl:h-12" />
           </Link>
@@ -151,7 +151,7 @@ function VideoDetailPage() {
           </Button>
         </div>
       </nav>
-      <main className="mx-auto min-w-0 max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+      <main className="mx-auto min-w-0 max-w-[1600px] px-4 py-6 sm:px-8 sm:py-8">
         {loading || detail.isLoading ? (
           <p className="flex items-center gap-2 py-16 text-muted-foreground">
             <LoaderCircle className="animate-spin" />
