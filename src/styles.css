@@ -2743,7 +2743,8 @@ body:has(.micdrop-reel) [data-radix-popper-content-wrapper] { z-index: 110 !impo
 .music-song-section { margin-top: 28px; min-width: 0; padding: 8px 16px 16px; border: 1px solid var(--music-list-edge); border-radius: 8px; background: var(--music-list-surface); box-shadow: var(--music-list-shadow); }
 .music-song-section > div:first-child { border-radius: 4px; }
 .music-song-table { min-width: 510px; table-layout: fixed; }
-.music-song-table th { height: 44px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0; color: var(--brand-silver); border-bottom: 1px solid var(--music-list-edge); }
+.music-song-table th { height: 52px; font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; color: var(--brand-silver); border-bottom: 1px solid var(--music-list-edge); }
+.music-song-table th svg { width: 20px; height: 20px; stroke-width: 2.5; }
 .music-song-table th:first-child { width: 44px; }
 .music-song-table th:nth-child(3) { width: 115px; }
 .music-song-table th:nth-child(4) { width: 80px; }
@@ -2783,7 +2784,7 @@ body:has(.micdrop-reel) [data-radix-popper-content-wrapper] { z-index: 110 !impo
 }
 @media (max-width: 767px) {
   .music-song-section { padding: 6px 6px 12px; }
-  .music-song-table th { height: 40px; font-size: 10px; }
+  .music-song-table th { height: 48px; font-size: 14px; }
   .music-song-table td { font-size: 12px; padding-block: 6px; }
   .music-song-table th:first-child, .music-song-table td:first-child { padding-left: 4px; }
   .music-song-table td:nth-child(2) { padding-right: 6px; }
