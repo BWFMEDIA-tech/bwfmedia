@@ -11,6 +11,7 @@ import { getArtistMeta } from "@/lib/artist-meta.functions";
 import { getMyTrackLikes, toggleTrackLike } from "@/lib/track-likes.functions";
 import { useSignedVideoUrl } from "@/lib/video-urls";
 import { shareMusic } from "@/components/player/MusicDetails";
+import { supabase } from "@/integrations/supabase/client";
 
 function VideoThumbnail({ path }: { path: string | null }) {
   const url = useSignedVideoUrl(path);
@@ -31,8 +32,34 @@ export function NowPlayingPanel() {
   const auth = useAuth();
   const qc = useQueryClient();
   const [saving, setSaving] = useState(false);
-  const artistId = track?.artistId;
+  const trackArtist = useQuery({
+    queryKey: ["panel-track-artist", track?.id],
+    enabled: !!track && !track.artistId,
+    queryFn: async () => {
+      if (!track) return null;
+      const { data, error } = await supabase.from("play_tracks").select("artist_user_id").eq("id", track.id).maybeSingle();
+      if (error) throw error;
+      return data?.artist_user_id ?? null;
+    },
+    staleTime: 60_000,
+  });
+  const artistId = track?.artistId || trackArtist.data;
   const artist = useQuery({ queryKey: ["artist-meta", artistId], queryFn: () => getArtistMeta({ data: { id: artistId ?? "" } }), enabled: !!artistId, staleTime: 60_000 });
+  const videoOwnerId = artist.data?.artistId || artistId;
+  const videos = useQuery({
+    queryKey: ["panel-artist-videos", videoOwnerId],
+    enabled: !!videoOwnerId,
+    queryFn: async () => {
+      if (!videoOwnerId) return [];
+      const { data, error } = await supabase.from("videos")
+        .select("id, title, thumbnail_path")
+        .eq("user_id", videoOwnerId).eq("is_published", true).eq("review_status", "approved")
+        .order("created_at", { ascending: false }).limit(12);
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 60_000,
+  });
   const ids = track ? [track.id] : [];
   const likes = useQuery({ queryKey: ["my-track-likes", ids], queryFn: () => getMyTrackLikes({ data: { trackIds: ids } }), enabled: !!auth.user && !!track });
   const liked = !!track && (likes.data?.liked.includes(track.id) ?? false);
@@ -64,7 +91,9 @@ export function NowPlayingPanel() {
         {artistId && <Button variant="outline" size="sm" asChild className="mt-3"><Link to="/artist/$id" params={{ id: artistId }}>View profile</Link></Button>}
       </>}
     </section>
-    {!!meta?.videos.length && <section className="now-playing-block"><h3 className="mb-3 font-semibold">Music & related videos</h3><div className="space-y-4">{meta.videos.map(video => <Link key={video.id} to="/videos/$id" params={{ id: video.id }} className="block space-y-2 hover:text-primary"><VideoThumbnail path={video.thumbnail_path} /><p className="break-words text-sm font-medium">{video.title}</p></Link>)}</div></section>}
+    <section className="now-playing-block" aria-label="Artist music videos"><h3 className="mb-3 font-semibold">Artist music videos</h3>
+      {videos.isLoading || trackArtist.isLoading || artist.isLoading ? <p role="status" className="text-sm text-muted-foreground">Loading music videos…</p> : videos.isError ? <div className="space-y-2"><p className="text-sm text-muted-foreground">Music videos couldn’t be loaded.</p><Button variant="outline" size="sm" onClick={() => void videos.refetch()}>Try again</Button></div> : videos.data?.length ? <div className="space-y-4">{videos.data.map(video => <Link key={video.id} to="/videos/$id" params={{ id: video.id }} aria-label={`Watch ${video.title}`} className="group block space-y-2 hover:text-primary"><div className="relative"><VideoThumbnail path={video.thumbnail_path} /><span className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground"><Play className="h-4 w-4" fill="currentColor" /></span></div><p className="break-words text-sm font-medium">{video.title}</p></Link>)}</div> : <p className="text-sm text-muted-foreground">No published music videos available.</p>}
+    </section>
     {(meta?.photo || meta?.banner) && <section className="now-playing-block"><h3 className="mb-3 font-semibold">Artist photos</h3>{meta.banner && <SignedImg src={meta.banner} alt={`${track.artist} banner`} displayWidth={480} className="aspect-video w-full rounded object-cover" />}{meta.photo && <SignedImg src={meta.photo} alt={track.artist} displayWidth={160} className="mx-auto mt-3 h-24 w-24 rounded-full object-cover" />}</section>}
     <section className="now-playing-block"><h3 className="mb-3 font-semibold">Credits</h3><p className="break-words text-sm font-medium">{track.artist}</p><p className="mt-1 text-xs text-muted-foreground">Artist</p></section>
     {!!artistTracks.filter(t => t.id !== track.id).length && <section className="now-playing-block"><h3 className="mb-2 font-semibold">More by {meta?.name || track.artist}</h3>{artistTracks.filter(t => t.id !== track.id).slice(0, 6).map(t => <TrackRow key={t.id} track={t} queue={artistTracks} />)}</section>}
