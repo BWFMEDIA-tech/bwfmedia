@@ -14,6 +14,7 @@ import {
   getSavedVideos,
 } from "@/lib/video-engagement.functions";
 import { MusicVideoPlayer } from "@/components/player/MusicVideoPlayer";
+import { useSignedVideoUrl } from "@/lib/video-urls";
 import { VideoComments, CommentAvatar } from "@/components/site/VideoComments";
 import { ArtistStatusBeacon } from "@/components/artist/ArtistStatusBeacon";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ import {
   Calendar,
   LoaderCircle,
   ExternalLink,
+  Play,
 } from "lucide-react";
 import logo from "@/assets/tunevio-icon.png.asset.json";
 
@@ -57,6 +59,11 @@ export const Route = createFileRoute("/videos/$id")({
     ],
   }),
 });
+
+function ArtistVideoThumbnail({ path }: { path: string | null }) {
+  const url = useSignedVideoUrl(path);
+  return url ? <img src={url} alt="" loading="lazy" className="aspect-video w-full rounded-md object-cover" /> : <div className="grid aspect-video w-full place-items-center rounded-md bg-secondary"><Play className="h-8 w-8 text-muted-foreground" /></div>;
+}
 
 function VideoDetailPage() {
   const { id } = Route.useParams();
@@ -92,6 +99,19 @@ function VideoDetailPage() {
   });
   const v = detail.data?.video,
     a = detail.data?.artist;
+  const artistVideos = useQuery({
+    queryKey: ["video-page-artist-videos", v?.user_id, id],
+    enabled: !!v?.user_id,
+    queryFn: async () => {
+      if (!v?.user_id) return [];
+      const { data, error } = await supabase.from("videos").select("id, title, thumbnail_path")
+        .eq("user_id", v.user_id).eq("is_published", true).eq("review_status", "approved").neq("id", id)
+        .order("created_at", { ascending: false }).limit(12);
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 60_000,
+  });
 
   const action = async (work: () => Promise<unknown>) => {
     if (lock.current) return;
@@ -339,6 +359,18 @@ function VideoDetailPage() {
                 {v.description}
               </p>
             )}
+            <section aria-label="Artist videos" className="mt-8 border-t border-border py-6">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-semibold">Artist Videos</h2>
+                <Link to="/artist/$id" params={{ id: a?.public_id || v.user_id }} className="text-sm text-muted-foreground hover:text-primary">{a?.stage_name || v.artist || a?.display_name || "View artist"}</Link>
+              </div>
+              {artistVideos.isLoading ? <p role="status" className="text-sm text-muted-foreground">Loading artist videos…</p> : artistVideos.isError ? <div role="alert"><p className="text-sm text-muted-foreground">Artist videos could not load.</p><Button variant="outline" size="sm" className="mt-3" onClick={() => void artistVideos.refetch()}>Try again</Button></div> : artistVideos.data?.length ? <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
+                {artistVideos.data.map(video => <Link key={video.id} to="/videos/$id" params={{ id: video.id }} aria-label={`Watch ${video.title}`} className="group min-w-0 space-y-2 hover:text-primary">
+                  <div className="relative"><ArtistVideoThumbnail path={video.thumbnail_path} /><span className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground"><Play className="h-4 w-4" fill="currentColor" /></span></div>
+                  <p className="break-words text-sm font-medium">{video.title}</p>
+                </Link>)}
+              </div> : <p className="text-sm text-muted-foreground">No other published videos from this artist yet.</p>}
+            </section>
             <VideoComments key={`comments-${id}`} videoId={id} />
           </>
         )}
