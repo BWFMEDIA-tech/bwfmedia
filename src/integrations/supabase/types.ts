@@ -8680,9 +8680,31 @@ export type Database = {
         Returns: string
       }
       get_my_streaming_analytics: { Args: { p_days?: number }; Returns: Json }
+      get_my_track_stream_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          stream_count: number
+          track_id: string
+        }[]
+      }
       get_or_create_profile_stream: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      get_qualified_stream_counts_by_artist: {
+        Args: { p_artist_ids?: string[]; p_days?: number }
+        Returns: {
+          artist_id: string
+          stream_count: number
+          unique_listeners: number
+        }[]
+      }
+      get_qualified_stream_counts_by_track: {
+        Args: { p_days?: number; p_track_ids?: string[] }
+        Returns: {
+          stream_count: number
+          track_id: string
+        }[]
       }
       get_revenue_pool_total: { Args: { _month?: string }; Returns: number }
       get_room_host_estimate: { Args: { _stream_id: string }; Returns: Json }
@@ -8777,6 +8799,15 @@ export type Database = {
       }
       is_current_stream_moderator: {
         Args: { _stream_id: string }
+        Returns: boolean
+      }
+      is_qualified_stream: {
+        Args: {
+          p_duration: number
+          p_env: string
+          p_suspicious: boolean
+          p_valid: boolean
+        }
         Returns: boolean
       }
       is_stream_host: {
