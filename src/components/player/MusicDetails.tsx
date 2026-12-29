@@ -223,7 +223,7 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
           <div className="music-detail-controls my-2 flex items-center justify-between gap-2">
             <Button variant="ghost" size="icon" aria-label="Shuffle music" aria-pressed={p.shuffle} onClick={p.toggleShuffle} className={`h-12 w-12 [&_svg]:size-7 ${p.shuffle ? "text-primary" : "text-foreground"}`}><Shuffle /></Button>
             <Button variant="ghost" size="icon" aria-label="Previous track" onClick={() => step(-1)} className="h-12 w-12 [&_svg]:size-8"><SkipBack fill="currentColor" /></Button>
-            <Button size="icon" aria-label={playing ? "Pause music" : "Play music"} disabled={!track.audioUrl && !track.videoUrl} onClick={() => start(track)} className="music-main-toggle h-16 w-16 rounded-full bg-foreground text-background hover:bg-foreground/90 [&_svg]:size-8">
+            <Button variant="ghost" size="icon" aria-label={playing ? "Pause music" : "Play music"} disabled={!track.audioUrl && !track.videoUrl} onClick={() => start(track)} className="music-main-toggle h-16 w-16 rounded-full text-foreground [&_svg]:size-8">
               {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" className="ml-1" />}
             </Button>
             <Button variant="ghost" size="icon" aria-label="Next track" onClick={() => step(1)} className="h-12 w-12 [&_svg]:size-8"><SkipForward fill="currentColor" /></Button>
