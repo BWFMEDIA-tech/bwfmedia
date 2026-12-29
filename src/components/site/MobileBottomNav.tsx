@@ -35,12 +35,16 @@ export function MobileBottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty("--bwf-mobile-nav-h", "calc(64px + env(safe-area-inset-bottom))");
+    const desktop = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
+    const updateSpacing = () => root.style.setProperty("--bwf-mobile-nav-h", desktop.matches && !root.classList.contains("native-app") ? "0px" : "calc(64px + env(safe-area-inset-bottom))");
+    updateSpacing();
+    desktop.addEventListener("change", updateSpacing);
     return () => {
+      desktop.removeEventListener("change", updateSpacing);
       root.style.removeProperty("--bwf-mobile-nav-h");
     };
   }, []);
-  // Shown only after sign-in, on every screen size.
+  // Signed-in mobile navigation; desktop browsers use the site header.
   if (!auth.user) return null;
   return (
     <>
@@ -111,5 +115,5 @@ export function MobileBottomNav() {
 }
 
 export function MobileBottomNavSpacer() {
-  return <div aria-hidden className="h-16" style={{ paddingBottom: "env(safe-area-inset-bottom)" }} />;
+  return <div aria-hidden className="tunevio-phone-navigation-spacer h-16" style={{ paddingBottom: "env(safe-area-inset-bottom)" }} />;
 }

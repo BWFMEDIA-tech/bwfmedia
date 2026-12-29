@@ -1,3 +1,7 @@
+# Current presentation updates
+- [x] Arrange artist music videos side by side
+- [x] Hide bottom navigation on desktop while retaining phones, tablets and native apps; signed-in desktop 2398px, phone 390px and touch tablet 1366px verified with matching player spacing
+
 # Roadmap
 
 ## Home artist information panel
