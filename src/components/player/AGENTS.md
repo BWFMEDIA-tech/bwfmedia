@@ -1,3 +1,3 @@
 - Keep song-detail presentation on the shared music player and reuse public artist metadata and public track counts; never label a mixed queue as an album, because presentation must not invent releases or change playback ownership.
-- Build song-page lists from the selected artist's public catalog, with only the selected song while loading; never display the mixed discovery queue, because the page is artist-scoped while universal playback remains independent.
+- Build song-page lists in the selected artist's public catalog order, with only the selected song while loading; never promote the clicked song or display the mixed discovery queue, because numbered rows must stay stable while universal playback remains independent.
 - Song-page video cards reuse approved published videos from public artist metadata and signed thumbnails, linking to existing video pages without replacing the music queue.

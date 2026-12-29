@@ -13,9 +13,11 @@ export function artistSongList(selected: PlayerTrack, source: PlayerTrack[], art
     audio.add(item.audioUrl);
     result.push(item);
   };
-  add(selected);
+  // Keep catalog positions independent of the currently playing song.
+  if (!songs.some(song => song.id === selected.id || (!!song.audio_url && song.audio_url === selected.audioUrl))) add(selected);
   for (const song of songs) {
-    const existing = source.find(item => item.mediaType !== "video" && (item.id === song.id || (!!song.audio_url && item.audioUrl === song.audio_url)));
+    const matchesSelected = selected.id === song.id || (!!song.audio_url && selected.audioUrl === song.audio_url);
+    const existing = matchesSelected ? selected : source.find(item => item.mediaType !== "video" && (item.id === song.id || (!!song.audio_url && item.audioUrl === song.audio_url)));
     add(existing ?? { id: song.id, title: song.title, artist: selected.artist, artistId: artistId ?? null, audioUrl: song.audio_url ?? "", coverUrl: song.cover_url, durationSec: song.duration_seconds });
   }
   return result;
