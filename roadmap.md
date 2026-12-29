@@ -1,3 +1,7 @@
+## Selected full-screen song player redesign
+- [x] Add artwork/title header, real Plays and durations table, and artist music rail without altering playback or storage
+- [x] Verified real artist songs, Plays/durations, seven-row Show more, song menu, shuffle/repeat, pause/resume and advancing playback at 2398px and 430px; no overflow or runtime errors, 36 regressions passed and preview build OK
+
 # Current presentation updates
 - [x] Add finger-following pull up/down gestures to the mobile player handle; real song checks at 393px and 834px verified live movement, tap and pull hide/reveal, uninterrupted progress, 32 regression tests passed and preview build OK
 - [x] Attach mobile music/video player to dock and add tap/swipe hide/reveal without stopping playback; real music tested at 393px and 834px with advancing progress while hidden, desktop controls retained at 1440px; 33 regressions passed and preview build OK. Video slide uses the same wrapper; live video hide/reveal was not exercised.

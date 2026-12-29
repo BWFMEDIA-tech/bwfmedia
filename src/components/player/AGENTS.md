@@ -1,0 +1,1 @@
+- Keep song-detail presentation on the shared music player and reuse public artist metadata and public track counts; never label a mixed queue as an album, because presentation must not invent releases or change playback ownership.

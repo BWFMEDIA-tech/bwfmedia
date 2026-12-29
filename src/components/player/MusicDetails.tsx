@@ -1,7 +1,7 @@
 import { appShareUrl } from "@/lib/app-host";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2, ChevronDown, Heart, Info, ListMusic, Mic2, MoreHorizontal, Pause, Play, PlusCircle, Repeat, Repeat1, Share, Share2, Shuffle, SkipBack, SkipForward } from "lucide-react";
+import { CheckCircle2, ChevronDown, Heart, Info, Mic2, MoreHorizontal, Pause, Play, PlusCircle, Repeat, Repeat1, Share, Share2, Shuffle, SkipBack, SkipForward } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { usePlayer, type PlayerTrack } from "@/lib/player-context";
@@ -10,11 +10,12 @@ import { useAuth } from "@/lib/auth-context";
 import { getMyTrackLikes, toggleTrackLike } from "@/lib/track-likes.functions";
 import { SignedImg } from "@/components/ui/signed-img";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MusicOptionsSheet } from "@/components/player/MusicOptionsSheet";
 import { ContentSafetyMenu } from "@/components/safety/ContentSafetyMenu";
 import { cacheArtworkPalette, extractArtworkPalette, getCachedArtworkPalette, type ArtworkPalette } from "@/lib/artwork-palette";
+import { MusicDetailSongs, useMusicDetailCatalog } from "./MusicDetailSongs";
 import { preloadSignedImage } from "@/lib/useSignedAvatar";
 
 export function formatPlayerTime(seconds: number) {
@@ -55,6 +56,8 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
   const ids = Array.from(new Set([...(track && track.mediaType !== "video" ? [track.id] : []), ...sourceQueue.filter(item => item.mediaType !== "video").map(item => item.id)]));
   const likes = useQuery({ queryKey: ["my-track-likes", ids], queryFn: () => getMyTrackLikes({ data: { trackIds: ids } }), enabled: !!auth.user && ids.length > 0 && track?.mediaType !== "video" });
 
+  const catalog = useMusicDetailCatalog(track, ids);
+
   useLayoutEffect(() => {
     if (lastTrackId.current !== trackId) {
       setOutgoing(lastCover.current);
@@ -88,6 +91,9 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
   if (!track) return null;
 
   const queue = sourceQueue.length ? sourceQueue : [track];
+  const meta = catalog.artist.data;
+  const queueDurations = queue.map(item => item.durationSec ?? catalog.songs.data?.find(row => row.id === item.id)?.duration_seconds);
+  const totalDuration = queueDurations.every(value => value != null && value > 0) ? queueDurations.reduce<number>((total, value) => total + (value ?? 0), 0) : null;
   const current = p.track?.id === track.id;
   const playing = current && p.isPlaying;
   const liked = likes.data?.liked.includes(track.id) ?? false;
@@ -152,6 +158,7 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
             {track.mediaType !== "video" ? <ContentSafetyMenu target={{ targetType: "track", targetId: track.id }} label={track.title} extraItems={<><DropdownMenuItem onSelect={() => void shareMusic(track)}><Share2 /> Share music</DropdownMenuItem><DropdownMenuItem onSelect={() => setCredits(true)}><Info /> Credits</DropdownMenuItem></>} /> : <Button variant="ghost" size="icon" aria-label="Share video" onClick={() => void shareMusic(track)}><Share2 /></Button>}
           </header>}
 
+          <div className="music-release-summary">
           <div className="music-detail-art relative mx-auto aspect-square overflow-hidden rounded-lg bg-secondary"
             data-direction={p.transitionDirection === -1 ? "prev" : "next"}
             data-sliding={sliding}
@@ -186,15 +193,20 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
 
           <div className="music-detail-title-row mt-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
+              <p className="mb-3 text-xs font-semibold uppercase text-brand-silver">{queue.length > 1 ? "Playlist" : "Song"}</p>
               {inlineTrack ? <h1 className="break-words text-xl font-bold leading-tight sm:text-2xl">{track.title}</h1> : <DialogTitle className="break-words text-xl font-bold leading-tight sm:text-2xl">{track.title}</DialogTitle>}
               <p className="mt-1 flex min-w-0 items-center gap-2 truncate text-base font-semibold text-brand-silver">{showBars && current && <span className="tunevio-visualizer shrink-0" data-playing={Boolean(playing)} aria-hidden><span /><span /><span /><span /></span>}
-                {track.artistId ? <Link to="/artist/$id" params={{ id: track.artistId }} onClick={onClose}>{track.artist}</Link> : track.artist}
+                {meta?.photo && <SignedImg src={meta.photo} alt="" displayWidth={64} className="h-7 w-7 shrink-0 rounded-full object-cover" />}
+                {catalog.artistId ? <Link to="/artist/$id" params={{ id: catalog.artistId }} onClick={onClose}>{track.artist}</Link> : track.artist}
               </p>
+              <p className="mt-3 text-sm text-brand-silver">{queue.length} {queue.length === 1 ? "song" : "songs"}{totalDuration != null && ` · ${Math.floor(totalDuration / 60)} min ${Math.floor(totalDuration % 60)} sec`}</p>
               {track.preview && <p className="mt-1 text-xs text-muted-foreground">30-second preview</p>}
             </div>
             {track.mediaType !== "video" && <Button variant="ghost" size="icon" aria-label={liked ? "Remove from saved" : "Save track"} aria-pressed={liked} disabled={saving} onClick={() => void like(track)} className={`h-12 w-12 shrink-0 rounded-full [&_svg]:size-8 ${liked ? "text-primary" : "text-foreground"}`}>
               {liked ? <CheckCircle2 /> : <PlusCircle />}
             </Button>}
+          </div>
+
           </div>
 
           <div className="music-detail-seek mt-3">
@@ -235,13 +247,13 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
             </div>
           </div>
 
-          <section className="mt-2" aria-label="Up next queue"><h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><ListMusic className="h-4 w-4" /> Up next · {queue.length}</h2><ol tabIndex={0} aria-label="Playlist songs" className="max-h-64 overflow-y-auto overscroll-contain divide-y divide-border/40">{queue.map((item, index) => <li key={`${item.id}:${index}`} className="grid grid-cols-[24px_minmax(0,1fr)_40px] items-center gap-3 py-3"><span className="text-sm tabular-nums text-muted-foreground">{p.track?.id === item.id && p.isPlaying ? <span className="text-primary">♫</span> : index + 1}</span><Button variant="ghost" className="h-auto min-w-0 justify-start whitespace-normal px-0 py-2 text-left hover:bg-transparent hover:text-primary" disabled={!item.audioUrl && !item.videoUrl} onClick={() => start(item)}><span className="min-w-0"><span className={`block break-words text-base font-semibold ${track.id === item.id ? "text-primary" : "text-foreground"}`}>{item.title}</span><span className="mt-1 block text-sm font-normal text-muted-foreground">{item.artist}</span></span></Button><DropdownMenu><DropdownMenuTrigger asChild><Button size="icon" variant="ghost" aria-label={`Options for ${item.title}`}><MoreHorizontal /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem disabled={!item.audioUrl && !item.videoUrl} onSelect={() => start(item)}><Play /> Play / pause</DropdownMenuItem>{item.mediaType !== "video" && <DropdownMenuItem disabled={saving} onSelect={() => void like(item)}><Heart />{likes.data?.liked.includes(item.id) ? "Remove from saved" : "Save track"}</DropdownMenuItem>}<DropdownMenuItem onSelect={() => void shareMusic(item)}><Share2 /> Share</DropdownMenuItem></DropdownMenuContent></DropdownMenu></li>)}</ol></section>
+          <MusicDetailSongs queue={queue} selectedId={track.id} catalog={catalog} onStart={start} onLike={item => void like(item)} onShare={item => void shareMusic(item)} likedIds={likes.data?.liked ?? []} saving={saving} onClose={onClose} />
           {credits && <section className="my-4 border-y border-border/60 py-4"><h2 className="text-sm font-semibold">Track credits</h2><p className="mt-3 text-xs text-muted-foreground">Artist</p><p className="mt-1 text-sm">{track.artist}</p><p className="mt-3 text-xs text-muted-foreground">Additional credits haven’t been provided for this track.</p></section>}
         </div>
         {track.mediaType !== "video" && <MusicOptionsSheet track={track} open={options} onOpenChange={setOptions} liked={liked} saving={saving} onLike={() => void like(track)} onShare={() => void shareMusic(track)} onCredits={() => setCredits(true)} onNavigate={onClose} />}
     </>;
-  if (inlineTrack) return <section className="swara-music-detail" style={backgroundStyle}>{content}</section>;
-  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="swara-music-detail music-detail-dialog left-0 top-0 block translate-x-0 translate-y-0 overflow-y-auto p-0" style={backgroundStyle} aria-describedby={undefined}>{content}</DialogContent></Dialog>;
+  if (inlineTrack) return <section className="swara-music-detail music-release-view" style={backgroundStyle}>{content}</section>;
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="swara-music-detail music-release-view music-detail-dialog left-0 top-0 block translate-x-0 translate-y-0 overflow-y-auto p-0" style={backgroundStyle} aria-describedby={undefined}>{content}</DialogContent></Dialog>;
 }
 
 function VolumeControl() { const p = usePlayer(); return <label className="flex items-center gap-2 text-xs text-muted-foreground">Volume<input type="range" aria-label="Player volume" min={0} max={1} step={0.01} value={p.volume} onChange={e => p.setVolume(Number(e.target.value))} className="w-20 accent-primary" /></label>; }
