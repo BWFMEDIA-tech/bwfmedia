@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { NowPlayingPanel } from "@/components/tunevio/NowPlayingPanel";
+import { AssistantLauncher } from "@/components/assistant/AssistantLauncher";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -136,8 +137,9 @@ export function TunevioHome() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="What do you want to play?"
                 aria-label="Search Tunevio"
-                className="w-full rounded-full border border-tv-line bg-white/[0.06] py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-white/40 focus:border-tv-cyan/60 focus:outline-none"
+                className="w-full rounded-full border border-tv-line bg-tv-card py-2.5 pl-10 pr-12 text-sm text-foreground placeholder:text-muted-foreground focus:border-tv-cyan/60 focus:outline-none"
               />
+              <div className="absolute right-0.5 top-1/2 -translate-y-1/2"><AssistantLauncher /></div>
             </form>
             <div className="flex shrink-0 items-center gap-2">
               <Button variant="ghost" size="icon" aria-label="Open artist information" title="Artist information" onClick={() => { if (window.matchMedia("(min-width: 1280px)").matches) setPanelVisible(true); else setInfoOpen(true); }}><PanelRight className="h-5 w-5" /></Button>

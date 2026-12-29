@@ -1,4 +1,5 @@
 # Current presentation updates
+- [x] Move the floating assistant into the search bar; verified one robot inside Home search, chat opening/closing and search navigation at 393px and 1440px; 16 regression tests passed and preview build OK
 - [x] Inventory all existing navigation and music/video mini-player buttons before visual-only dock redesign
 - [x] Restyle existing dock and mini-player using black glass, silver and blue semantic tokens, preserving controls, routes, state and desktop visibility
 - [x] Verified five original navigation entries, eight music control elements and original breakpoint visibility at 320/430/1024/1440px; shuffle, repeat, play/pause and live roster work, no overflow or overlapping bars, no page errors; 33 existing regressions passed and preview build OK

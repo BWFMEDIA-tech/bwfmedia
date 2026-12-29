@@ -37,6 +37,8 @@ import { getSiteNav } from "@/lib/site-nav.functions";
 import { artistDashboardDestination, hasArtistTools } from "@/lib/artist-navigation";
 import { useLiveStageNavigation } from "@/lib/use-live-stage-navigation";
 import { HOME_PATH, homeNavigationPath } from "@/lib/home-navigation";
+import { AssistantLauncher } from "@/components/assistant/AssistantLauncher";
+import { showAssistantLauncher } from "@/components/assistant/launcher-visibility";
 
 function HeaderCartButton() {
   const { totalCount, openCart } = useCart();
@@ -297,7 +299,7 @@ export function SiteHeader() {
         {/* Search */}
         <form
           onSubmit={handleSearch}
-          className="hidden 2xl:flex shrink-0 items-center gap-2 w-40 px-3.5 h-10 rounded-full border border-white/10 bg-white/[0.04] focus-within:border-blood/60 focus-within:bg-white/[0.07] transition-colors"
+          className="hidden 2xl:flex shrink-0 items-center gap-2 w-52 pl-3.5 pr-0.5 h-11 rounded-full border border-border bg-muted focus-within:border-ring transition-colors"
         >
           <Search size={15} className="text-bone/50" />
           <input
@@ -306,6 +308,7 @@ export function SiteHeader() {
             placeholder="Search artists, shows…"
             className="min-w-0 flex-1 bg-transparent text-sm text-bone placeholder:text-bone/40 outline-none"
           />
+          {pathname !== HOME_PATH && showAssistantLauncher(pathname) && <AssistantLauncher />}
         </form>
 
         {/* Right cluster */}
@@ -399,15 +402,16 @@ export function SiteHeader() {
               {/* Mobile search */}
               <form
                 onSubmit={handleSearch}
-                className="flex items-center gap-2 px-3.5 h-11 rounded-full border border-white/10 bg-white/5"
+                className="flex items-center gap-2 pl-3.5 pr-0.5 h-11 rounded-full border border-border bg-muted"
               >
                 <Search size={15} className="text-bone/50" />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search artists, shows…"
-                  className="flex-1 bg-transparent text-sm text-bone placeholder:text-bone/40 outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
                 />
+                {pathname !== HOME_PATH && showAssistantLauncher(pathname) && <AssistantLauncher />}
               </form>
 
               <div>
