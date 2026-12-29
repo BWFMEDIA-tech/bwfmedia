@@ -1,3 +1,6 @@
+## Song-page artist music videos
+- [x] Added approved published artist videos using existing public metadata and signed thumbnails; real Luxifer 6 video cards and navigation verified at 2398/430px, 36 playback/video-access tests passed, preview build OK
+
 ## Artist-only song page
 - [x] Show only the selected artist's public songs, excluding mixed discovery queues and duplicate audio; 41 tests passed and real artist-only lists/playback verified at 2398/430/320/834px, preview build OK
 

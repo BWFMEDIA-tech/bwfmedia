@@ -8,6 +8,12 @@ import { type PlayerTrack, usePlayer } from "@/lib/player-context";
 import { Button } from "@/components/ui/button";
 import { MediaCard } from "@/components/tunevio/cards";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useSignedVideoUrl } from "@/lib/video-urls";
+
+function ArtistMusicVideoThumbnail({ path }: { path: string | null }) {
+  const url = useSignedVideoUrl(path);
+  return url ? <img src={url} alt="" loading="lazy" className="aspect-video w-full rounded object-cover" /> : <div className="grid aspect-video w-full place-items-center rounded bg-secondary"><Play className="h-8 w-8 text-muted-foreground" /></div>;
+}
 
 export function useMusicDetailCatalog(track: PlayerTrack | null | undefined, ids: string[]) {
   const songs = useQuery({
@@ -62,6 +68,15 @@ export function MusicDetailSongs({ queue, selectedId, catalog, onStart, onLike, 
         </table>
       </div>
       {queue.length > visible && <div className="mt-4 text-center"><Button variant="outline" size="sm" className="rounded-full" onClick={() => setVisible(value => value + 10)}>Show more</Button></div>}
+    </section>
+    <section className="music-more-section" aria-label="Artist music videos">
+      <h2 className="mb-4 text-lg font-semibold">Artist music videos</h2>
+      {catalog.artist.isLoading || !catalog.artistId ? <p role="status" className="text-sm text-muted-foreground">Loading artist videos…</p> : catalog.artist.isError ? <div role="alert"><p className="text-sm text-muted-foreground">Artist videos could not load.</p><Button variant="outline" size="sm" className="mt-3" onClick={() => void catalog.artist.refetch()}>Try again</Button></div> : meta?.videos.length ? <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
+        {meta.videos.map(video => <Link key={video.id} to="/videos/$id" params={{ id: video.id }} onClick={onClose} aria-label={`Watch ${video.title}`} className="group min-w-0 space-y-2 text-brand-silver hover:text-brand-cyan">
+          <div className="relative"><ArtistMusicVideoThumbnail path={video.thumbnail_path} /><span className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground"><Play className="h-4 w-4" fill="currentColor" /></span></div>
+          <p className="break-words text-sm font-semibold">{video.title}</p>
+        </Link>)}
+      </div> : <p className="text-sm text-muted-foreground">No published music videos available.</p>}
     </section>
     {more.length > 0 && <section className="music-more-section" aria-label="More by artist">
       <div className="mb-4 flex items-center justify-between gap-4"><h2 className="min-w-0 break-words text-lg font-semibold">More by {meta?.name || queue[0]?.artist}</h2>{catalog.artistId && <Link to="/artist/$id" params={{ id: catalog.artistId }} onClick={onClose} className="shrink-0 text-sm font-semibold text-brand-silver hover:text-brand-cyan">See all</Link>}</div>
