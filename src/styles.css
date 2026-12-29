@@ -2000,6 +2000,7 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-si
 
 /* Phone bottom navigation: floating glass bar */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html:not(.native-app) .music-mini-player { bottom: 0; }
   html:not(.native-app) .tunevio-phone-navigation,
   html:not(.native-app) .tunevio-phone-navigation-spacer { display: none; }
 }
