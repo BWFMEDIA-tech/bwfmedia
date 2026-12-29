@@ -2008,14 +2008,26 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-si
   --dock-active: color-mix(in oklab, var(--brand-blue) 16%, transparent);
 }
 .music-mini-player {
-  inset-inline: 8px;
+  bottom: var(--bwf-mobile-nav-h, env(safe-area-inset-bottom));
+  inset-inline: 0;
   border: 1px solid var(--dock-edge);
-  border-radius: 8px;
+  border-radius: 0;
   color: var(--dock-text);
   box-shadow: var(--dock-shadow);
   backdrop-filter: blur(24px) saturate(130%);
   font-family: var(--font-body);
 }
+.dock-slide-content { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 220ms ease; }
+.dock-slide-inner { min-height: 0; overflow: hidden; }
+.dock-slide[data-collapsed="true"] .dock-slide-content { grid-template-rows: 0fr; }
+.dock-slide[data-collapsed="true"] .dock-slide-inner { visibility: hidden; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html:not(.native-app) .dock-slide-handle { display: none; }
+  html:not(.native-app) .dock-slide-content { grid-template-rows: 1fr; }
+  html:not(.native-app) .dock-slide-inner { visibility: visible; }
+  html:not(.native-app) .dock-slide-inner[inert] { pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .dock-slide-content { transition: none; } }
 .music-mini-player .text-muted-foreground { color: var(--dock-muted); }
 .music-mini-player button { transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
 .music-mini-player button:hover { background-color: var(--dock-active); color: var(--dock-text); }

@@ -5,6 +5,7 @@ import { usePlayer } from "@/lib/player-context";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle, Maximize2, Pause, Play, X } from "lucide-react";
 import { formatPlayerTime } from "./MusicDetails";
+import { DockSlide } from "./DockSlide";
 
 /** Docked bottom-bar host for the shared video element while the viewer browses other pages. */
 export function VideoMiniPlayer({ hidden = false }: { hidden?: boolean }) {
@@ -43,6 +44,7 @@ export function VideoMiniPlayer({ hidden = false }: { hidden?: boolean }) {
   const { progress, duration } = time;
   const percent = duration ? (Math.min(progress, duration) / duration) * 100 : 0;
   return <section aria-label="Video mini player" aria-hidden={!visible} className={`music-mini-player fixed inset-x-0 z-40 border-t border-border bg-card/95 text-foreground backdrop-blur-xl ${visible ? "" : "hidden"}`}>
+    <DockSlide>
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(320px,2fr)_minmax(0,1fr)] md:px-5">
       <div className="flex min-w-0 items-center gap-3">
         <div className="relative aspect-video h-12 shrink-0 overflow-hidden rounded bg-background">
@@ -71,5 +73,6 @@ export function VideoMiniPlayer({ hidden = false }: { hidden?: boolean }) {
         <Button variant="ghost" size="icon" aria-label="Close video" onClick={close}><X /></Button>
       </div>
     </div>
+    </DockSlide>
   </section>;
 }

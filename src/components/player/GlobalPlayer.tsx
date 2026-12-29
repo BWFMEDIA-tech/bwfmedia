@@ -10,6 +10,7 @@ import { SignedImg } from "@/components/ui/signed-img";
 import { Button } from "@/components/ui/button";
 import { MusicDetails, formatPlayerTime } from "./MusicDetails";
 import { useVideoSession } from "@/lib/video-session";
+import { DockSlide } from "./DockSlide";
 
 export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
   const p = usePlayer();
@@ -55,6 +56,7 @@ export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
   return <>
     {(detailTrack || (expanded && track)) && <MusicDetails nowPlaying={!detailTrack} onClose={() => { p.closeDetails(); setExpanded(false); }} />}
     {track && !videoDocked && <section aria-label="Music player" className="music-mini-player fixed inset-x-0 z-40 border-t border-border bg-card/95 text-foreground backdrop-blur-xl">
+      <DockSlide>
       <div className="music-mini-layout grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(320px,2fr)_minmax(0,1fr)] md:px-5">
         <div className="flex min-w-0 items-center gap-2">
           <Button variant="ghost" aria-label={`Open Now Playing: ${track.title}`} onClick={() => { p.closeDetails(); setExpanded(true); }} className="h-auto min-w-0 flex-1 justify-start gap-3 px-0 text-left hover:bg-transparent">
@@ -79,6 +81,7 @@ export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
         </div>
         <div className="hidden min-w-0 items-center justify-end gap-3 md:flex"><Volume2 className="h-4 w-4 shrink-0 text-muted-foreground" /><input type="range" aria-label="Music volume" min={0} max={1} step={0.01} value={p.volume} onChange={(e) => p.setVolume(Number(e.target.value))} className="w-20 accent-primary" /><Button variant="ghost" size="icon" aria-label="Queue" onClick={() => { p.closeDetails(); setExpanded(true); }}><ListMusic /></Button></div>
       </div>
+      </DockSlide>
     </section>}
   </>;
 }
