@@ -1,4 +1,5 @@
 ## Selected full-screen song player redesign
+- [x] Made the selected player edge-to-edge with an artwork-colored header and highlighted active song; verified 2398px/430px widths, phone table fits, real playback advances, no runtime errors, 32 playback regressions passed
 - [x] Add artwork/title header, real Plays and durations table, and artist music rail without altering playback or storage
 - [x] Verified real artist songs, Plays/durations, seven-row Show more, song menu, shuffle/repeat, pause/resume and advancing playback at 2398px and 430px; no overflow or runtime errors, 36 regressions passed and preview build OK
 
