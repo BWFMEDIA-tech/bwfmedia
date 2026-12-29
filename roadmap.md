@@ -1,3 +1,6 @@
+## Premium song-page containment
+- [x] Refined song table with subtle frame, balanced columns and cyan active accent; aligned artist video and more-by-artist sections without nested frames. Real artist page verified at 2398/834/430/320px: no section overflow, menu works, bottom controls stay pinned, playback advances and video links open; 37 regression tests passed, preview build OK. Not published.
+
 ## Song-page artist music videos
 - [x] Added approved published artist videos using existing public metadata and signed thumbnails; real Luxifer 6 video cards and navigation verified at 2398/430px, 36 playback/video-access tests passed, preview build OK
 
