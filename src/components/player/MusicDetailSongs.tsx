@@ -44,8 +44,8 @@ export function MusicDetailSongs({ queue, selectedId, catalog, onStart, onLike, 
   const selected = queue.find(item => item.id === selectedId);
   const more: PlayerTrack[] = (meta?.tracks ?? []).filter(row => row.id !== selectedId && !!row.audio_url && row.audio_url !== selected?.audioUrl).map(row => ({ id: row.id, title: row.title, artist: meta?.name || queue[0]?.artist || "", artistId: meta?.artistId ?? null, audioUrl: row.audio_url ?? "", coverUrl: row.cover_url, durationSec: row.duration_seconds }));
   return <>
-    <section className="music-song-section" aria-label="Up next queue">
-      <div className="overflow-x-auto overscroll-contain" tabIndex={0} aria-label="Playlist songs">
+    <section className="music-song-section" aria-label="Artist songs">
+      <div className="overflow-x-auto overscroll-contain" tabIndex={0} aria-label="Artist song list">
         <table className="music-song-table w-full text-left">
           <thead><tr><th scope="col">#</th><th scope="col">Title</th><th scope="col" className="text-right">Plays</th><th scope="col" className="text-right"><Clock3 className="ml-auto h-4 w-4" aria-label="Duration" /></th><th scope="col"><span className="sr-only">More actions</span></th></tr></thead>
           <tbody>{queue.slice(0, visible).map((item, index) => {

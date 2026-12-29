@@ -1,5 +1,8 @@
+## Artist-only song page
+- [x] Show only the selected artist's public songs, excluding mixed discovery queues and duplicate audio; 41 tests passed and real artist-only lists/playback verified at 2398/430/320/834px, preview build OK
+
 ## Bottom song-page playback controls
-- [ ] Move the selected playback controls below the scrolling song page and verify real playback on desktop and mobile
+- [x] Bottom controls verified pinned below scrolling content at 2398/430/320/834px; shuffle, repeat, pause/resume and advancing playback passed without page errors
 
 ## Selected full-screen song player redesign
 - [x] Made the selected player edge-to-edge with an artwork-colored header and highlighted active song; verified 2398px/430px widths, phone table fits, real playback advances, no runtime errors, 32 playback regressions passed

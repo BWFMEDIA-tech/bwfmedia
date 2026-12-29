@@ -17,6 +17,7 @@ import { ContentSafetyMenu } from "@/components/safety/ContentSafetyMenu";
 import { cacheArtworkPalette, extractArtworkPalette, getCachedArtworkPalette, type ArtworkPalette } from "@/lib/artwork-palette";
 import { MusicDetailSongs, useMusicDetailCatalog } from "./MusicDetailSongs";
 import { preloadSignedImage } from "@/lib/useSignedAvatar";
+import { artistSongList } from "./artist-song-list";
 
 export function formatPlayerTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
@@ -54,9 +55,10 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
   const [sliding, setSliding] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const ids = Array.from(new Set([...(track && track.mediaType !== "video" ? [track.id] : []), ...sourceQueue.filter(item => item.mediaType !== "video").map(item => item.id)]));
-  const likes = useQuery({ queryKey: ["my-track-likes", ids], queryFn: () => getMyTrackLikes({ data: { trackIds: ids } }), enabled: !!auth.user && ids.length > 0 && track?.mediaType !== "video" });
-
   const catalog = useMusicDetailCatalog(track, ids);
+  const artistQueue = track ? artistSongList(track, sourceQueue, catalog.artistId, catalog.artist.data?.tracks) : [];
+  const likeIds = artistQueue.map(item => item.id);
+  const likes = useQuery({ queryKey: ["my-track-likes", likeIds], queryFn: () => getMyTrackLikes({ data: { trackIds: likeIds } }), enabled: !!auth.user && likeIds.length > 0 && track?.mediaType !== "video" });
 
   useLayoutEffect(() => {
     if (lastTrackId.current !== trackId) {
@@ -90,7 +92,7 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
 
   if (!track) return null;
 
-  const queue = sourceQueue.length ? sourceQueue : [track];
+  const queue = artistQueue;
   const meta = catalog.artist.data;
   const queueDurations = queue.map(item => item.durationSec ?? catalog.songs.data?.find(row => row.id === item.id)?.duration_seconds);
   const totalDuration = queueDurations.every(value => value != null && value > 0) ? queueDurations.reduce<number>((total, value) => total + (value ?? 0), 0) : null;
@@ -193,7 +195,7 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
 
           <div className="music-detail-title-row mt-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="mb-3 text-xs font-semibold uppercase text-brand-silver">{queue.length > 1 ? "Playlist" : "Song"}</p>
+              <p className="mb-3 text-xs font-semibold uppercase text-brand-silver">{queue.length > 1 ? "Artist songs" : "Song"}</p>
               {inlineTrack ? <h1 className="break-words text-xl font-bold leading-tight sm:text-2xl">{track.title}</h1> : <DialogTitle className="break-words text-xl font-bold leading-tight sm:text-2xl">{track.title}</DialogTitle>}
               <p className="mt-1 flex min-w-0 items-center gap-2 truncate text-base font-semibold text-brand-silver">{showBars && current && <span className="tunevio-visualizer shrink-0" data-playing={Boolean(playing)} aria-hidden><span /><span /><span /><span /></span>}
                 {meta?.photo && <SignedImg src={meta.photo} alt="" displayWidth={64} className="h-7 w-7 shrink-0 rounded-full object-cover" />}
