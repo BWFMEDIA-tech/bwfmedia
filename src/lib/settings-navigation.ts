@@ -28,6 +28,7 @@ export function settingsGroups(roles: readonly string[]): SettingsGroup[] {
     earner ? { key: "store", label: "Store & Earnings", items: [
       ...(artist ? [
         { to: "/artist-store/manage", label: "Artist Store & Products" },
+        { to: "/settings/merch", label: "Shopify Merch" },
         { to: "/artist-store/orders", label: "Orders" },
       ] : []),
       { to: "/settings/payouts", label: "Payouts" },

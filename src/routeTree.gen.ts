@@ -155,6 +155,7 @@ import { Route as SettingsBroadcastHelpRouteImport } from './routes/settings.bro
 import { Route as SettingsConnectedAppsRouteImport } from './routes/settings.connected-apps'
 import { Route as SettingsEventsRouteImport } from './routes/settings.events'
 import { Route as SettingsMembershipRouteImport } from './routes/settings.membership'
+import { Route as SettingsMerchRouteImport } from './routes/settings.merch'
 import { Route as SettingsMusicMediaRouteImport } from './routes/settings.music-media'
 import { Route as SettingsNotificationsRouteImport } from './routes/settings.notifications'
 import { Route as SettingsPayoutsRouteImport } from './routes/settings.payouts'
@@ -189,6 +190,8 @@ import { Route as ApiPublicHooksRevenuecatRouteImport } from './routes/api/publi
 import { Route as ApiPublicHooksRevenuecatWebhookRouteImport } from './routes/api/public/hooks/revenuecat-webhook'
 import { Route as ApiPublicLiveCardIdRouteImport } from './routes/api/public/live-card/$id'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
+import { Route as ApiPublicShopifyCallbackRouteImport } from './routes/api/public/shopify/callback'
+import { Route as ApiPublicShopifyWebhookRouteImport } from './routes/api/public/shopify/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -930,6 +933,11 @@ const SettingsMembershipRoute = SettingsMembershipRouteImport.update({
   path: '/membership',
   getParentRoute: () => SettingsRoute,
 } as any)
+const SettingsMerchRoute = SettingsMerchRouteImport.update({
+  id: '/merch',
+  path: '/merch',
+  getParentRoute: () => SettingsRoute,
+} as any)
 const SettingsMusicMediaRoute = SettingsMusicMediaRouteImport.update({
   id: '/music-media',
   path: '/music-media',
@@ -1109,6 +1117,17 @@ const ApiPublicPaymentsWebhookRoute =
     path: '/api/public/payments/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicShopifyCallbackRoute =
+  ApiPublicShopifyCallbackRouteImport.update({
+    id: '/api/public/shopify/callback',
+    path: '/api/public/shopify/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicShopifyWebhookRoute = ApiPublicShopifyWebhookRouteImport.update({
+  id: '/api/public/shopify/webhook',
+  path: '/api/public/shopify/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -1265,6 +1284,7 @@ export interface FileRoutesByFullPath {
   '/settings/connected-apps': typeof SettingsConnectedAppsRoute
   '/settings/events': typeof SettingsEventsRoute
   '/settings/membership': typeof SettingsMembershipRoute
+  '/settings/merch': typeof SettingsMerchRoute
   '/settings/music-media': typeof SettingsMusicMediaRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
   '/settings/payouts': typeof SettingsPayoutsRoute
@@ -1307,6 +1327,8 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/revenuecat-webhook': typeof ApiPublicHooksRevenuecatWebhookRoute
   '/api/public/live-card/$id': typeof ApiPublicLiveCardIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/shopify/callback': typeof ApiPublicShopifyCallbackRoute
+  '/api/public/shopify/webhook': typeof ApiPublicShopifyWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1447,6 +1469,7 @@ export interface FileRoutesByTo {
   '/settings/connected-apps': typeof SettingsConnectedAppsRoute
   '/settings/events': typeof SettingsEventsRoute
   '/settings/membership': typeof SettingsMembershipRoute
+  '/settings/merch': typeof SettingsMerchRoute
   '/settings/music-media': typeof SettingsMusicMediaRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
   '/settings/payouts': typeof SettingsPayoutsRoute
@@ -1489,6 +1512,8 @@ export interface FileRoutesByTo {
   '/api/public/hooks/revenuecat-webhook': typeof ApiPublicHooksRevenuecatWebhookRoute
   '/api/public/live-card/$id': typeof ApiPublicLiveCardIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/shopify/callback': typeof ApiPublicShopifyCallbackRoute
+  '/api/public/shopify/webhook': typeof ApiPublicShopifyWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1633,6 +1658,7 @@ export interface FileRoutesById {
   '/settings/connected-apps': typeof SettingsConnectedAppsRoute
   '/settings/events': typeof SettingsEventsRoute
   '/settings/membership': typeof SettingsMembershipRoute
+  '/settings/merch': typeof SettingsMerchRoute
   '/settings/music-media': typeof SettingsMusicMediaRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
   '/settings/payouts': typeof SettingsPayoutsRoute
@@ -1675,6 +1701,8 @@ export interface FileRoutesById {
   '/api/public/hooks/revenuecat-webhook': typeof ApiPublicHooksRevenuecatWebhookRoute
   '/api/public/live-card/$id': typeof ApiPublicLiveCardIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/shopify/callback': typeof ApiPublicShopifyCallbackRoute
+  '/api/public/shopify/webhook': typeof ApiPublicShopifyWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1820,6 +1848,7 @@ export interface FileRouteTypes {
     | '/settings/connected-apps'
     | '/settings/events'
     | '/settings/membership'
+    | '/settings/merch'
     | '/settings/music-media'
     | '/settings/notifications'
     | '/settings/payouts'
@@ -1862,6 +1891,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/revenuecat-webhook'
     | '/api/public/live-card/$id'
     | '/api/public/payments/webhook'
+    | '/api/public/shopify/callback'
+    | '/api/public/shopify/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -2002,6 +2033,7 @@ export interface FileRouteTypes {
     | '/settings/connected-apps'
     | '/settings/events'
     | '/settings/membership'
+    | '/settings/merch'
     | '/settings/music-media'
     | '/settings/notifications'
     | '/settings/payouts'
@@ -2044,6 +2076,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/revenuecat-webhook'
     | '/api/public/live-card/$id'
     | '/api/public/payments/webhook'
+    | '/api/public/shopify/callback'
+    | '/api/public/shopify/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -2187,6 +2221,7 @@ export interface FileRouteTypes {
     | '/settings/connected-apps'
     | '/settings/events'
     | '/settings/membership'
+    | '/settings/merch'
     | '/settings/music-media'
     | '/settings/notifications'
     | '/settings/payouts'
@@ -2229,6 +2264,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/revenuecat-webhook'
     | '/api/public/live-card/$id'
     | '/api/public/payments/webhook'
+    | '/api/public/shopify/callback'
+    | '/api/public/shopify/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -2353,6 +2390,8 @@ export interface RootRouteChildren {
   ApiPublicHooksRevenuecatWebhookRoute: typeof ApiPublicHooksRevenuecatWebhookRoute
   ApiPublicLiveCardIdRoute: typeof ApiPublicLiveCardIdRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
+  ApiPublicShopifyCallbackRoute: typeof ApiPublicShopifyCallbackRoute
+  ApiPublicShopifyWebhookRoute: typeof ApiPublicShopifyWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -3382,6 +3421,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsMembershipRouteImport
       parentRoute: typeof SettingsRoute
     }
+    '/settings/merch': {
+      id: '/settings/merch'
+      path: '/merch'
+      fullPath: '/settings/merch'
+      preLoaderRoute: typeof SettingsMerchRouteImport
+      parentRoute: typeof SettingsRoute
+    }
     '/settings/music-media': {
       id: '/settings/music-media'
       path: '/music-media'
@@ -3620,6 +3666,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/shopify/callback': {
+      id: '/api/public/shopify/callback'
+      path: '/api/public/shopify/callback'
+      fullPath: '/api/public/shopify/callback'
+      preLoaderRoute: typeof ApiPublicShopifyCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/shopify/webhook': {
+      id: '/api/public/shopify/webhook'
+      path: '/api/public/shopify/webhook'
+      fullPath: '/api/public/shopify/webhook'
+      preLoaderRoute: typeof ApiPublicShopifyWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -3760,6 +3820,7 @@ interface SettingsRouteChildren {
   SettingsConnectedAppsRoute: typeof SettingsConnectedAppsRoute
   SettingsEventsRoute: typeof SettingsEventsRoute
   SettingsMembershipRoute: typeof SettingsMembershipRoute
+  SettingsMerchRoute: typeof SettingsMerchRoute
   SettingsMusicMediaRoute: typeof SettingsMusicMediaRoute
   SettingsNotificationsRoute: typeof SettingsNotificationsRoute
   SettingsPayoutsRoute: typeof SettingsPayoutsRoute
@@ -3778,6 +3839,7 @@ const SettingsRouteChildren: SettingsRouteChildren = {
   SettingsConnectedAppsRoute: SettingsConnectedAppsRoute,
   SettingsEventsRoute: SettingsEventsRoute,
   SettingsMembershipRoute: SettingsMembershipRoute,
+  SettingsMerchRoute: SettingsMerchRoute,
   SettingsMusicMediaRoute: SettingsMusicMediaRoute,
   SettingsNotificationsRoute: SettingsNotificationsRoute,
   SettingsPayoutsRoute: SettingsPayoutsRoute,
@@ -3939,6 +4001,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksRevenuecatWebhookRoute: ApiPublicHooksRevenuecatWebhookRoute,
   ApiPublicLiveCardIdRoute: ApiPublicLiveCardIdRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
+  ApiPublicShopifyCallbackRoute: ApiPublicShopifyCallbackRoute,
+  ApiPublicShopifyWebhookRoute: ApiPublicShopifyWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,

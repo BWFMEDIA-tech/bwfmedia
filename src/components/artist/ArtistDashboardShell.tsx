@@ -43,6 +43,7 @@ const GROUPS = [
     { to: "/settings/social-links", label: "Social Links" },
     { to: "/settings", label: "Account Preferences" },
     { to: "/artist-store/manage", label: "Store" },
+    { to: "/settings/merch", label: "Shopify Merch" },
     { to: "/earnings", label: "Earnings" },
     { to: "/settings/payouts", label: "Payouts" },
     { to: "/settings/notifications", label: "Notifications" },
