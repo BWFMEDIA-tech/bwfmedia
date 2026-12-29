@@ -2021,6 +2021,8 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-si
 .dock-slide-inner { min-height: 0; overflow: hidden; }
 .dock-slide[data-collapsed="true"] .dock-slide-content { grid-template-rows: 0fr; }
 .dock-slide[data-collapsed="true"] .dock-slide-inner { visibility: hidden; }
+.dock-slide[data-pulling="true"] .dock-slide-content { transition: none; }
+.dock-slide[data-pulling="true"] .dock-slide-inner { visibility: visible; }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   html:not(.native-app) .dock-slide-handle { display: none; }
   html:not(.native-app) .dock-slide-content { grid-template-rows: 1fr; }

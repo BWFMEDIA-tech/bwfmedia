@@ -1,4 +1,5 @@
 # Current presentation updates
+- [x] Add finger-following pull up/down gestures to the mobile player handle; real song checks at 393px and 834px verified live movement, tap and pull hide/reveal, uninterrupted progress, 32 regression tests passed and preview build OK
 - [x] Attach mobile music/video player to dock and add tap/swipe hide/reveal without stopping playback; real music tested at 393px and 834px with advancing progress while hidden, desktop controls retained at 1440px; 33 regressions passed and preview build OK. Video slide uses the same wrapper; live video hide/reveal was not exercised.
 - [x] Move the floating assistant into the search bar; verified one robot inside Home search, chat opening/closing and search navigation at 393px and 1440px; 16 regression tests passed and preview build OK
 - [x] Inventory all existing navigation and music/video mini-player buttons before visual-only dock redesign
