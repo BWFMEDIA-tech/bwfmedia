@@ -214,7 +214,7 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
           <MusicDetailSongs queue={queue} selectedId={track.id} catalog={catalog} onStart={start} onLike={item => void like(item)} onShare={item => void shareMusic(item)} likedIds={likes.data?.liked ?? []} saving={saving} onClose={onClose} />
           {credits && <section className="my-4 border-y border-border/60 py-4"><h2 className="text-sm font-semibold">Track credits</h2><p className="mt-3 text-xs text-muted-foreground">Artist</p><p className="mt-1 text-sm">{track.artist}</p><p className="mt-3 text-xs text-muted-foreground">Additional credits haven’t been provided for this track.</p></section>}
         </div>
-        <footer className="music-detail-bottom-player" aria-label="Song playback controls">
+        <footer className="music-detail-bottom-player music-playback-surface" aria-label="Song playback controls">
           <div className="music-bottom-track flex min-w-0 items-center gap-3">
             <span className="h-12 w-12 shrink-0 overflow-hidden rounded bg-secondary">{coverUrl ? <SignedImg src={coverUrl} alt="" displayWidth={64} className="h-full w-full object-cover" /> : <Mic2 className="h-full w-full p-3 text-muted-foreground" />}</span>
             <div className="min-w-0"><p className="truncate text-sm font-semibold">{track.title}</p><p className="truncate text-xs text-brand-silver">{track.artist}</p></div>

@@ -2043,10 +2043,10 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-si
 .music-mini-player .music-mini-progress::-webkit-slider-thumb { margin-top: -3px; }
 @media (max-width: 767px) {
   .music-mini-layout { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px 12px; }
-  .music-mini-layout > div:nth-child(2) { width: 100%; flex-direction: row; gap: 8px; }
+  .music-mini-layout > div:nth-child(2) { width: 100%; flex-direction: column; gap: 4px; }
   .music-mini-layout > div:nth-child(2) > div:first-child { flex-shrink: 0; gap: 0; }
   .music-mini-layout > div:nth-child(2) > div:last-child { min-width: 0; flex: 1; }
-  .music-mini-layout > div:nth-child(2) button { width: 32px; height: 44px; }
+  .music-mini-layout > div:nth-child(2) button { width: 44px; height: 44px; }
   .music-mini-layout > div:nth-child(2) :is(button[aria-label="Play"], button[aria-label="Pause"]) { width: 44px; }
   html[data-music-player] body { padding-bottom: calc(var(--bwf-mobile-nav-h, env(safe-area-inset-bottom)) + 156px); }
   html[data-music-player] { --tunevio-launcher-bottom: calc(var(--bwf-mobile-nav-h, env(safe-area-inset-bottom)) + 160px); }
@@ -2808,6 +2808,20 @@ body:has(.micdrop-reel) [data-radix-popper-content-wrapper] { z-index: 110 !impo
 .music-release-view.music-detail-dialog { gap: 0; }
 .music-release-view.music-detail-dialog .music-detail-content { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
 .music-detail-bottom-player { position: relative; z-index: 1; flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 2fr) minmax(0, 1fr); align-items: center; gap: 24px; width: 100%; padding: 10px 24px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--dock-edge); background: var(--brand-ink); color: var(--bone); }
+.music-playback-surface { background: var(--brand-ink); color: var(--bone); box-shadow: none; backdrop-filter: none; }
+.music-playback-surface.music-mini-player { border: 0; border-top: 1px solid var(--dock-edge); }
+.music-playback-surface .music-mini-layout { gap: 24px; padding: 10px 24px max(10px, env(safe-area-inset-bottom)); }
+.music-playback-surface.music-mini-player button { background: transparent; box-shadow: none; color: var(--brand-silver); }
+.music-playback-surface .music-universal-controls { justify-content: center; gap: 8px; }
+.music-playback-surface .music-universal-controls button { width: 44px; height: 44px; }
+.music-playback-surface .music-universal-controls svg { width: 28px; height: 28px; }
+.music-playback-surface .music-universal-controls :is(button[aria-label="Play"], button[aria-label="Pause"], button[aria-label="Previous"], button[aria-label="Next"]) svg { width: 32px; height: 32px; }
+.music-universal-seek { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.music-universal-seek input { grid-column: 1 / -1; grid-row: 1; width: 100%; }
+.music-playback-surface.music-mini-player button:focus-visible { background: transparent; color: var(--brand-cyan); }
+@media (hover: hover) {
+  .music-playback-surface.music-mini-player button:hover { background: transparent; color: var(--brand-cyan); }
+}
 .music-release-view .music-detail-bottom-player .music-detail-controls { max-width: none; justify-content: center; gap: 8px; margin: 0; }
 .music-release-view .music-detail-bottom-player .music-main-toggle { width: 44px; height: 44px; }
 .music-release-view .music-detail-bottom-player .music-detail-seek { max-width: none; margin-top: 4px; }
@@ -2815,6 +2829,7 @@ body:has(.micdrop-reel) [data-radix-popper-content-wrapper] { z-index: 110 !impo
 .music-release-view:not(.music-detail-dialog) .music-detail-bottom-player { position: fixed; inset-inline: 0; bottom: 0; z-index: 45; }
 .music-release-view:not(.music-detail-dialog) .music-detail-content { padding-bottom: 220px; }
 @media (max-width: 767px) {
+  .music-playback-surface .music-mini-layout { gap: 4px 8px; padding-inline: 12px; }
   .music-detail-bottom-player { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding-inline: 12px; }
   .music-bottom-transport { grid-column: 1 / -1; grid-row: 2; }
   .music-release-view .music-detail-bottom-player .music-detail-controls button { width: 44px; height: 44px; }

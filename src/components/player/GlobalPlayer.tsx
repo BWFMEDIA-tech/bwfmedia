@@ -55,7 +55,7 @@ export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
   if (hidden) return null;
   return <>
     {(detailTrack || (expanded && track)) && <MusicDetails nowPlaying={!detailTrack} onClose={() => { p.closeDetails(); setExpanded(false); }} />}
-    {track && !videoDocked && <section aria-label="Music player" className="music-mini-player fixed inset-x-0 z-40 border-t border-border bg-card/95 text-foreground backdrop-blur-xl">
+    {track && !videoDocked && <section aria-label="Music player" className="music-mini-player music-playback-surface fixed inset-x-0 z-40 border-t border-border text-foreground">
       <DockSlide>
       <div className="music-mini-layout grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(320px,2fr)_minmax(0,1fr)] md:px-5">
         <div className="flex min-w-0 items-center gap-2">
@@ -66,17 +66,17 @@ export function GlobalPlayer({ hidden = false }: { hidden?: boolean }) {
           {track.mediaType !== "video" && <Button variant="ghost" size="icon" aria-label={liked ? "Unsave track" : "Save track"} aria-pressed={liked} disabled={saving} onClick={() => void toggleLike()} className={`shrink-0 ${liked ? "text-primary" : "text-muted-foreground"}`}><Heart fill={liked ? "currentColor" : "none"} /></Button>}
         </div>
         <div className="flex min-w-0 flex-col items-center gap-1">
-          <div className="flex items-center gap-1">
+          <div className="music-universal-controls flex items-center gap-1">
             <Button variant="ghost" size="icon" aria-label="Shuffle" aria-pressed={p.shuffle} onClick={p.toggleShuffle} className={`h-8 w-8 ${p.shuffle ? "text-primary" : "text-muted-foreground"}`}><Shuffle /></Button>
             <Button variant="ghost" size="icon" aria-label="Previous" onClick={p.prev} className="h-8 w-8"><SkipBack /></Button>
-            <Button size="icon" aria-label={p.isPlaying ? "Pause" : "Play"} onClick={p.toggle} className="h-10 w-10 rounded-full [&_svg]:size-5">{p.isPlaying ? <Pause /> : <Play />}</Button>
+            <Button variant="ghost" size="icon" aria-label={p.isPlaying ? "Pause" : "Play"} onClick={p.toggle} className="h-11 w-11 [&_svg]:size-8">{p.isPlaying ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}</Button>
             <Button variant="ghost" size="icon" aria-label="Next" onClick={p.next} className="h-8 w-8"><SkipForward /></Button>
             <Button variant="ghost" size="icon" aria-label={`Repeat ${p.repeat}`} onClick={p.cycleRepeat} className={`h-8 w-8 ${p.repeat !== "off" ? "text-primary" : "text-muted-foreground"}`}>{p.repeat === "one" ? <Repeat1 /> : <Repeat />}</Button>
           </div>
-          <div className="flex w-full items-center gap-2">
+          <div className="music-universal-seek flex w-full items-center gap-2">
             <span className="text-[11px] tabular-nums text-muted-foreground">{formatPlayerTime(p.progress)}</span>
-            <input aria-label="Mini player seek" type="range" min={0} max={p.duration || 1} step={0.1} value={Math.min(p.progress, p.duration || 1)} disabled={!p.duration} onChange={(e) => p.seek(Number(e.target.value))} style={{ background: `linear-gradient(to right, var(--primary) ${p.duration ? (Math.min(p.progress, p.duration) / p.duration) * 100 : 0}%, color-mix(in oklab, var(--muted-foreground) 30%, transparent) 0)` }} className="music-mini-progress min-w-0 flex-1 rounded-full" />
-            <span className="hidden text-[11px] tabular-nums text-muted-foreground md:inline">{formatPlayerTime(p.duration)}</span>
+            <input aria-label="Mini player seek" type="range" min={0} max={p.duration || 1} step={0.1} value={Math.min(p.progress, p.duration || 1)} disabled={!p.duration} onChange={(e) => p.seek(Number(e.target.value))} style={{ background: `linear-gradient(to right, var(--foreground) ${p.duration ? (Math.min(p.progress, p.duration) / p.duration) * 100 : 0}%, var(--music-progress-track) 0)` }} className="music-mini-progress min-w-0 flex-1 rounded-full" />
+            <span className="text-[11px] tabular-nums text-muted-foreground">-{formatPlayerTime(Math.max(p.duration - p.progress, 0))}</span>
           </div>
         </div>
         <div className="hidden min-w-0 items-center justify-end gap-3 md:flex"><Volume2 className="h-4 w-4 shrink-0 text-muted-foreground" /><input type="range" aria-label="Music volume" min={0} max={1} step={0.01} value={p.volume} onChange={(e) => p.setVolume(Number(e.target.value))} className="w-20 accent-primary" /><Button variant="ghost" size="icon" aria-label="Queue" onClick={() => { p.closeDetails(); setExpanded(true); }}><ListMusic /></Button></div>
