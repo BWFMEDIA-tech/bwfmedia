@@ -209,6 +209,25 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
 
           </div>
 
+          <MusicDetailSongs queue={queue} selectedId={track.id} catalog={catalog} onStart={start} onLike={item => void like(item)} onShare={item => void shareMusic(item)} likedIds={likes.data?.liked ?? []} saving={saving} onClose={onClose} />
+          {credits && <section className="my-4 border-y border-border/60 py-4"><h2 className="text-sm font-semibold">Track credits</h2><p className="mt-3 text-xs text-muted-foreground">Artist</p><p className="mt-1 text-sm">{track.artist}</p><p className="mt-3 text-xs text-muted-foreground">Additional credits haven’t been provided for this track.</p></section>}
+        </div>
+        <footer className="music-detail-bottom-player" aria-label="Song playback controls">
+          <div className="music-bottom-track flex min-w-0 items-center gap-3">
+            <span className="h-12 w-12 shrink-0 overflow-hidden rounded bg-secondary">{coverUrl ? <SignedImg src={coverUrl} alt="" displayWidth={64} className="h-full w-full object-cover" /> : <Mic2 className="h-full w-full p-3 text-muted-foreground" />}</span>
+            <div className="min-w-0"><p className="truncate text-sm font-semibold">{track.title}</p><p className="truncate text-xs text-brand-silver">{track.artist}</p></div>
+          </div>
+          <div className="music-bottom-transport">
+          <div className="music-detail-controls my-2 flex items-center justify-between gap-2">
+            <Button variant="ghost" size="icon" aria-label="Shuffle music" aria-pressed={p.shuffle} onClick={p.toggleShuffle} className={`h-12 w-12 [&_svg]:size-7 ${p.shuffle ? "text-primary" : "text-foreground"}`}><Shuffle /></Button>
+            <Button variant="ghost" size="icon" aria-label="Previous track" onClick={() => step(-1)} className="h-12 w-12 [&_svg]:size-8"><SkipBack fill="currentColor" /></Button>
+            <Button size="icon" aria-label={playing ? "Pause music" : "Play music"} disabled={!track.audioUrl && !track.videoUrl} onClick={() => start(track)} className="music-main-toggle h-16 w-16 rounded-full bg-foreground text-background hover:bg-foreground/90 [&_svg]:size-8">
+              {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" className="ml-1" />}
+            </Button>
+            <Button variant="ghost" size="icon" aria-label="Next track" onClick={() => step(1)} className="h-12 w-12 [&_svg]:size-8"><SkipForward fill="currentColor" /></Button>
+            <Button variant="ghost" size="icon" aria-label={`Repeat ${p.repeat}`} onClick={p.cycleRepeat} className={`h-12 w-12 [&_svg]:size-7 ${p.repeat !== "off" ? "text-primary" : "text-foreground"}`}>{p.repeat === "one" ? <Repeat1 /> : <Repeat />}</Button>
+          </div>
+
           <div className="music-detail-seek mt-3">
             <input
               type="range"
@@ -228,16 +247,7 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
             </div>
           </div>
 
-          <div className="music-detail-controls my-2 flex items-center justify-between gap-2">
-            <Button variant="ghost" size="icon" aria-label="Shuffle music" aria-pressed={p.shuffle} onClick={p.toggleShuffle} className={`h-12 w-12 [&_svg]:size-7 ${p.shuffle ? "text-primary" : "text-foreground"}`}><Shuffle /></Button>
-            <Button variant="ghost" size="icon" aria-label="Previous track" onClick={() => step(-1)} className="h-12 w-12 [&_svg]:size-8"><SkipBack fill="currentColor" /></Button>
-            <Button size="icon" aria-label={playing ? "Pause music" : "Play music"} disabled={!track.audioUrl && !track.videoUrl} onClick={() => start(track)} className="music-main-toggle h-16 w-16 rounded-full bg-foreground text-background hover:bg-foreground/90 [&_svg]:size-8">
-              {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" className="ml-1" />}
-            </Button>
-            <Button variant="ghost" size="icon" aria-label="Next track" onClick={() => step(1)} className="h-12 w-12 [&_svg]:size-8"><SkipForward fill="currentColor" /></Button>
-            <Button variant="ghost" size="icon" aria-label={`Repeat ${p.repeat}`} onClick={p.cycleRepeat} className={`h-12 w-12 [&_svg]:size-7 ${p.repeat !== "off" ? "text-primary" : "text-foreground"}`}>{p.repeat === "one" ? <Repeat1 /> : <Repeat />}</Button>
           </div>
-
           <div className="music-detail-secondary flex items-center justify-between">
             <Button variant="ghost" size="icon" aria-label="Track credits" aria-expanded={credits} onClick={() => setCredits((value) => !value)} className={`h-11 w-11 [&_svg]:size-6 ${credits ? "text-primary" : ""}`}><Info /></Button>
             <div className="flex items-center gap-4">
@@ -247,13 +257,11 @@ export function MusicDetails({ nowPlaying, onClose, inlineTrack }: { nowPlaying:
             </div>
           </div>
 
-          <MusicDetailSongs queue={queue} selectedId={track.id} catalog={catalog} onStart={start} onLike={item => void like(item)} onShare={item => void shareMusic(item)} likedIds={likes.data?.liked ?? []} saving={saving} onClose={onClose} />
-          {credits && <section className="my-4 border-y border-border/60 py-4"><h2 className="text-sm font-semibold">Track credits</h2><p className="mt-3 text-xs text-muted-foreground">Artist</p><p className="mt-1 text-sm">{track.artist}</p><p className="mt-3 text-xs text-muted-foreground">Additional credits haven’t been provided for this track.</p></section>}
-        </div>
+        </footer>
         {track.mediaType !== "video" && <MusicOptionsSheet track={track} open={options} onOpenChange={setOptions} liked={liked} saving={saving} onLike={() => void like(track)} onShare={() => void shareMusic(track)} onCredits={() => setCredits(true)} onNavigate={onClose} />}
     </>;
   if (inlineTrack) return <section className="swara-music-detail music-release-view" style={backgroundStyle}>{content}</section>;
-  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="swara-music-detail music-release-view music-detail-dialog left-0 top-0 block translate-x-0 translate-y-0 overflow-y-auto p-0" style={backgroundStyle} aria-describedby={undefined}>{content}</DialogContent></Dialog>;
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="swara-music-detail music-release-view music-detail-dialog left-0 top-0 flex flex-col translate-x-0 translate-y-0 overflow-hidden p-0" style={backgroundStyle} aria-describedby={undefined}>{content}</DialogContent></Dialog>;
 }
 
 function VolumeControl() { const p = usePlayer(); return <label className="flex items-center gap-2 text-xs text-muted-foreground">Volume<input type="range" aria-label="Player volume" min={0} max={1} step={0.01} value={p.volume} onChange={e => p.setVolume(Number(e.target.value))} className="w-20 accent-primary" /></label>; }

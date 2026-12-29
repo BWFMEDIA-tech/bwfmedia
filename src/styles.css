@@ -2772,3 +2772,23 @@ body:has(.micdrop-reel) [data-radix-popper-content-wrapper] { z-index: 110 !impo
   .music-release-view .music-detail-secondary label { gap: 4px; }
   .music-release-view .music-detail-secondary input { width: 56px; }
 }
+
+/* Song-page transport stays at the viewport edge, outside the scrolling song list. */
+.music-release-view.music-detail-dialog { gap: 0; }
+.music-release-view.music-detail-dialog .music-detail-content { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.music-detail-bottom-player { position: relative; z-index: 1; flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 2fr) minmax(0, 1fr); align-items: center; gap: 24px; width: 100%; padding: 10px 24px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--dock-edge); background: var(--brand-ink); color: var(--bone); }
+.music-release-view .music-detail-bottom-player .music-detail-controls { max-width: none; justify-content: center; gap: 8px; margin: 0; }
+.music-release-view .music-detail-bottom-player .music-main-toggle { width: 44px; height: 44px; }
+.music-release-view .music-detail-bottom-player .music-detail-seek { max-width: none; margin-top: 4px; }
+.music-release-view .music-detail-bottom-player .music-detail-secondary { max-width: none; justify-content: flex-end; gap: 8px; }
+.music-release-view:not(.music-detail-dialog) .music-detail-bottom-player { position: fixed; inset-inline: 0; bottom: 0; z-index: 45; }
+.music-release-view:not(.music-detail-dialog) .music-detail-content { padding-bottom: 220px; }
+@media (max-width: 767px) {
+  .music-detail-bottom-player { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding-inline: 12px; }
+  .music-bottom-transport { grid-column: 1 / -1; grid-row: 2; }
+  .music-release-view .music-detail-bottom-player .music-detail-controls button { width: 44px; height: 44px; }
+  .music-release-view .music-detail-bottom-player .music-detail-secondary { gap: 0; }
+  .music-detail-bottom-player .music-detail-secondary label { display: none; }
+  .music-detail-bottom-player .music-detail-secondary > div { gap: 0; }
+  .music-release-view:not(.music-detail-dialog) .music-detail-content { padding-bottom: 260px; }
+}
