@@ -2043,8 +2043,8 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-si
   html:not(.native-app) .tunevio-phone-navigation,
   html:not(.native-app) .tunevio-phone-navigation-spacer { display: none; }
 }
-.tunevio-phone-navigation.pb-nav { border: 0; background: transparent; backdrop-filter: none; padding-inline: .5rem; }
-.pb-nav-bar { margin: 0 auto .4rem; border-radius: 8px; border: 1px solid var(--dock-edge); background: var(--dock-glass); backdrop-filter: blur(24px) saturate(130%); box-shadow: var(--dock-shadow); font-family: var(--font-body); }
+.tunevio-phone-navigation.pb-nav { border: 0; background: var(--brand-ink); backdrop-filter: none; padding-inline: 0; }
+.tunevio-phone-navigation ul.pb-nav-bar { width: 100%; max-width: none; margin: 0; border-radius: 0; border: 0; border-top: 1px solid var(--dock-edge); background: var(--brand-ink); backdrop-filter: none; box-shadow: none; font-family: var(--font-body); }
 .pb-nav-item { min-height: 64px; width: 100%; border-radius: 6px; color: var(--dock-muted); transition: color 180ms ease, background-color 180ms ease; }
 .pb-nav-item:hover { color: var(--dock-text); background: var(--dock-active); }
 .pb-nav-item[aria-current="page"] { color: var(--brand-cyan); background: var(--dock-active); }
