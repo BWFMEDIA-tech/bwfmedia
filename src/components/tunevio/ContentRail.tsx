@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type RailSize = "sm" | "md" | "lg" | "wide" | "xl";
+export type RailSize = "sm" | "md" | "lg" | "wide" | "xl" | "video";
 
 const WIDTHS: Record<RailSize, string> = {
   sm: "w-[130px] sm:w-[150px]",
@@ -11,6 +11,7 @@ const WIDTHS: Record<RailSize, string> = {
   lg: "w-[200px] sm:w-[230px]",
   wide: "w-[260px] sm:w-[320px]",
   xl: "w-[220px] sm:w-[280px] lg:w-[360px]",
+  video: "w-[min(340px,calc(100vw-2rem))] sm:w-[480px] lg:w-[640px]",
 };
 
 export function ContentRail({

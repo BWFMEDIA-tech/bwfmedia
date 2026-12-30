@@ -275,7 +275,7 @@ export function TunevioHome() {
             title="Music Videos"
             eyebrow="Watch now"
             showAllTo="/videos"
-            size="wide"
+            size="video"
             items={(videos ?? []).map((v) => <VideoCard key={v.id} video={v} />)}
           />
           )}
