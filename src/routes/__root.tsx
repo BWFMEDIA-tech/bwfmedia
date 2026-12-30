@@ -5,6 +5,8 @@ import { registerTunevioPwa } from "@/lib/pwa";
 import { installHorizontalCardDragging } from "@/lib/horizontal-scroll";
 import { installZoomBlocker } from "@/lib/disable-zoom";
 import { installNativeAppMode } from "@/lib/native-app";
+import { CONSENT_DEFAULTS_SCRIPT } from "@/lib/consent-defaults";
+import { installAdTags } from "@/lib/ad-tracking";
 import { useAuth } from "@/lib/auth-context";
 import { requiresSignupPhoto } from "@/lib/signup-photo";
 import { showSignedInMobileNavigation } from "@/lib/mobile-navigation";
@@ -80,13 +82,11 @@ export const Route = createRootRoute({
       { name: "twitter:description", content: "Discover independent music on Tunevio. Stream songs, watch music videos, connect with emerging artists, join live music events, and compete in exclusive artist battles." },
     ],
     scripts: [
+      { children: CONSENT_DEFAULTS_SCRIPT },
       { children: APPEARANCE_BOOT_SCRIPT },
       {
         // Marks the app shell before first paint so the welcome page never flashes inside it.
         children: `try{var w=window;if((w.webkit&&w.webkit.messageHandlers&&w.webkit.messageHandlers.bridge)||w.androidBridge||/TunevioApp/i.test(navigator.userAgent))document.documentElement.classList.add('native-app');if(/^app\./i.test(location.hostname)&&location.pathname==='/'){document.documentElement.classList.add('native-app');var m=false;try{for(var i=0;i<localStorage.length;i++){if(/^sb-.+-auth-token/.test(localStorage.key(i)||'')){m=true;break}}}catch(e){}if(!m)location.replace('/login'+location.search)}}catch(e){}`,
-      },
-      {
-        children: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1448122316522268');fbq('track','PageView');`,
       },
       {
         type: "application/ld+json",
@@ -135,15 +135,6 @@ function RootShell({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <noscript>
-          <img
-            height="1"
-            width="1"
-            style={{ display: "none" }}
-            src="https://www.facebook.com/tr?id=1448122316522268&ev=PageView&noscript=1"
-            alt=""
-          />
-        </noscript>
         {children}
         <Scripts />
       </body>
@@ -159,6 +150,7 @@ function RootComponent() {
   }, []);
   useEffect(() => installHorizontalCardDragging(), []);
   useEffect(() => installZoomBlocker(), []);
+  useEffect(() => { void installAdTags(); }, []);
   const [isNative, setIsNative] = useState<boolean | null>(null);
   useEffect(() => setIsNative(installNativeAppMode()), []);
   useEffect(() => { if (installNativeAppMode()) return; void registerTunevioPwa().catch(() => { /* Installation must never interrupt the website. */ }); }, []);

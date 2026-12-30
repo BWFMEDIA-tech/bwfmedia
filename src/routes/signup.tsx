@@ -4,6 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { readHostReferral, saveHostReferral } from "@/lib/host-referral";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { reportArtistSignup } from "@/lib/ad-tracking";
 import avatarArtist from "@/assets/signup-avatar-artist.gif.asset.json";
 import avatarDj from "@/assets/signup-avatar-dj.gif.asset.json";
 import avatarHost from "@/assets/signup-avatar-host.gif.asset.json";
@@ -191,6 +192,10 @@ function SignupPage() {
       window.localStorage.setItem("tunevio:has-account", "1");
     } catch {
       // Storage unavailable — skip the remember step.
+    }
+    // Only a genuinely new artist account counts; a repeat email returns no identities.
+    if (role === "artist" && data.user && (data.user.identities?.length ?? 0) > 0) {
+      void reportArtistSignup(data.user.id);
     }
     if (persona === "listener" && data.user) {
       celebrateListener(`registration:${data.user.id}`);
