@@ -4,11 +4,11 @@ import { ArrowRight, Check } from "lucide-react";
 import { readHostReferral, saveHostReferral } from "@/lib/host-referral";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import avatarArtist from "@/assets/signup-role-artist.gif.asset.json";
-import avatarDj from "@/assets/signup-role-dj.gif.asset.json";
-import avatarHost from "@/assets/signup-role-host.gif.asset.json";
-import avatarLabel from "@/assets/signup-role-label.gif.asset.json";
-import avatarListener from "@/assets/signup-role-listener.gif.asset.json";
+import avatarArtist from "@/assets/signup-full-artist.jpeg.asset.json";
+import avatarDj from "@/assets/signup-full-dj.jpeg.asset.json";
+import avatarHost from "@/assets/signup-full-host.jpeg.asset.json";
+import avatarLabel from "@/assets/signup-full-label.jpeg.asset.json";
+import avatarListener from "@/assets/signup-full-listener.jpeg.asset.json";
 import { AccountScreen } from "@/components/auth/AccountScreen";
 import { accountErrorMessage } from "@/lib/account-access";
 import { useAuth } from "@/lib/auth-context";
@@ -229,12 +229,8 @@ function SignupPage() {
                     aria-label={p.title}
                     data-active={active}
                   >
-                    <img src={p.src} alt={`${p.title} avatar`} loading="lazy" data-crop className="tunevio-persona-image" />
+                    <img src={p.src} alt={`${p.title}: ${p.tagline}`} loading="lazy" draggable={false} className="tunevio-persona-image" />
                     {active && <span className="tunevio-persona-check"><Check aria-hidden="true" /></span>}
-                    <span className="tunevio-persona-caption">
-                      <span className="tunevio-persona-title">{p.title}</span>
-                      <span className="tunevio-persona-tagline">{p.tagline}</span>
-                    </span>
                   </Button>
                 );
               })}
