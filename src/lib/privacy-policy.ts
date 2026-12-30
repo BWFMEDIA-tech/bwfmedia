@@ -1,6 +1,6 @@
 interface PrivacySection { title: string; paragraphs: string[]; links?: { label: string; href: string }[]; }
 
-export const PRIVACY_UPDATED = "November 24, 2026";
+export const PRIVACY_UPDATED = "December 30, 2026";
 export const PRIVACY_INTRO = "Tunevio (https://tunevio.com) provides music streaming, artist profiles, live audio and video, artist battles, messaging, creator tools, merchandise and booking services. This policy explains how information is handled on our website and related applications. Contact tunevioapp@gmail.com with privacy questions or requests.";
 export const PRIVACY_SECTIONS: PrivacySection[] = [
   {
@@ -52,8 +52,9 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
   {
     "title": "7. Lovable visitor analytics",
     "paragraphs": [
-      "Lovable collects visitor analytics for us on the published site. This counting uses no cookies, stores nothing on your device, does not keep IP addresses and does not identify visitors. It records pages visited, referral sources, country, browser, operating system, device type, time on site, page-load performance and errors. Click tracking is enabled and records button and link clicks. Detailed data is kept for 90 days and daily summaries for one year.",
-      "The current site does not pass an analytics choice through a consent banner, so this activity is recorded for every visitor. This does not describe the separate Meta advertising tools below or account-linked Tunevio activity. Lovable collects this data for us. Lovable’s privacy policy explains how it handles it."
+      "Lovable collects visitor analytics for us on the published site. This counting uses no cookies, stores nothing on your device, does not keep IP addresses and does not identify visitors. It records pages visited, referral sources, country, browser, operating system, device type, time on site, page-load performance, errors, and button and link clicks. Detailed data is kept for 90 days and daily summaries for one year.",
+      "We record clicks for every visitor, unless your browser sends a Global Privacy Control signal. We count basic visit statistics for every visitor: pages visited, time on page, page speed and errors. This uses no cookies and doesn’t identify you. This is separate from the advertising measurement below and from account-linked Tunevio activity. Lovable collects this data for us. Lovable’s privacy policy explains how it handles it.",
+      "Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days."
     ],
     "links": [
       {
@@ -63,15 +64,22 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
     ]
   },
   {
-    "title": "8. Meta advertising measurement",
+    "title": "8. Advertising measurement (Meta and Google)",
     "paragraphs": [
-      "The website currently loads the Meta Pixel, including page-view measurement and selected marketing interactions. Meta may receive visited-page details, IP addresses, browser/device information and cookies or other identifiers, and may associate activity with a Meta account. This is separate from Lovable’s anonymous visitor analytics.",
-      "Browser privacy controls and tracking prevention may limit some collection. The current website does not provide a dedicated consent banner for Meta. Permission handling in a released iPhone app may differ; Apple tracking permission is required where Apple’s tracking rules apply. This policy does not claim that a tracking permission or consent mechanism has already been implemented."
+      "On the Tunevio website we use the Meta Pixel and the Google Ads tag to measure how our advertising performs and to improve it. These tools are not loaded inside the Tunevio iPhone or Android app.",
+      "What is shared: the pages you visit on our site, the time of the visit, your IP address, browser and device information, and cookies or similar identifiers set by Meta and Google, including the identifier that links a visit to an ad you clicked. When someone creates a new artist account, we report to Meta and Google that a sign-up happened. For Meta, our server may also send the same sign-up report (time, page address, IP address, browser information and Meta’s cookie identifiers) so that a permitted event is still counted when a browser blocks the pixel. We do not send your name, email address, password or profile details to Meta or Google for advertising.",
+      "Why: to count sign-ups that follow an ad, to understand which ads work, and to let Meta and Google optimize ad delivery and build advertising audiences from site visits. Meta and Google may associate this activity with an account you hold with them.",
+      "Where it is turned off: these tools do not run for visitors located in the European Economic Area, the United Kingdom, Switzerland or Canada, for visitors whose location we cannot determine, or when your browser sends a Global Privacy Control signal. In those cases no advertising tag is loaded and no sign-up report is sent from our server.",
+      "Your choices: you can turn on Global Privacy Control in a supporting browser, block third-party cookies or use tracking protection, and manage ad preferences in your Meta and Google accounts. You can also contact us using the details in this policy."
     ],
     "links": [
       {
         "label": "Meta privacy policy",
         "href": "https://www.facebook.com/privacy/policy/"
+      },
+      {
+        "label": "How Google uses information from sites that use its services",
+        "href": "https://business.safety.google/privacy/"
       }
     ]
   },
