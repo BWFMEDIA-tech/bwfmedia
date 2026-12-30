@@ -42,4 +42,3 @@
 - Store track lengths in play_tracks.duration_seconds (uploads measure the local file via src/lib/audio-duration.ts before insert); duration displays fall back to "--:--" only for rows without a measured length, because historical rows lack durations.
 - Arena shares one clock, isolates mic/music graphs, stops muted capture and reuses LiveKit levels and stable callbacks to avoid audio churn.
 
-- Load ad tags only through src/lib/ad-tracking.ts after the consent permission check, and gate server ad reports with serverPermitsAds, because inline head tags and ungated sends bypass the regional/privacy-signal rule.
