@@ -6,7 +6,7 @@ vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => options,
   redirect: (options: unknown) => options,
 }));
-import { Route } from "./profile";
+import { Route } from "@/routes/profile";
 const openProfile = (Route as unknown as { beforeLoad: () => Promise<never> }).beforeLoad;
 
 describe("own profile shortcut", () => {

@@ -5,9 +5,9 @@ import { MediaEngineProvider } from "@/lib/media-engine/MediaEngineContext";
 export const Route = createFileRoute("/settings/broadcast-help")({
   ssr: false,
   head: () => ({ meta: [{ title: "Broadcast Help — Tunevio" },
-{ name: "description", content: "Tunevio settings broadcast help. Music, artists and account information." },
+{ name: "description", content: "Step-by-step help for setting up your camera, microphone and streaming software to go live on Tunevio." },
 { property: "og:title", content: "Broadcast Help — Tunevio" },
-{ property: "og:description", content: "Tunevio settings broadcast help. Music, artists and account information." },
+{ property: "og:description", content: "Step-by-step help for setting up your camera, microphone and streaming software to go live on Tunevio." },
 { property: "og:type", content: "website" },
 { name: "twitter:card", content: "summary_large_image" }] }),
   component: BroadcastHelpPage,

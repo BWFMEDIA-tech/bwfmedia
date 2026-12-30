@@ -40,24 +40,40 @@ import logo from "@/assets/tunevio-icon.png.asset.json";
 
 export const Route = createFileRoute("/videos/$id")({
   component: VideoDetailPage,
-  head: () => ({
-    meta: [
-      { title: "Video Player & Comments | TUNEVIO" },
-      {
-        name: "description",
-        content:
-          "Watch independent music videos, share your favorites and join the conversation on TUNEVIO.",
-      },
-      { property: "og:title", content: "Video Player & Comments | TUNEVIO" },
-      {
-        property: "og:description",
-        content:
-          "Watch independent music videos, share your favorites and join the conversation on TUNEVIO.",
-      },
-      { property: "og:type", content: "video.other" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  // Public videos only: gives share previews and search results the real title.
+  loader: async ({ params }) => {
+    try {
+      const { video, artist } = await getPublicVideoDetail({ data: { id: params.id } });
+      if (!video) return { share: null };
+      return {
+        share: {
+          title: String(video.title ?? "").trim(),
+          artist: String(artist?.stage_name || artist?.display_name || "").trim(),
+        },
+      };
+    } catch {
+      return { share: null };
+    }
+  },
+  head: ({ loaderData }) => {
+    const share = loaderData?.share;
+    const title = share?.title
+      ? `${share.title}${share.artist ? ` — ${share.artist}` : ""} | TUNEVIO`
+      : "Video Player & Comments | TUNEVIO";
+    const description = share?.title
+      ? `Watch ${share.title}${share.artist ? ` by ${share.artist}` : ""} on TUNEVIO, then like, share and join the conversation.`
+      : "Watch independent music videos, share your favorites and join the conversation on TUNEVIO.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "video.other" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
 });
 
 function ArtistVideoThumbnail({ path }: { path: string | null }) {

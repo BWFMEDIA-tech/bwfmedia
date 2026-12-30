@@ -66,7 +66,7 @@ function Page() {
       <p>The exact policies for Twitch, YouTube Live, and Facebook Live differ in important ways. We break each down in <Link to="/blog/live-stream-music-twitch-youtube-facebook">Live streaming music on Twitch, YouTube & Facebook</Link>.</p>
 
       <h2>The artist workaround</h2>
-      <p>If you're a musician, the cleanest path is to stream <em>your own</em> music on a platform built for it. <Link to="/tunevio">Tunevio</Link> is designed for live music — artist battles, fan voting, and audio tools that don't depend on Content ID dodging.</p>
+      <p>If you're a musician, the cleanest path is to stream <em>your own</em> music on a platform built for it. <Link to="/">Tunevio</Link> is designed for live music — artist battles, fan voting, and audio tools that don't depend on Content ID dodging.</p>
 
       <h2>If you're hit with a strike</h2>
       <ol>

@@ -21,7 +21,7 @@ const groups: Array<{ title: string; links: Array<{ label: string; to: string }>
     { label: "Sign Up", to: "/signup" }, { label: "Pricing", to: "/pricing" }, { label: "Distribution", to: "/distribution" },
   ] },
   { title: "Company", links: [
-    { label: "About Tunevio", to: "/tunevio" }, { label: "Blog", to: "/blog" }, { label: "Contact", to: "/contact" },
+    { label: "About Tunevio", to: "/" }, { label: "Blog", to: "/blog" }, { label: "Contact", to: "/contact" },
   ] },
   { title: "Legal", links: [
     { label: "Legal Center", to: "/legal" },

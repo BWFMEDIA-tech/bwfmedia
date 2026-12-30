@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { getMyEntitlements } from "@/lib/entitlements.functions";
 import { PERK_UPGRADE, type Perk } from "@/lib/entitlements";
 
-export function useEntitlements() {
+export function useEntitlements(enabled = true) {
   const fetchFn = useServerFn(getMyEntitlements);
-  return useQuery({ queryKey: ["my-entitlements"], queryFn: () => fetchFn(), staleTime: 60_000 });
+  return useQuery({ queryKey: ["my-entitlements"], queryFn: () => fetchFn(), staleTime: 60_000, enabled });
 }
 
-export function useHasPerk(perk: Perk) {
-  const q = useEntitlements();
+export function useHasPerk(perk: Perk, enabled = true) {
+  // Signed-out visitors have no plan to read; skipping the request avoids a 401.
+  const q = useEntitlements(enabled);
   return { loading: q.isLoading, has: !!q.data?.perks?.includes(perk) };
 }
 

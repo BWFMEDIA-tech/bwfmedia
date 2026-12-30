@@ -7,9 +7,9 @@ export const Route = createFileRoute("/access-denied")({
       { title: "Access Denied — Tunevio" },
       { name: "robots", content: "noindex" },
 
-{ name: "description", content: "Tunevio access denied. Music, artists and account information." },
+{ name: "description", content: "Your Tunevio account does not have permission to open this page. Sign in with a different account or return home." },
 { property: "og:title", content: "Access Denied — Tunevio" },
-{ property: "og:description", content: "Tunevio access denied. Music, artists and account information." },
+{ property: "og:description", content: "Your Tunevio account does not have permission to open this page. Sign in with a different account or return home." },
 { property: "og:type", content: "website" },
 { name: "twitter:card", content: "summary_large_image" }],
   }),

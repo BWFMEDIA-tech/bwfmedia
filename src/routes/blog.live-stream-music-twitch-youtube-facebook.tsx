@@ -52,7 +52,7 @@ function Page() {
       <p>Facebook permits short, incidental music in personal posts but cracks down on full songs in live broadcasts — especially anything that looks like a performance or a DJ set. Pages and creators get muted faster than personal accounts.</p>
 
       <h2>The shortcut: stream where the rights are already cleared</h2>
-      <p>Artist-first platforms like <Link to="/tunevio">Tunevio</Link> are built around music you own and music submitted to the platform. There's no Content ID layer hunting your stream, and the audience is there for live music — not gaming or chat.</p>
+      <p>Artist-first platforms like <Link to="/">Tunevio</Link> are built around music you own and music submitted to the platform. There's no Content ID layer hunting your stream, and the audience is there for live music — not gaming or chat.</p>
 
       <h2>What gets your stream killed fastest</h2>
       <ul>

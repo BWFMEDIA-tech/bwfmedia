@@ -55,7 +55,7 @@ function Page() {
       <p>DistroKid, TuneCore, CD Baby, UnitedMasters, and Symphonic all take different cuts. Some keep a flat fee and pay 100% of royalties; others take a percentage forever. Read the renewal terms before you upload your catalog.</p>
 
       <h2>What is the best music streaming service for artists?</h2>
-      <p>For pure royalty rate: Apple Music and Tidal. For discovery: Spotify and YouTube. For control and direct fan revenue: an artist-first live platform like <Link to="/tunevio">Tunevio</Link>, where one live battle or tipped session can outpace 50,000 background-noise streams.</p>
+      <p>For pure royalty rate: Apple Music and Tidal. For discovery: Spotify and YouTube. For control and direct fan revenue: an artist-first live platform like <Link to="/">Tunevio</Link>, where one live battle or tipped session can outpace 50,000 background-noise streams.</p>
 
       <h2>Live streaming is the leverage</h2>
       <p>On most DSPs, fans pay the platform and you wait 90 days for cents. On live platforms, fans pay you in real time through tips, paid features, battle entries, and subs. Same fan, very different payout. See the full live-streaming setup in <Link to="/blog/how-to-live-stream-music">How to live stream music</Link>.</p>

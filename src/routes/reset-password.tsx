@@ -6,9 +6,9 @@ import { AccountScreen } from "@/components/auth/AccountScreen";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({ meta: [{ title: "Set new password — Tunevio" },
-{ name: "description", content: "Tunevio reset password. Music, artists and account information." },
+{ name: "description", content: "Choose a new password to get back into your Tunevio account." },
 { property: "og:title", content: "Set new password — Tunevio" },
-{ property: "og:description", content: "Tunevio reset password. Music, artists and account information." },
+{ property: "og:description", content: "Choose a new password to get back into your Tunevio account." },
 { property: "og:type", content: "website" },
 { name: "twitter:card", content: "summary_large_image" }] }),
   component: ResetPage,

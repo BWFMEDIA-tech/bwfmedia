@@ -40,7 +40,7 @@ function LabelsPage() {
   const runLeave = useServerFn(leaveLabel);
   const [name, setName] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const labelPlan = useHasPerk("label_panel");
+  const labelPlan = useHasPerk("label_panel", !!auth.user);
 
   const labels = useQuery({ queryKey: ["my-labels"], queryFn: () => fetchLabels(), enabled: !!auth.user });
   const memberships = useQuery({ queryKey: ["my-label-memberships"], queryFn: () => fetchMemberships(), enabled: !!auth.user });

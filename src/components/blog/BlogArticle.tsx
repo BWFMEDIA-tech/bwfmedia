@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Calendar, Clock } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { accountEntryHref } from "@/lib/app-host";
+import { isNativeApp } from "@/lib/native-app";
 
 interface BlogArticleProps {
   category: string;
@@ -12,6 +14,9 @@ interface BlogArticleProps {
 }
 
 export function BlogArticle({ category, title, date, readTime, intro, children }: BlogArticleProps) {
+  // Join goes to registration; on the public website it hands off to the app portal after hydration.
+  const [joinHref, setJoinHref] = useState("/signup");
+  useEffect(() => setJoinHref(accountEntryHref("/signup", window.location.hostname, isNativeApp())), []);
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border">
@@ -22,7 +27,7 @@ export function BlogArticle({ category, title, date, readTime, intro, children }
           <nav className="flex items-center gap-6 font-cond font-bold tracking-[0.25em] text-[11px] uppercase">
             <Link to="/home" className="text-bone/70 hover:text-bone transition-colors">Home</Link>
             <Link to="/blog" className="text-bone/70 hover:text-bone transition-colors">Blog</Link>
-            <Link to="/tunevio" className="text-bone hover:opacity-80" style={{ color: "var(--blood)" }}>Tunevio</Link>
+            <Link to="/" className="text-bone hover:opacity-80" style={{ color: "var(--blood)" }}>Tunevio</Link>
           </nav>
         </div>
       </header>
@@ -53,13 +58,13 @@ export function BlogArticle({ category, title, date, readTime, intro, children }
             </div>
             <h3 className="font-display text-2xl text-bone leading-tight">Stream, battle, and grow on Tunevio.</h3>
           </div>
-          <Link
-            to="/tunevio"
+          <a
+            href={joinHref}
             className="inline-flex items-center gap-2 px-5 py-3 font-cond font-bold tracking-[0.3em] text-[11px] uppercase text-bone hover:opacity-90 transition-opacity whitespace-nowrap"
             style={{ backgroundColor: "var(--blood)", boxShadow: "var(--shadow-blood)" }}
           >
             Join Tunevio <ArrowUpRight className="w-4 h-4" />
-          </Link>
+          </a>
         </div>
       </article>
     </div>

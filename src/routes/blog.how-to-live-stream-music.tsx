@@ -51,7 +51,7 @@ function Page() {
       </ul>
 
       <h2>2. Software: OBS, StreamYard, or a built-in studio</h2>
-      <p>OBS Studio is free and powerful but has a learning curve. StreamYard and Restream are browser-based and faster to start. Artist-focused platforms like <Link to="/tunevio">Tunevio</Link> include a built-in studio so you can battle, host, and broadcast without an external encoder.</p>
+      <p>OBS Studio is free and powerful but has a learning curve. StreamYard and Restream are browser-based and faster to start. Artist-focused platforms like <Link to="/">Tunevio</Link> include a built-in studio so you can battle, host, and broadcast without an external encoder.</p>
 
       <h2>3. Copyright is the trap most artists fall into</h2>
       <p>Streaming other people's music on Twitch, YouTube, or Instagram will get your stream muted, your VOD struck, or your channel suspended. Stream music you wrote and own, music you've licensed, or music inside a platform that has cleared the rights. We cover the per-platform rules in <Link to="/blog/can-you-play-music-on-live-stream">Can you play music on a live stream?</Link>.</p>
@@ -72,7 +72,7 @@ function Page() {
       <p>The streams themselves are rarely the revenue. The revenue is what they unlock: subs, tips, merch drops at peak moments, paid features, and battle entries. For the deeper breakdown of what artists actually get paid across services, read <Link to="/blog/how-artists-get-paid-for-streaming-music">How artists get paid for streaming music</Link>.</p>
 
       <h2>What to do next</h2>
-      <p>If you want a platform that's built around live music — not gaming, not vlogs — <Link to="/tunevio">Tunevio</Link> gives you a studio, a live battle arena, and an audience that's there for the music.</p>
+      <p>If you want a platform that's built around live music — not gaming, not vlogs — <Link to="/">Tunevio</Link> gives you a studio, a live battle arena, and an audience that's there for the music.</p>
     </BlogArticle>
   );
 }
