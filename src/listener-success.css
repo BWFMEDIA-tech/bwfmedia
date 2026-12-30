@@ -1,0 +1,24 @@
+.listener-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.listener-confetti-piece { position: absolute; top: 0; width: 6px; height: 10px; border-radius: 1px; }
+.listener-confetti--subtle .listener-confetti-piece { width: 4px; height: 7px; }
+.listener-confetti-color-0 { background: var(--brand-blue); }
+.listener-confetti-color-1 { background: var(--brand-cyan); }
+.listener-confetti-color-2 { background: var(--brand-silver); }
+.listener-confetti-color-3 { background: var(--foreground); }
+.listener-confirmation {
+  background: var(--brand-ink);
+  color: var(--brand-silver);
+  border-color: var(--brand-blue);
+  border-radius: 8px;
+}
+.listener-confirmation-check { color: var(--brand-cyan); filter: drop-shadow(0 0 12px var(--brand-blue)); }
+.listener-confirmation-primary { background: var(--brand-blue); color: var(--foreground); }
+.listener-confirmation-primary:hover { background: var(--brand-cyan); color: var(--brand-ink); }
+@media (prefers-reduced-motion: reduce) { .listener-confetti { display: none; } }

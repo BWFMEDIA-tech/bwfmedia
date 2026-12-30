@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { getPlanTrialDays } from "@/lib/trial";
 import { assertDigitalPurchaseAllowed, useDigitalPurchasesAvailable } from '@/lib/purchase-policy';
 import { ConsumptionNotice } from '@/components/purchases/ConsumptionNotice';
+import { celebrateListener } from "@/lib/listener-celebration";
 
 export const Route = createFileRoute("/pricing")({
   component: PricingPage,
@@ -63,6 +64,7 @@ function PricingPage() {
     if (!roleFor) return;
     if (!user) { window.location.href = signupHref; return; }
     markOnboardingDone(user.id);
+    if (roleFor === "listener") celebrateListener(`free:${user.id}`);
     void navigate({ to: onboardingDashboard(roleFor, roles) });
   };
   // Seeing the plans step once is enough; signing in again goes to the usual page.

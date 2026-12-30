@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { confirmPwywCheckout } from "@/lib/pwyw.functions";
 import { confirmCartPayment } from "@/lib/cart-payment.functions";
+import { celebrateListener, isActiveListenerConfirmation } from "@/lib/listener-celebration";
 
 export const Route = createFileRoute("/checkout/return")({
   validateSearch: (search: Record<string, unknown>): { session_id?: string } => ({
@@ -41,7 +42,7 @@ type ReturnState =
   | { status: "error"; message: string }
   | { status: "pwyw_paid"; productTitle: string }
   | { status: "pwyw_processing" }
-  | { status: "plan"; planType: string; priceCents: number | null; renewalDate: string | null; cancelAtPeriodEnd: boolean };
+  | { status: "plan"; planType: string; subscriptionStatus: string; priceCents: number | null; renewalDate: string | null; cancelAtPeriodEnd: boolean };
 
 function CheckoutReturn() {
   const { session_id: sessionId } = Route.useSearch();
@@ -97,9 +98,14 @@ function CheckoutReturn() {
       } else if (result.kind === "error") {
         setState({ status: "error", message: result.error });
       } else {
+        if (result.subscription.role === "listener" && !isActiveListenerConfirmation(result.subscription.plan_type, result.subscription.status)) {
+          setState({ status: "error", message: "Your subscription is not active yet. Check again after payment verification; do not pay again." });
+          return;
+        }
         setState({
           status: "plan",
           planType: result.subscription.plan_type,
+          subscriptionStatus: result.subscription.status,
           priceCents: result.subscription.price_cents,
           renewalDate: result.subscription.renewal_date,
           cancelAtPeriodEnd: result.subscription.cancel_at_period_end,
@@ -118,10 +124,14 @@ function CheckoutReturn() {
   const plan = state.status === "plan"
     ? TUNEVIO_PLANS[state.planType as TunevioPlanId]
     : undefined;
+  const listenerSuccess = state.status === "plan" && isActiveListenerConfirmation(state.planType, state.subscriptionStatus);
+  useEffect(() => {
+    if (listenerSuccess && sessionId && user) celebrateListener(`paid:${user.id}:${sessionId}`, "paid");
+  }, [listenerSuccess, sessionId, user?.id]);
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center bg-background px-5 py-16 text-foreground">
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-7 text-center shadow-2xl sm:p-10">
+      <div className={`w-full max-w-lg rounded-2xl border border-border bg-card p-7 text-center shadow-2xl sm:p-10 ${listenerSuccess ? "listener-confirmation" : ""}`}>
         {state.status === "verifying" ? (
           <>
             <Loader2 className="mx-auto mb-6 h-14 w-14 animate-spin text-primary" />
@@ -132,11 +142,11 @@ function CheckoutReturn() {
           </>
         ) : state.status === "plan" ? (
           <>
-            <CheckCircle2 className="mx-auto mb-6 h-16 w-16 text-primary" />
+            <CheckCircle2 className={`mx-auto mb-6 h-16 w-16 text-primary ${listenerSuccess ? "listener-confirmation-check" : ""}`} />
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-primary">Payment confirmed</p>
-            <h1 className="text-3xl font-bold sm:text-4xl">Welcome to {plan?.label ?? state.planType}</h1>
+            <h1 className="text-3xl font-bold sm:text-4xl">{listenerSuccess ? "Welcome to Tunevio Premium!" : `Welcome to ${plan?.label ?? state.planType}`}</h1>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">
-              Your Tunevio membership is active and ready to use.
+              {listenerSuccess ? "Your subscription is confirmed and active." : "Your Tunevio membership is active and ready to use."}
             </p>
             <div className="my-7 rounded-xl border border-primary/30 bg-background p-5">
               <div className="text-xl font-semibold">{plan?.label ?? state.planType}</div>
@@ -150,11 +160,11 @@ function CheckoutReturn() {
               )}
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <Button asChild className="min-h-12 rounded-full px-6">
-                <Link to="/settings/billing">View my billing</Link>
+              <Button asChild className={`min-h-12 rounded-full px-6 ${listenerSuccess ? "listener-confirmation-primary" : ""}`}>
+                <Link to={listenerSuccess ? "/home" : "/settings/billing"}>{listenerSuccess ? "Start Listening" : "View my billing"}</Link>
               </Button>
               <Button asChild variant="outline" className="min-h-12 rounded-full px-6">
-                <Link to="/home">Back to Tunevio</Link>
+                <Link to={listenerSuccess ? "/settings/billing" : "/home"}>{listenerSuccess ? "View My Billing" : "Back to Tunevio"}</Link>
               </Button>
             </div>
           </>

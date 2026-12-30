@@ -21,6 +21,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { ACCOUNT_TYPE_LABEL, SIGNUP_STEPS, buildSignupMetadata, needsAdminApproval, stepProblem, type SignupField } from "@/lib/account-verification";
 import { onboardingDone, onboardingRoute, parseAccountType, pendingOnboarding, readSignupChoice, saveSignupChoice } from "@/lib/role-onboarding";
+import { celebrateListener } from "@/lib/listener-celebration";
 
 type SignupPersona = "artist" | "dj" | "host" | "label" | "listener";
 const SIGNUP_PERSONAS: { key: SignupPersona; role: "artist" | "listener" | "host"; title: string; tagline: string; src: string }[] = [
@@ -121,7 +122,13 @@ function SignupPage() {
       // existing member signing in here keeps their usual destination.
       const { data: signedIn } = await supabase.auth.getUser();
       const owed = signedIn.user ? pendingOnboarding(signedIn.user, onboardingDone(signedIn.user.id), persona) : null;
-      if (owed) await nav({ ...onboardingRoute(owed, []), replace: true });
+      if (owed) {
+        if (owed === "listener" && signedIn.user) {
+          celebrateListener(`registration:${signedIn.user.id}`);
+          toast.success("Welcome to Tunevio!");
+        }
+        await nav({ ...onboardingRoute(owed, []), replace: true });
+      }
       else await nav({ to: outcome.destination, replace: true });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to connect. Please try again.");
@@ -170,6 +177,10 @@ function SignupPage() {
       window.localStorage.setItem("tunevio:has-account", "1");
     } catch {
       // Storage unavailable — skip the remember step.
+    }
+    if (persona === "listener" && data.user) {
+      celebrateListener(`registration:${data.user.id}`);
+      toast.success("Welcome to Tunevio!");
     }
     if (data.session) {
       await nav({ ...onboardingRoute(persona, []), replace: true });
