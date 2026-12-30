@@ -19,7 +19,8 @@ import { signInAccountSocial } from "@/lib/account-native-social";
 import { requireSafetyAgreement } from "@/lib/content-safety";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { SIGNUP_STEPS, buildSignupMetadata, needsAdminApproval, stepProblem, type SignupField } from "@/lib/account-verification";
+import { ACCOUNT_TYPE_LABEL, SIGNUP_STEPS, buildSignupMetadata, needsAdminApproval, stepProblem, type SignupField } from "@/lib/account-verification";
+import { onboardingDone, onboardingRoute, parseAccountType, pendingOnboarding, readSignupChoice, saveSignupChoice } from "@/lib/role-onboarding";
 
 type SignupPersona = "artist" | "dj" | "host" | "label" | "listener";
 const SIGNUP_PERSONAS: { key: SignupPersona; role: "artist" | "listener" | "host"; title: string; tagline: string; src: string }[] = [
@@ -56,11 +57,15 @@ function SignupPage() {
     const qs = new URLSearchParams(window.location.search);
     const ref = qs.get("ref");
     if (ref) saveHostReferral({ hostId: ref, source: "link" });
-    const as = qs.get("as");
-    if (as === "artist" || as === "listener" || as === "host") {
-      setRole(as);
-      setPersona(as);
-      if (as === "artist") setArtistEntry(true);
+    // A role in the link wins; otherwise restore the card picked before a refresh.
+    const linked = parseAccountType(qs.get("as"));
+    const chosen = linked ?? readSignupChoice();
+    const card = SIGNUP_PERSONAS.find((p) => p.key === chosen);
+    if (card) {
+      setRole(card.role);
+      setPersona(card.key);
+      saveSignupChoice(card.key);
+      if (linked === "artist") setArtistEntry(true);
     }
   }, []);
   const [email, setEmail] = useState("");
@@ -112,7 +117,12 @@ function SignupPage() {
       });
       try { window.localStorage.setItem("tunevio:has-account", "1"); } catch { /* Optional browser preference. */ }
       if (outcome.redirected) return;
-      await nav({ to: outcome.destination, replace: true });
+      // Only a brand-new account continues into the picked role's plans; an
+      // existing member signing in here keeps their usual destination.
+      const { data: signedIn } = await supabase.auth.getUser();
+      const owed = signedIn.user ? pendingOnboarding(signedIn.user, onboardingDone(signedIn.user.id), persona) : null;
+      if (owed) await nav({ ...onboardingRoute(owed, []), replace: true });
+      else await nav({ to: outcome.destination, replace: true });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to connect. Please try again.");
     } finally {
@@ -162,7 +172,7 @@ function SignupPage() {
       // Storage unavailable — skip the remember step.
     }
     if (data.session) {
-      await nav({ to: "/home", replace: true });
+      await nav({ ...onboardingRoute(persona, []), replace: true });
     } else {
       setConfirmationPending(true);
       toast.success("Check your email to confirm your account");
@@ -184,7 +194,7 @@ function SignupPage() {
   return (
     <AccountScreen details={step === "details"} className="tunevio-signup-card">
         <h1 className="tunevio-account-heading text-center font-bold uppercase text-foreground">
-          {step === "details" ? (artistEntry ? "Artist sign up" : "Join Tunevio") : <>
+          {step === "details" ? (artistEntry ? "Artist sign up" : persona ? `${ACCOUNT_TYPE_LABEL[persona]} sign up` : "Join Tunevio") : <>
             Your music. <span className="text-primary">Your stage.</span><br />Your Tunevio.
           </>}
         </h1>
@@ -202,7 +212,7 @@ function SignupPage() {
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    onClick={() => { setPersona(p.key); setRole(p.role); }}
+                    onClick={() => { setPersona(p.key); setRole(p.role); saveSignupChoice(p.key); }}
                     className="signup-persona-card tunevio-persona-grid-card"
                     data-persona={p.key}
                     aria-label={p.title}

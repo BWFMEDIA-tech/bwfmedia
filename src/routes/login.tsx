@@ -9,6 +9,9 @@ import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
 import { Button } from "@/components/ui/button";
 import { finishAccountOAuth } from "@/lib/account-social";
 import { signInAccountSocial } from "@/lib/account-native-social";
+import { onboardingDone, onboardingRoute, pendingOnboarding } from "@/lib/role-onboarding";
+
+type SignedInUser = { id: string; created_at?: string | null; user_metadata?: Record<string, unknown> | null };
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [
@@ -40,6 +43,13 @@ function LoginPage() {
   const [socialLoading, setSocialLoading] = useState<"apple" | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
 
+  // Navigation only. A newly registered member with no requested page continues
+  // into their role's plans once; everyone else keeps the usual destination.
+  const enter = (user: SignedInUser, roles: string[], destination?: string) => {
+    const owed = destination || roles.includes("admin") ? null : pendingOnboarding(user, onboardingDone(user.id));
+    return owed ? nav({ ...onboardingRoute(owed, roles), replace: true }) : nav({ to: accountLoginDestination(roles, destination), replace: true });
+  };
+
   // If a session already exists (e.g. returning from Apple OAuth), move on.
   // Do not call another auth method from onAuthStateChange: doing so can block
   // the auth client's internal session lock and leave the form stuck loading.
@@ -56,7 +66,7 @@ function LoginPage() {
         } catch { /* Browser storage must not block sign-in. */ }
         const { data: roles, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
         if (cancelled || roleError) return;
-        await nav({ to: accountLoginDestination((roles ?? []).map(r => r.role), next ?? saved), replace: true });
+        await enter(data.user, (roles ?? []).map(r => r.role), next ?? saved);
       } catch {
         // Keep the sign-in form available when a stale browser session cannot
         // be restored; submitting the form will establish a fresh session.
@@ -91,7 +101,7 @@ function LoginPage() {
       if (error || !data.user) throw new Error("Unable to confirm your sign-in. Please try again.");
       const { data: roles, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
       if (roleError) throw new Error("Unable to load your account access. Please try again.");
-      await nav({ to: accountLoginDestination((roles ?? []).map(r => r.role), next), replace: true });
+      await enter(data.user, (roles ?? []).map(r => r.role), next);
     } catch (error) {
       setSocialLoading(null);
       toast.error(error instanceof Error ? error.message : "Unable to connect to Apple. Please try again.");
@@ -125,7 +135,7 @@ function LoginPage() {
       if (!uid) throw new Error("Missing signed-in account");
       const { data: roles, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", uid);
       if (roleError) throw roleError;
-      await nav({ to: accountLoginDestination((roles ?? []).map(r => r.role), next), replace: true });
+      await enter(data.user!, (roles ?? []).map(r => r.role), next);
     } catch {
       const message = accountErrorMessage({}, "signin");
       setFailed(message);

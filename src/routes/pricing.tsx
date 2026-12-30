@@ -1,4 +1,6 @@
-import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
+import { createFileRoute, Link, useHydrated, useNavigate } from "@tanstack/react-router";
+import { ROLE_ONBOARDING, markOnboardingDone, onboardingDashboard, parseAccountType } from "@/lib/role-onboarding";
+import type { AccountType } from "@/lib/account-verification";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { isNativeIOS, purchaseApplePlan, withApplePurchases } from "@/lib/apple-purchases";
@@ -16,6 +18,11 @@ import { ConsumptionNotice } from '@/components/purchases/ConsumptionNotice';
 
 export const Route = createFileRoute("/pricing")({
   component: PricingPage,
+  // `for` narrows the page to one signup role's plans; `welcome` marks the step right after registering.
+  validateSearch: (s: Record<string, unknown>): { for?: AccountType; welcome?: boolean } => {
+    const role = parseAccountType(s["for"]);
+    return { ...(role && { for: role }), ...((s["welcome"] === true || s["welcome"] === "true" || s["welcome"] === 1) && { welcome: true }) };
+  },
   head: () => ({
     meta: [
       { title: "Tunevio Pricing — Streaming & Artist Plans" },
@@ -47,7 +54,19 @@ const HIGHLIGHT: Partial<Record<TunevioPlanId, string>> = {
 function PricingPage() {
   const hydrated = useHydrated();
   const purchasesAvailable = useDigitalPurchasesAvailable();
-  const { user } = useAuth();
+  const { user, roles } = useAuth();
+  const { for: roleFor, welcome } = Route.useSearch();
+  const navigate = useNavigate();
+  const roleFlow = roleFor ? ROLE_ONBOARDING[roleFor] : null;
+  const signupHref = roleFor ? `/signup?as=${roleFor}` : "/signup";
+  const continueOn = () => {
+    if (!roleFor) return;
+    if (!user) { window.location.href = signupHref; return; }
+    markOnboardingDone(user.id);
+    void navigate({ to: onboardingDashboard(roleFor, roles) });
+  };
+  // Seeing the plans step once is enough; signing in again goes to the usual page.
+  useEffect(() => { if (welcome && user) markOnboardingDone(user.id); }, [welcome, user?.id]);
   const [tab, setTab] = useState<Tab>("listener");
   const [activePlan, setActivePlan] = useState<TunevioPlanId | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
@@ -92,14 +111,14 @@ function PricingPage() {
   }
 
   const plans = useMemo(
-    () => (Object.keys(TUNEVIO_PLANS) as TunevioPlanId[]).filter((id) => TUNEVIO_PLANS[id].role === tab),
-    [tab],
+    () => roleFlow ? [...roleFlow.plans] : (Object.keys(TUNEVIO_PLANS) as TunevioPlanId[]).filter((id) => TUNEVIO_PLANS[id].role === tab),
+    [tab, roleFlow],
   );
 
   async function startCheckout(planId: TunevioPlanId) {
     if (!isNativeIOS()) assertDigitalPurchaseAllowed();
     if (!user) {
-      window.location.href = `/signup`;
+      window.location.href = signupHref;
       return;
     }
     setLoadingPlan(planId);
@@ -135,27 +154,43 @@ function PricingPage() {
   }
 
   if (!hydrated) return <div className="grid min-h-64 place-items-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
-  if (!purchasesAvailable && !nativeIOS) return <ConsumptionNotice />;
+  if (!purchasesAvailable && !nativeIOS) return roleFlow && user
+    ? <section className="mx-auto max-w-lg space-y-4 px-6 py-12 text-center">
+        <h1 className="text-2xl font-semibold text-foreground">Welcome to Tunevio</h1>
+        <p className="text-sm text-muted-foreground">Your account is ready. Paid plans are not available in this app.</p>
+        <Button onClick={continueOn}>Continue</Button>
+      </section>
+    : <ConsumptionNotice />;
 
   return (
     <div className="swara-pricing min-h-screen bg-background text-foreground pt-12 pb-24">
       <div className="mx-auto max-w-6xl px-6">
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 text-xs text-muted-foreground mb-4">
-            <Sparkles className="h-3 w-3" /> Tunevio Plans
+            <Sparkles className="h-3 w-3" /> {welcome && roleFlow ? "Welcome to Tunevio" : "Tunevio Plans"}
           </div>
           <h1 className="text-3xl md:text-5xl font-bold">
-            Choose your Tunevio plan
+            {roleFlow ? roleFlow.heading : "Choose your Tunevio plan"}
           </h1>
           <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
-            Premium streaming for fans. Pro tools for artists and labels. Cancel anytime.
+            {roleFlow ? roleFlow.intro : "Premium streaming for fans. Pro tools for artists and labels. Cancel anytime."}
           </p>
           <div className="mt-5 mx-auto max-w-xl">
             <p className="text-sm text-muted-foreground">{nativeIOS ? "Artists can start free with Artist Starter. Apple displays your local price and any eligible introductory offer before you confirm." : "Card required to start. Artist Pro and Label plans include a 30-day free trial; listener plans include a 7-day free trial. Billing starts automatically when the trial ends. Cancel anytime."}</p>
           </div>
         </div>
 
-        <div className="flex justify-center mb-10">
+        {roleFlow && roleFlow.earning.length > 0 && (
+          <section aria-label="Ways to earn" className="mx-auto mb-10 max-w-2xl rounded-lg border border-border bg-card p-5">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-primary">Ways to earn</h2>
+            <ul className="mt-3 space-y-2 text-sm text-brand-silver">
+              {roleFlow.earning.map((line) => <li key={line} className="flex gap-3"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{line}</span></li>)}
+            </ul>
+            <p className="mt-3 text-xs text-muted-foreground">Earnings depend on eligibility and the terms in the <Link to="/legal" className="underline">Legal Center</Link>.</p>
+          </section>
+        )}
+
+        {!roleFlow && <div className="flex justify-center mb-10">
           <div className="inline-flex gap-2 rounded-full border border-border p-1" role="group" aria-label="Plan audience">
             {(["listener", "artist"] as Tab[]).map((t) => (
               <Button
@@ -171,7 +206,7 @@ function PricingPage() {
               </Button>
             ))}
           </div>
-        </div>
+        </div>}
 
         {error && (
           <div role="alert" className="mb-6 p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-sm text-center">
@@ -181,7 +216,7 @@ function PricingPage() {
         {notice && <p role="status" className="mb-6 text-center text-sm text-primary">{notice}</p>}
         {nativeIOS && !appleKey && <p className="mb-6 text-center text-sm text-muted-foreground">Apple subscriptions are not available in this version yet.</p>}
 
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className={`grid gap-6 ${plans.length >= 3 ? "md:grid-cols-3" : plans.length === 2 ? "mx-auto max-w-4xl md:grid-cols-2" : "mx-auto max-w-md"}`}>
           {plans.map((planId) => {
             const plan = TUNEVIO_PLANS[planId];
             const tag = HIGHLIGHT[planId];
@@ -217,7 +252,7 @@ function PricingPage() {
                   ))}
                 </ul>
                 <Button
-                  onClick={() => (plan.priceCents === 0 ? (window.location.href = "/signup") : startCheckout(planId))}
+                  onClick={() => (plan.priceCents === 0 ? (roleFlow ? continueOn() : (window.location.href = "/signup")) : startCheckout(planId))}
                   disabled={loadingPlan !== null || restoring || (nativeIOS && plan.priceCents > 0 && Boolean(user) && !applePrices[APPLE_PRODUCTS[planId as ApplePlanId]])}
                   className={`h-auto min-h-12 w-full whitespace-normal rounded-full px-4 py-3 font-semibold ${
                     isHighlighted
@@ -232,6 +267,16 @@ function PricingPage() {
           })}
         </div>
 
+        {roleFlow && plans.length === 0 && !user && (
+          <div className="text-center"><Button asChild className="min-h-11 rounded-full px-6"><a href={signupHref}>Continue to registration</a></Button></div>
+        )}
+        {roleFlow && user && (
+          <div className="mt-8 text-center">
+            <Button variant="outline" onClick={continueOn} className="min-h-11 rounded-full px-6">{roleFlow.skipLabel}</Button>
+            <p className="mt-2 text-xs text-muted-foreground">You can choose or change a plan later in Settings.</p>
+          </div>
+        )}
+
         {nativeIOS && <div className="mt-8 flex flex-wrap justify-center gap-4 text-sm">
           <Button variant="outline" onClick={restoreApple} disabled={!user || !appleKey || restoring || loadingPlan !== null}>{restoring ? <Loader2 className="h-4 w-4 animate-spin" /> : "Restore purchases"}</Button>
           <Button variant="ghost" asChild><a href="https://apps.apple.com/account/subscriptions">Manage Apple subscriptions</a></Button>
@@ -240,7 +285,7 @@ function PricingPage() {
           <p className="basis-full text-center text-muted-foreground">Subscriptions renew monthly unless canceled in your Apple account settings.</p>
         </div>}
 
-        {tab === "listener" && (
+        {!roleFlow && tab === "listener" && (
           <div className="mt-12 text-center text-sm text-muted-foreground">
             Just want the basics? <Link to="/home" className="text-foreground underline">Listen free with ads.</Link>
           </div>
