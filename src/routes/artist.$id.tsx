@@ -44,6 +44,7 @@ import { ProfileBattleCard } from "@/components/artist/ProfileBattleCard";
 import { ArtistLiveRoom } from "@/components/artist/ArtistLiveRoom";
 import { ActivateArtistButton } from "@/components/artist/ActivateArtistButton";
 import { ProfilePlatformLinks } from "@/components/artist/ProfilePlatformLinks";
+import { ProfileMessageButton } from "@/components/artist/ProfileMessageButton";
 import { useSignedVideoUrl } from "@/lib/video-urls";
 import { Button } from "@/components/ui/button";
 import { ContentSafetyMenu } from "@/components/safety/ContentSafetyMenu";
@@ -320,13 +321,14 @@ function HeroBanner({
           </div>
         </div>
       </div>
-      <div className={`artist-header-actions min-w-0 items-center gap-3 ${isOwner && canUseTools ? "grid grid-cols-[auto_2.75rem_minmax(0,1fr)] sm:flex" : "flex flex-wrap"}`}>
+      <div className="artist-header-actions flex min-w-0 flex-wrap items-center gap-3">
         {isOwner && !canUseTools ? <ActivateArtistButton>Become an artist to go live</ActivateArtistButton>
           : !isOwner ? <FollowButton artistId={artist.id} /> : null}
-        <Button variant="outline" className="h-11 rounded-full border-brand-silver/40 px-3 sm:px-5" onClick={() => shareProfile(artist.name)}><Share2 className="h-4 w-4" /> Share</Button>
+        <ProfileMessageButton artistId={artist.id} compact />
+        <Button variant="outline" className="h-11 shrink-0 rounded-full border-brand-silver/40 px-3 sm:px-5" onClick={() => shareProfile(artist.name)}><Share2 className="h-4 w-4" /> Share</Button>
         {isOwner ? <Button asChild variant="ghost" size="icon" className="h-11 w-11 shrink-0"><Link to="/settings/profile" aria-label="Edit artist profile" title="Edit artist profile"><Settings className="h-5 w-5" /></Link></Button>
           : null}
-        {isOwner && canUseTools && <Button asChild variant="default" className="h-11 min-w-0 rounded-full bg-brand-cyan px-2 text-xs font-semibold text-(--brand-ink) hover:bg-brand-cyan/90 focus-visible:ring-brand-cyan sm:shrink-0 sm:px-4 sm:text-sm">
+        {isOwner && canUseTools && <Button asChild variant="default" className="h-11 shrink-0 rounded-full bg-brand-cyan px-4 text-xs font-semibold text-(--brand-ink) hover:bg-brand-cyan/90 focus-visible:ring-brand-cyan sm:text-sm">
           <Link to="/settings/music-media"><Upload className="h-4 w-4" /> Upload Music</Link>
         </Button>}
       </div>
