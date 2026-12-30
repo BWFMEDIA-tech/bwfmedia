@@ -265,8 +265,10 @@ const steps = [
 export function LandingPage() {
   const account = useAccountHref();
   const heroPosterRef = useRef<HTMLImageElement>(null);
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
   const [posterReady, setPosterReady] = useState(false);
   const [startHeroVideo, setStartHeroVideo] = useState(false);
+  const [heroPlaying, setHeroPlaying] = useState(false);
   useEffect(() => {
     const image = heroPosterRef.current;
     if (image?.complete && image.naturalWidth > 0) setPosterReady(true);
@@ -275,10 +277,32 @@ export function LandingPage() {
     if (!posterReady || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
-    // Let the priority poster paint before the optional 7MB video starts downloading.
-    const timer = window.setTimeout(() => setStartHeroVideo(true), 1500);
-    return () => window.clearTimeout(timer);
+    // Keep the priority poster first, without an extra startup delay.
+    const frame = window.requestAnimationFrame(() => setStartHeroVideo(true));
+    return () => window.cancelAnimationFrame(frame);
   }, [posterReady]);
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!startHeroVideo || !video) return;
+    const play = () => {
+      if (document.visibilityState === "hidden" || !video.paused) return;
+      video.muted = true;
+      // Mobile autoplay can be denied until the visitor first touches the page.
+      void video.play().catch(() => { /* Keep the cover visible until playback starts. */ });
+    };
+    video.addEventListener("canplay", play);
+    document.addEventListener("visibilitychange", play);
+    document.addEventListener("pointerdown", play, { passive: true });
+    window.addEventListener("pageshow", play);
+    play();
+    return () => {
+      video.removeEventListener("canplay", play);
+      document.removeEventListener("visibilitychange", play);
+      document.removeEventListener("pointerdown", play);
+      window.removeEventListener("pageshow", play);
+      video.pause();
+    };
+  }, [startHeroVideo]);
   const { ref: posterRef, shown: posterShown } = useRevealOnScroll();
   const { ref: battleRef, shown: battleShown } = useRevealOnScroll();
   const { ref: showcaseRef, shown: showcaseShown } = useRevealOnScroll();
@@ -331,17 +355,22 @@ export function LandingPage() {
             fetchPriority="high"
             loading="eager"
             onLoad={() => setPosterReady(true)}
+            onError={() => setPosterReady(true)}
             className="absolute inset-0 h-full w-full object-cover object-[center_40%]"
           />
           <video
+            ref={heroVideoRef}
             {...(startHeroVideo ? { src: heroRapperVideo.url } : {})}
             poster={heroRapperPoster.url}
             autoPlay
             muted
             loop
             playsInline
-            preload="none"
-            className="absolute inset-0 h-full w-full object-cover object-[center_40%]"
+            preload={startHeroVideo ? "auto" : "none"}
+            onPlaying={() => setHeroPlaying(true)}
+            onError={() => setHeroPlaying(false)}
+            aria-hidden="true"
+            className={`absolute inset-0 h-full w-full object-cover object-[center_40%] transition-opacity duration-700 motion-reduce:transition-none ${heroPlaying ? "opacity-100" : "opacity-0"}`}
           />
           </div>
           <div className="welcome-hero-shade absolute inset-0" />
