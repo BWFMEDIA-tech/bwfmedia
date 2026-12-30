@@ -4,7 +4,7 @@ import { X, UploadCloud, Loader2, CheckCircle2, Image as ImageIcon } from "lucid
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { readAudioDurationSeconds } from "@/lib/audio-duration";
-import { checkSongUploadAllowance, saveUploadedProfileTrack, STARTER_SONG_LIMIT_MESSAGE, type UploadedProfileTrack } from "@/lib/profile-track-upload";
+import { checkSongUploadAllowance, saveUploadedProfileTrack, REQUIRED_ARTWORK_MESSAGE, STARTER_SONG_LIMIT_MESSAGE, type UploadedProfileTrack } from "@/lib/profile-track-upload";
 import { Button } from "@/components/ui/button";
 
 const MAX_BYTES = 50 * 1024 * 1024;
@@ -102,6 +102,7 @@ export function AddProfileTrackDialog({
     if (!title.trim() || !artistName.trim() || !audioUrl) {
       return toast.error("Title, artist, and audio are required");
     }
+    if (!coverUrl.trim()) return toast.error(REQUIRED_ARTWORK_MESSAGE);
     if (saving.current) return;
     saving.current = true;
     setBusy(true);
@@ -199,7 +200,7 @@ export function AddProfileTrackDialog({
                 </div>
               ) : (
                 <>
-                  <div className="text-sm font-semibold">Upload cover art (optional)</div>
+                  <div className="text-sm font-semibold">Album artwork (required)</div>
                   <div className="text-[11px] text-muted-foreground">Commercial album artwork · automatically cropped to 1:1 square</div>
                   <div className="text-[11px] text-muted-foreground">JPG, PNG, WebP · 1400×1400+ recommended · max 8MB</div>
                 </>
@@ -207,7 +208,7 @@ export function AddProfileTrackDialog({
             </div>
           </div>
 
-          <Button onClick={submit} disabled={limitReached || busy || uploading || coverUploading || !title.trim() || !artistName.trim() || !audioUrl}
+          <Button onClick={submit} disabled={limitReached || busy || uploading || coverUploading || !title.trim() || !artistName.trim() || !audioUrl || !coverUrl.trim()}
             className="w-full">
             {busy ? "Adding…" : "Add to my profile"}
           </Button>

@@ -135,6 +135,8 @@ export const getArtistMeta = createServerFn({ method: "GET" })
         const path = avatarObjectPath(raw);
         if (!path) return raw.includes("/avatars/") ? null : raw;
         if (!allowedArtwork.has(path)) return null;
+        // SignedImg resolves approved R2 references through the shared provider-aware signer.
+        if (raw.startsWith("r2://")) return raw;
         const { data: s } = await sb.storage.from("avatars").createSignedUrl(path, 3600);
         return s?.signedUrl ?? null;
       };

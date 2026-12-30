@@ -22,6 +22,9 @@ import { Button } from "@/components/ui/button";
 import { ACCOUNT_TYPE_LABEL, SIGNUP_STEPS, buildSignupMetadata, needsAdminApproval, stepProblem, type SignupField } from "@/lib/account-verification";
 import { onboardingDone, onboardingRoute, parseAccountType, pendingOnboarding, readSignupChoice, saveSignupChoice } from "@/lib/role-onboarding";
 import { celebrateListener } from "@/lib/listener-celebration";
+import { ProfilePhotoEditor } from "@/components/profile/ProfilePhotoEditor";
+import { useSaveProfilePhoto } from "@/components/profile/useSaveProfilePhoto";
+import { signupPhotoProblem } from "@/lib/signup-photo";
 
 type SignupPersona = "artist" | "dj" | "host" | "label" | "listener";
 const SIGNUP_PERSONAS: { key: SignupPersona; role: "artist" | "listener" | "host"; title: string; tagline: string; src: string }[] = [
@@ -77,8 +80,17 @@ function SignupPage() {
   const [confirmationPending, setConfirmationPending] = useState(false);
   const [socialLoading, setSocialLoading] = useState<"apple" | null>(null);
   const [safetyAccepted, setSafetyAccepted] = useState(false);
+  const [photo, setPhoto] = useState<Blob | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const saveProfilePhoto = useSaveProfilePhoto();
+  useEffect(() => {
+    if (!photo) { setPhotoPreview(null); return; }
+    const url = URL.createObjectURL(photo);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
   const steps = persona ? SIGNUP_STEPS[persona] : [];
-  const detailsPages = [...steps.map((s) => s.id), "account"];
+  const detailsPages = [...steps.map((s) => s.id), "photo", "account"];
   const detailsSection = detailsPages[detailsPage];
   const currentStep = steps[detailsPage];
   const lastDetailsPage = detailsPage === detailsPages.length - 1;
@@ -141,6 +153,8 @@ function SignupPage() {
     e.preventDefault();
     if (auth.user) return;
     if (!role || loading || socialLoading) return;
+    const photoProblem = signupPhotoProblem(photo);
+    if (photoProblem) { toast.error(photoProblem); return; }
     try { requireSafetyAgreement(safetyAccepted); } catch (error) { toast.error(error instanceof Error ? error.message : 'Please accept the terms'); return; }
     // Strong password: 8+ chars, upper, lower, number
     const strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
@@ -183,6 +197,10 @@ function SignupPage() {
       toast.success("Welcome to Tunevio!");
     }
     if (data.session) {
+      if (photo && data.user) {
+        try { await saveProfilePhoto(data.user.id, photo); }
+        catch { toast.error("Your account was created. Save your profile picture after signing in to finish registration."); }
+      }
       await nav({ ...onboardingRoute(persona, []), replace: true });
     } else {
       setConfirmationPending(true);
@@ -258,6 +276,7 @@ function SignupPage() {
         {confirmationPending && (
           <div role="status" className="mt-4 text-sm text-bone">
             <p>Check your email to confirm your account.</p>
+            <p className="mt-2">After signing in, save your profile picture to finish registration.</p>
             {persona && needsAdminApproval(persona) && <p className="mt-2 text-bone/80">After you confirm, the Tunevio team reviews your application. You can follow its status under Settings, Verification.</p>}
             <p className="mt-2 text-bone/60">Open the confirmation link in your inbox or spam folder, then sign in. If you already have an account, sign in or reset your password.</p>
           </div>
@@ -277,7 +296,7 @@ function SignupPage() {
             <form onSubmit={(event) => {
               if (!lastDetailsPage) {
                 event.preventDefault();
-                const problem = currentStep ? stepProblem(currentStep.fields, app) : null;
+                const problem = detailsSection === "photo" ? signupPhotoProblem(photo) : currentStep ? stepProblem(currentStep.fields, app) : null;
                 if (problem) { toast.error(problem); return; }
                 setDetailsPage(detailsPage + 1);
                 return;
@@ -290,13 +309,21 @@ function SignupPage() {
                   {currentStep.fields.map(renderField)}
                 </fieldset>
               ) : currentStep.fields.map(renderField))}
+              {detailsSection === "photo" && <section className="space-y-3 text-center">
+                <h2 className="text-lg font-semibold">{persona === "label" ? "Label logo" : "Profile picture"} <span className="text-primary">(required)</span></h2>
+                {photoPreview ? <>
+                  <img src={photoPreview} alt="Your saved profile picture" className="mx-auto h-32 w-32 rounded-full object-cover" />
+                  <p className="text-sm text-primary">Picture ready</p>
+                  <Button type="button" variant="ghost" onClick={() => setPhoto(null)}>Change picture</Button>
+                </> : <ProfilePhotoEditor saveLabel="Use this picture" onSave={async (blob) => { setPhoto(blob); }} />}
+              </section>}
               {detailsSection === "account" && <>
               <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
                 className={FIELD} />
               <input type="password" required minLength={8} placeholder="Password (8+ chars, upper, lower, number)" value={password} onChange={(e) => setPassword(e.target.value)}
                 className={FIELD} />
               </>}
-              <Button type="submit" disabled={loading || (lastDetailsPage && !safetyAccepted)}>
+              <Button type="submit" disabled={loading || (detailsSection === "photo" && !photo) || (lastDetailsPage && (!safetyAccepted || !photo))}>
                 {!lastDetailsPage ? "Continue" : loading ? "Creating…" : "Create account"}
               </Button>
             </form>

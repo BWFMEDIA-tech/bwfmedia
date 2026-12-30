@@ -5,6 +5,7 @@ export type UploadedProfileTrack = { id: string; title: string; artist_name: str
 
 export const STARTER_SONG_LIMIT_MESSAGE = "You've reached your 5-song upload limit. Upgrade your plan to upload more music.";
 export const ARTIST_UPLOAD_ONLY_MESSAGE = "Listener accounts cannot upload tracks. Activate your artist profile to upload music.";
+export const REQUIRED_ARTWORK_MESSAGE = "Album artwork is required. Upload cover art before adding your track.";
 
 export async function checkSongUploadAllowance(client: SupabaseClient<Database>): Promise<void> {
   const { data, error } = await client.rpc("get_song_upload_allowance");
@@ -18,6 +19,7 @@ export async function checkSongUploadAllowance(client: SupabaseClient<Database>)
 export async function saveUploadedProfileTrack(client: SupabaseClient<Database>, track: {
   title: string; artistName: string; audioUrl: string; coverUrl: string | null; durationSeconds: number | null;
 }): Promise<UploadedProfileTrack> {
+  if (!track.coverUrl?.trim()) throw new Error(REQUIRED_ARTWORK_MESSAGE);
   const { data: user, error: authError } = await client.auth.getUser();
   if (authError || !user.user) throw new Error("Sign in required");
   await checkSongUploadAllowance(client);

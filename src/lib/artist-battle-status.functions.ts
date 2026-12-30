@@ -129,6 +129,10 @@ export const getArtistBattleStatus = createServerFn({ method: "GET" })
           avatars.set(r.id, null);
           return;
         }
+        if (r.avatar_url?.startsWith("r2://")) {
+          avatars.set(r.id, r.avatar_url);
+          return;
+        }
         const { data: signed } = await supabaseAdmin.storage.from("avatars").createSignedUrl(path, 3600);
         avatars.set(r.id, signed?.signedUrl ?? null);
       }),

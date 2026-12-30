@@ -6,6 +6,7 @@ import { installHorizontalCardDragging } from "@/lib/horizontal-scroll";
 import { installZoomBlocker } from "@/lib/disable-zoom";
 import { installNativeAppMode } from "@/lib/native-app";
 import { useAuth } from "@/lib/auth-context";
+import { requiresSignupPhoto } from "@/lib/signup-photo";
 import { showSignedInMobileNavigation } from "@/lib/mobile-navigation";
 import { ArtistStatusProvider } from "@/components/artist/ArtistStatusBeacon";
 import { canStartDigitalPurchase } from '@/lib/purchase-policy';
@@ -178,7 +179,7 @@ function RootComponent() {
           <MediaSessionSync />
           <PreferencesSync />
           <AppBadgeSync />
-          <FoundingInvite />
+          {!requiresSignupPhoto(auth.user?.created_at, auth.avatarUrl) && <FoundingInvite />}
         <ArtistStatusProvider>
         <RealtimeHealthBanner />
         {isChrome && <SiteHeader />}

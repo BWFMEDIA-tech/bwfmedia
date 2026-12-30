@@ -86,6 +86,12 @@ beforeEach(() => {
 });
 
 describe("artist battle status", () => {
+  it("keeps exact current R2 opponent photos available without using the legacy signer", async () => {
+    const reference = `r2://avatars/${opponentId}/profile.webp`;
+    fixtures.opponents = [{ id: opponentId, public_id: opponentPublicId, stage_name: "Queen Candace", avatar_url: reference }];
+    fixtures.songChallenges = [{ id: "match", challenger_id: accountId, challenged_id: opponentId, status: "accepted" }];
+    expect((await load({ data: { id: accountId } })).battles[0]?.opponent.avatar).toBe(reference);
+  });
   it("resolves a directory link to the account id before reading battles", async () => {
     await load({ data: { id: publicId } });
     expect(fixtures.calls).toContainEqual({ table: "profiles", operation: "or", args: [`id.eq.${publicId},public_id.eq.${publicId}`] });

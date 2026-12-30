@@ -31,7 +31,9 @@ export function ProfilePhotoEditor({ saveLabel, onSave, onCancel }: { saveLabel:
     apply({ zoom: nz, offset: { x: p.x - (p.x - o.x) * k, y: p.y - (p.y - o.y) * k } });
   }
   function local(e: { clientX: number; clientY: number }) {
-    const r = canvasRef.current!.getBoundingClientRect(), s = VIEW / r.width;
+    const canvas = canvasRef.current;
+    if (!canvas) return { x: 0, y: 0 };
+    const r = canvas.getBoundingClientRect(), s = VIEW / r.width;
     return { x: (e.clientX - r.left - r.width / 2) * s, y: (e.clientY - r.top - r.height / 2) * s };
   }
   function pinchState() {
@@ -111,7 +113,7 @@ export function ProfilePhotoEditor({ saveLabel, onSave, onCancel }: { saveLabel:
     } finally { setSaving(false); }
   }
 
-  const fileInput = <input type="file" accept={PROFILE_PHOTO.accept} className="sr-only" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />;
+  const fileInput = <input type="file" aria-label="Profile picture file" accept={PROFILE_PHOTO.accept} className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />;
   return (
     <div className="flex w-full flex-col items-center text-center">
       <div className="w-[280px] max-w-full">

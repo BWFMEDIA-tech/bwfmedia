@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const fixtures = vi.hoisted(() => ({
-  profile: null as null | { id: string; stage_name: string },
+  profile: null as null | { id: string; stage_name: string; avatar_url?: string },
   error: null as null | { message: string },
   libraryStreamId: null as null | string,
   calls: [] as Array<{ table: string; operation: string; args: unknown[] }>,
@@ -16,8 +16,9 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     from: (table: string) => {
       let isLibraryLookup = false;
+      let isProfileList = false;
       const result = () => {
-        if (table === "profiles") return { data: fixtures.profile, error: fixtures.error };
+        if (table === "profiles") return { data: isProfileList ? (fixtures.profile ? [fixtures.profile] : []) : fixtures.profile, error: fixtures.error };
         if (table === "streams" && isLibraryLookup && fixtures.libraryStreamId) {
           return { data: { id: fixtures.libraryStreamId }, error: null };
         }
@@ -27,6 +28,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
       for (const operation of ["select", "eq", "or", "in", "gte", "order", "limit", "range", "maybeSingle"]) {
         chain[operation] = (...args: unknown[]) => {
           fixtures.calls.push({ table, operation, args });
+          if (table === "profiles" && operation === "in") isProfileList = true;
           if (operation === "eq" && args[0] === "title" && args[1] === "__profile_library__") {
             isLibraryLookup = true;
           }
@@ -40,7 +42,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 }));
 
 import { getArtistMeta } from "./artist-meta.functions";
-const load = getArtistMeta as unknown as (input: { data: { id: string } }) => Promise<{ artistId: string; exists: boolean; name: string | null }>;
+const load = getArtistMeta as unknown as (input: { data: { id: string } }) => Promise<{ artistId: string; exists: boolean; name: string | null; photo: string | null }>;
 const accountId = "ba0e0345-a5ed-45fc-af08-18d534192f04";
 const publicId = "da5e45e2-b01d-430f-9db2-c27e411a69b4";
 
@@ -78,6 +80,11 @@ describe("profile track visibility", () => {
 });
 
 describe("artist profile identifier resolution", () => {
+  it("keeps approved R2 profile pictures available to the shared image signer", async () => {
+    const reference = `r2://avatars/${accountId}/profile.webp`;
+    fixtures.profile = { id: accountId, stage_name: "Test artist", avatar_url: reference };
+    expect((await load({ data: { id: accountId } })).photo).toBe(reference);
+  });
   it.each([publicId, accountId])("loads an existing profile using %s", async (id) => {
     const result = await load({ data: { id } });
     expect(result).toMatchObject({ artistId: accountId, exists: true, name: "Test artist" });

@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { ARTIST_UPLOAD_ONLY_MESSAGE, checkSongUploadAllowance, saveUploadedProfileTrack, STARTER_SONG_LIMIT_MESSAGE } from "./profile-track-upload";
+import { ARTIST_UPLOAD_ONLY_MESSAGE, checkSongUploadAllowance, saveUploadedProfileTrack, REQUIRED_ARTWORK_MESSAGE, STARTER_SONG_LIMIT_MESSAGE } from "./profile-track-upload";
 
 function setup(error: Error | null = null) {
   const saved = { id: "saved-profile-song", title: "New song", artist_name: "Artist", cover_url: "cover" };
@@ -9,6 +9,13 @@ function setup(error: Error | null = null) {
   return { client: client as unknown as Parameters<typeof saveUploadedProfileTrack>[0], insert, rpc, saved };
 }
 const input = { title: " New song ", artistName: " Artist ", audioUrl: "owned-audio", coverUrl: "cover", durationSeconds: 185 };
+
+it.each([null, "", "   "])("requires album artwork before saving a new track with cover %s", async (coverUrl) => {
+  const { client, insert, rpc } = setup();
+  await expect(saveUploadedProfileTrack(client, { ...input, coverUrl })).rejects.toThrow(REQUIRED_ARTWORK_MESSAGE);
+  expect(insert).not.toHaveBeenCalled();
+  expect(rpc).not.toHaveBeenCalled();
+});
 
 it("saves an Arena upload in the authenticated artist's profile before returning its selectable ID", async () => {
   const { client, insert, rpc, saved } = setup();
