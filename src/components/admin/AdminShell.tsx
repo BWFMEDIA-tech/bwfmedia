@@ -72,6 +72,7 @@ const NAV: NavEntry[] = [
   { kind: "link", to: "/admin/settings", label: "Platform Settings", icon: Settings },
   { kind: "link", to: "/admin/users", label: "User Management", icon: Users },
   { kind: "link", to: "/admin/analytics", label: "Revenue & Reporting", icon: BarChart3 },
+  { kind: "link", to: "/admin/ads", label: "Ads Dashboard", icon: BarChart3 },
   { kind: "link", to: "/admin/host-tiers", label: "Host Tiers", icon: BarChart3 },
   { kind: "link", to: "/admin/artist-referrals", label: "Artist Referrals", icon: BarChart3 },
   { kind: "link", to: "/admin/rights", label: "Music Rights", icon: ShieldCheck },
